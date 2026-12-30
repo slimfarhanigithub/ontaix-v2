@@ -19,7 +19,9 @@ algebra's operations, with no reference to a family of questions:
 
 Some picks give the same figure in both readings and are taken back: the largest of a value never
 below 0 read as the answer with 0 for no row, the first member in the descending order of such a
-value whose value is the answer, and inside each member the first by a count of its rows.
+value whose value is the answer, inside each member the first by a count of its rows, and a pick
+of the members with the largest count of their rows where the answer is proven the same in both
+readings (`span_algebra_absent`).
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from trial.span_algebra import Agg, Checked, Op, Source, X
+from trial.span_algebra_absent import FIRST, LARGEST, same_in_both_readings
 from trial.span_algebra_eval import evaluate_expression as _evaluate
 from trial.span_draft_catalog import BOOL, DATE, INT, PARENTS, PLACE, REGION, STATE, Catalog
 from trial.span_draft_plan import Features
@@ -76,6 +79,9 @@ class _Reader:
         # below 0 over a step, and the first row of a step in the descending order of such a value.
         self.largest: list[tuple[int, str, str]] = []
         self.firsts: list[tuple[int, str, str]] = []
+        # Picks that prefer larger counts of rows per member, by (pick, step, shape), taken back
+        # where the answer is proven the same whether or not a member without a row takes part.
+        self.counted: list[tuple[int, str, str]] = []
         self.current = ""
         self.read_from: dict[str, str] = {}  # step: the step it reads
         self.reads: dict[str, int] = {}  # step: how often other steps read it
@@ -127,6 +133,12 @@ class _Reader:
             # of a value never below 0.
             drop |= {at for at, s, c in self.firsts if (s, c) == (name, column)}
             self.dropped |= drop
+        proven: dict[tuple[str, str], bool] = {}
+        for at, step_name, shape in self.counted:
+            if (step_name, shape) not in proven:
+                proven[(step_name, shape)] = same_in_both_readings(self.plan, step_name, shape)
+            if proven[(step_name, shape)]:
+                self.dropped.add(at)
         self.f.picks = [p for at, p in enumerate(self.f.picks) if at not in self.dropped]
 
     def origin(self, name: str, column: str) -> tuple[str, str, str] | None:
@@ -252,6 +264,8 @@ class _Reader:
             )
             if op.take == 1 and not op.skip and lead[1] == "desc" and lead[0] in s.never:
                 self.firsts += [(at, self.current, lead[0]) for at in range(before, len(self.f.picks))]
+            if op.take == 1 and not op.skip and lead[1] == "desc" and lead[0] in s.positive:
+                self.counted += [(at, self.current, FIRST) for at in range(before, len(self.f.picks))]
             if op.take > 1:
                 self.f.numbers.append(op.take)
             if op.skip:
@@ -439,6 +453,8 @@ class _Reader:
             if a.fn == "max" and a.arg.op == "col" and a.arg.args[0] in s.never and not cols:
                 read = self.read_from[self.current]
                 self.largest += [(at, read, a.arg.args[0]) for at in range(before, len(self.f.picks))]
+            if a.fn == "max" and a.arg.op == "col" and a.arg.args[0] in s.positive and not cols:
+                self.counted += [(at, self.current, LARGEST) for at in range(before, len(self.f.picks))]
         if a.fn in ("avg", "count", "count_distinct"):
             self.spread(s, a, f"{'an average' if a.fn == 'avg' else 'a count'} across groups", inside)
 

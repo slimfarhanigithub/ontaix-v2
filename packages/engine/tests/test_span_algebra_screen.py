@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import random
 import sqlite3
 from contextlib import closing
 from functools import cache
@@ -827,3 +828,293 @@ def test_the_adaptation_of_a_sequence_raises_where_trino_raises() -> None:
         "SELECT COUNT(*) AS n FROM UNNEST(SEQUENCE(NULL, DATE '2019-01-01', INTERVAL '1' DAY)) AS z(c_period)"
     )
     assert run(undefined) == 0
+
+
+BLEACH = _step("b", "rows", {"filter": BLEACHED}, {"derive": {"end_day": ["add", D, 3]}})
+TINTED = ["eq", "process_code", "T"]
+# Matches among the rows of the same batch whose day lies within a span of days of this row's day.
+DAY_SPANS = {
+    "after a row of the other step, up to a derived last day": plan_of(
+        [
+            BLEACH,
+            _step(
+                "c",
+                "rows",
+                {"filter": TINTED},
+                {
+                    "join": {
+                        "step": "b",
+                        "kind": "semi",
+                        "on": [["batch_id", "batch_id"]],
+                        "where": ["and", ["gt", D, ["their", D]], ["le", D, ["their", "end_day"]]],
+                    }
+                },
+                one(["count"]),
+            ),
+        ]
+    ),
+    "another row of the same step within a gap of days": plan_of(
+        [
+            _step("b", "rows", {"filter": BLEACHED}),
+            _step(
+                "c",
+                "b",
+                {
+                    "join": {
+                        "step": "b",
+                        "kind": "semi",
+                        "on": [["batch_id", "batch_id"]],
+                        "where": [
+                            "and",
+                            ["ne", "treatment_id", ["their", "treatment_id"]],
+                            ["between", ["days_between", D, ["their", D]], 1, 30],
+                        ],
+                    }
+                },
+                {"distinct": ["batch_id"]},
+                one(["count"]),
+            ),
+        ]
+    ),
+    "another row on either side, the same day included": plan_of(
+        [
+            _step("a", "rows", {"filter": ["not", "hold_instruction"]}),
+            _step(
+                "c",
+                "rows",
+                {
+                    "join": {
+                        "step": "a",
+                        "kind": "semi",
+                        "on": [["batch_id", "batch_id"]],
+                        "where": [
+                            "and",
+                            ["ne", "treatment_id", ["their", "treatment_id"]],
+                            ["between", ["days_between", ["their", D], D], -5, 5],
+                        ],
+                    }
+                },
+                one(["count"]),
+            ),
+        ]
+    ),
+    "no row of the other step in the days before, read on the other row": plan_of(
+        [
+            _step(
+                "b",
+                "rows",
+                {"derive": {"first_day": ["add", D, 1], "last_day": ["add", D, 4]}},
+            ),
+            _step(
+                "c",
+                "rows",
+                {"filter": TINTED},
+                {
+                    "join": {
+                        "step": "b",
+                        "kind": "anti",
+                        "on": [["batch_id", "batch_id"]],
+                        "where": [
+                            "and",
+                            ["between", D, ["their", "first_day"], ["their", "last_day"]],
+                            ["eq", ["their", "process_code"], "B"],
+                        ],
+                    }
+                },
+                one(["sum", N]),
+            ),
+        ]
+    ),
+    "an empty span of days": plan_of(
+        [
+            BLEACH,
+            _step(
+                "c",
+                "rows",
+                {
+                    "join": {
+                        "step": "b",
+                        "kind": "semi",
+                        "on": [["batch_id", "batch_id"]],
+                        "where": ["and", ["gt", D, ["their", "end_day"]], ["lt", D, ["their", D]]],
+                    }
+                },
+                one(["count"]),
+            ),
+        ]
+    ),
+    "a match on values both steps derive alike, to distinct rows": plan_of(
+        [
+            _step(
+                "y",
+                "rows",
+                {"filter": BLEACHED},
+                {"derive": {"m": ["month", D], "dd": ["day_of_month", D]}},
+                {"distinct": ["m", "dd"]},
+            ),
+            _step(
+                "c",
+                "rows",
+                {"filter": TINTED},
+                {"derive": {"m": ["month", D], "dd": ["day_of_month", D]}},
+                {"join": {"step": "y", "kind": "semi", "on": [["m", "m"], ["dd", "dd"]]}},
+                one(["count"]),
+            ),
+        ]
+    ),
+}
+
+
+def _day_populations() -> list[list[dict]]:
+    """Generated rows of a few batches over a few weeks: ties on a day, rows on the bounds of every
+    span, undefined days and batches, and the empty population."""
+    found: list[list[dict]] = [[]]
+    for seed in range(40):
+        rng = random.Random(seed)
+        found.append(
+            [
+                dict(
+                    entity=rng.choice([1, 2, 3, None]) if rng.random() < 0.95 else None,
+                    day=None if rng.random() < 0.08 else f"2025-03-{rng.randint(1, 28):02d}",
+                    status=rng.choice("BT"),
+                    units=10,
+                    cents=rng.randint(-50, 900),
+                    note=None,
+                    area=rng.choice(("Amber", "Madder")),
+                    flag=False,
+                )
+                for _ in range(rng.randint(1, 14))
+            ]
+        )
+    return found
+
+
+@pytest.mark.parametrize("name", list(DAY_SPANS))
+def test_a_match_within_a_span_of_days_is_a_frame_of_days_with_the_figure_of_the_plan(name: str) -> None:
+    cat = catalog(TEXTILE)
+    checked = check(DAY_SPANS[name], cat, text_fields(TEXTILE))
+    sql = trino_statement(checked, TEXTILE)
+    assert screen(sql, TEXTILE) is None and " CROSS JOIN " not in sql and "EXISTS" not in sql
+    if "where" in json.dumps(DAY_SPANS[name]) and name != "an empty span of days":
+        assert " RANGE BETWEEN " in sql
+    for details in _day_populations():
+        found = {b.name: figure(checked, b, TEXTILE, details, None) for b in BACKENDS}
+        assert len(set(found.values())) == 1, (name, details, found)
+
+
+def test_a_condition_on_two_days_the_frame_cannot_bound_is_refused_by_name() -> None:
+    # A span between two different day columns is no frame over one order of days.
+    plan = plan_of(
+        [
+            BLEACH,
+            _step(
+                "c",
+                "rows",
+                {
+                    "join": {
+                        "step": "b",
+                        "kind": "semi",
+                        "on": [["batch_id", "batch_id"]],
+                        "where": ["gt", ["days_between", D, ["their", D]], ["their", N]],
+                    }
+                },
+                one(["count"]),
+            ),
+        ]
+    )
+    cat = catalog(TEXTILE)
+    checked = check(plan, cat, text_fields(TEXTILE))
+    with pytest.raises(PolicyRefused):
+        trino_statement(checked, TEXTILE)
+
+
+def _span_join(cond: list, *before: dict) -> dict:
+    return plan_of(
+        [
+            _step("b", "rows", {"filter": BLEACHED}, *before),
+            _step(
+                "c",
+                "rows",
+                {"join": {"step": "b", "kind": "semi", "on": [["dye_house", "dye_house"]], "where": cond}},
+                one(["count"]),
+            ),
+        ]
+    )
+
+
+WITHIN = ["between", ["days_between", D, ["their", D]], -3, 3]
+# Conditions the frame of days does not write as they are: a test that two rows differ on a column
+# that does not name a row, and a part on the other row alone that reads a value it derives.
+SPAN_EDGES = {
+    "other rows of another batch": _span_join(["and", ["ne", "batch_id", ["their", "batch_id"]], WITHIN]),
+    "a part on the other row alone that reads its derived value": _span_join(
+        ["and", ["gt", ["their", "cost"], 400], WITHIN], {"derive": {"cost": ["add", N, 0]}}
+    ),
+}
+MAINTENANCE = RELEASES["maintenance"]
+# On rows of a release with parent records, the column of the thing a row belongs to names no row.
+OTHER_ORDER = plan_of(
+    [
+        _step("b", "rows", {"filter": ["eq", "outcome_code", "Completed"]}),
+        _step(
+            "c",
+            "rows",
+            {
+                "join": {
+                    "step": "b",
+                    "kind": "semi",
+                    "on": [["workshop", "workshop"]],
+                    "where": [
+                        "and",
+                        ["ne", "work_order_id", ["their", "work_order_id"]],
+                        ["between", ["days_between", "operation_day", ["their", "operation_day"]], -3, 3],
+                    ],
+                }
+            },
+            one(["count"]),
+        ),
+    ]
+)
+
+
+def _maintenance_populations() -> list[list[dict]]:
+    """Operations of three work orders at two workshops over twelve days."""
+    found: list[list[dict]] = [[]]
+    for seed in range(40):
+        rng = random.Random(seed)
+        found.append(
+            [
+                dict(
+                    entity=rng.choice([1, 2, 3]),
+                    day=f"2025-03-{rng.randint(1, 12):02d}",
+                    status=rng.choice("CA"),
+                    units=1,
+                    cents=100,
+                    note=None,
+                    area=rng.choice(("Spindle", "Pulley")),
+                    flag=False,
+                )
+                for _ in range(rng.randint(1, 12))
+            ]
+        )
+    return found
+
+
+@pytest.mark.parametrize("name", [*SPAN_EDGES, "other rows of another work order"])
+def test_a_condition_on_other_rows_is_written_with_its_meaning_or_refused(name: str) -> None:
+    release, plan, found_rows = (
+        (MAINTENANCE, OTHER_ORDER, _maintenance_populations())
+        if name == "other rows of another work order"
+        else (TEXTILE, SPAN_EDGES[name], _day_populations())
+    )
+    checked = check(plan, catalog(release), text_fields(release))
+    try:
+        sql = trino_statement(checked, release)
+    except PolicyRefused:
+        return
+    assert screen(sql, release) is None
+    for details in found_rows:
+        parents = [dict(entity=n, opened="2025-01-01", budget=0, region="Basin") for n in (1, 2, 3)]
+        on = parents if release is MAINTENANCE else None
+        found = {b.name: figure(checked, b, release, details, on) for b in BACKENDS}
+        assert len(set(found.values())) == 1, (name, details, found)
