@@ -363,16 +363,17 @@ class _Compiler:
         return f"SELECT {', '.join(select)} FROM {parts[0]} CROSS JOIN {parts[1]}", src.out
 
     def expanded(self, src: Source) -> str | None:
-        """A cross whose one member holds one row per value of a written list (the list itself, or
-        a step read from it that is unique on its column), written as the other member's rows once
-        for each such value: the value written, the member's other columns looked up on it, and the
-        rows kept only where the member holds that value."""
+        """A cross whose one member holds one row per written row (a list, a cross of lists, periods
+        between two written days, or a step read from one that keeps rows, adds values and adds
+        values looked up), written as the other member's rows once for each written row: its
+        written values, the member's other columns looked up on all of them, and the rows kept only
+        where the member holds that row."""
         for one, other in ((1, 0), (0, 1)):
             member, suffix = src.members[one]
             values = self.written_values(member)
             if values is None or not values[1] or len(values[1]) > WRITTEN_VALUES:
                 continue
-            column, written, step = values
+            columns, written, step = values
             rest, rest_suffix = src.members[other]
             sql, cols = self.source(rest, "x")
             mine = ", ".join(f"m.c_{n} AS c_{n}{rest_suffix}" for n, _ in cols)
@@ -382,11 +383,13 @@ class _Compiler:
                     theirs = [f"{e} AS c_{n}{suffix}" for e, n in v]
                     keep = ""
                 else:
-                    value = next(e for e, n in v if n == column)
-                    holder = f"FROM s_{step} AS j WHERE j.c_{column} = {value}"
+                    value = {n: e for e, n in v}
+                    holder = f"FROM s_{step} AS j WHERE " + " AND ".join(
+                        f"j.c_{n} = {value[n]}" for n in columns
+                    )
                     theirs = [
-                        f"{value} AS c_{n}{suffix}"
-                        if n == column
+                        f"{value[n]} AS c_{n}{suffix}"
+                        if n in columns
                         else f"(SELECT j.c_{n} {holder}) AS c_{n}{suffix}"
                         for n, _ in self.steps[step].out
                     ]
@@ -396,31 +399,31 @@ class _Compiler:
             return " UNION ALL ".join(branches)
         return None
 
-    def written_values(self, member: Source) -> tuple[str, list, str | None] | None:
-        """The written rows of a member, with the column that names a row and, for a step, the
-        step: a list or periods between two written days, or a step read from one through steps
-        that keep rows, add values and add values looked up on that column, unique on it."""
+    def written_values(self, member: Source) -> tuple[tuple[str, ...], list, str | None] | None:
+        """The written rows of a member, with the columns they write and, for a step, the step: a
+        written source, or a step read from one through steps that keep rows, add values and add
+        values looked up, which holds each written row at most once and never changes its values."""
         if member.kind != "step":
             rows = self.written_rows(member)
             if rows is None:
                 return None
-            return (rows[0][0][1] if rows else ""), rows, None
+            return tuple(n for _, n in rows[0]) if rows else (), rows, None
         chain = self.ancestors(member)
         root = chain[-1]
         written = self.written_rows(root)
         if not written:
             return None
-        column = written[0][0][1]
+        columns = tuple(n for _, n in written[0])
         ops = self.ops_from(member, root)
         if ops is None or any(
             o.kind not in ("filter", "derive") and not (o.kind == "join" and o.join == "left") for o in ops
         ):
             return None
-        if any(o.kind == "derive" and column in dict(o.items) for o in ops):
+        if any(o.kind == "derive" and set(columns) & set(dict(o.items)) for o in ops):
             return None
-        if (column,) not in self.steps[member.name].keys:
+        if not set(columns) <= {n for n, _ in self.steps[member.name].out}:
             return None
-        return column, written, member.name
+        return columns, written, member.name
 
     def cross_of_steps(self, step) -> tuple[str, tuple, int] | None:
         """A cross with a step of the data that the step keeps by a test and groups on a key of the
@@ -700,8 +703,14 @@ class _Compiler:
             # Otherwise the join stays a join, or a test that a matching row exists: the read
             # policy admits it where the other step is grouped on the columns it is matched on.
         elif "approved" not in ties:
-            # No pair along the approved relationship: the join is written by its meaning, as a
-            # lookup into the other step or a test that a matching row exists there.
+            # No pair along the approved relationship: the join is written by its meaning, over
+            # the rows both steps read where they read the same rows (values derived from one
+            # column of the release are that column to the read policy), else as a lookup into the
+            # other step or a test that a matching row exists there.
+            if self.d.policy and ties:
+                windowed = self.per_group(op, cols, name)
+                if windowed is not None:
+                    return windowed
             return self.lookup(op, current, cols, name, on)
         if op.join in ("inner", "left"):
             word = "JOIN" if op.join == "inner" else "LEFT JOIN"
@@ -745,8 +754,6 @@ class _Compiler:
         This step's own operations from the source are then applied again over the rows with those
         flags and values. A row whose join columns hold an undefined value matches nothing, as an
         equality fails on it."""
-        if op.cond is not None:
-            return None
         step, _ = self.here
         mine = step.ops[: self.at - 1]
         bases = self.ancestors(step.source)
@@ -768,7 +775,7 @@ class _Compiler:
         changed = set(derived_mine)
         reusable = {k: e for k, e in derived_mine.items() if set(_names(e)) <= base_names - changed}
         state = _Member(sql_base, list(base_cols), set(taken), base_names, reusable, set())
-        found = self.member(op.step, op.pairs, base, state, name, derived_mine, top=True)
+        found = self.member(op.step, op.pairs, base, state, name, derived_mine, top=True, cond=op.cond)
         if found is None:
             del self.ctes[mark:]
             return None
@@ -843,18 +850,25 @@ class _Compiler:
         name: str,
         derived_mine: dict,
         top: bool,
+        cond: X | None = None,
     ) -> tuple[str, set[str]] | None:
         """Adds to `st` the flag of each source row's match in `step_name` on `pairs`, and the
         values the step adds; returns the test of the match and the keys shared with this step."""
         ops = self.ops_from(Source("step", step_name), base)
         if ops is None:
             return None
+        # Distinct rows are one row per combination of their columns: a grouping with no value.
+        ops = [replace(o, kind="group", items=()) if o.kind == "distinct" else o for o in ops]
         at = next((i for i, o in enumerate(ops) if o.kind == "group"), None)
         n = self.fresh()
         before = ops if at is None else ops[:at]
         kept = self.keep(before, base, st, f"{name}m{n}")
         if kept is None:
             return None
+        if cond is not None:
+            if at is not None or any(o.kind == "order" for o in ops):
+                return None
+            return self.span(ops, pairs, cond, kept, base, st, f"{name}m{n}", n, derived_mine)
         if at is None:
             return self.chosen(ops, pairs, kept, base, st, f"{name}m{n}", n, derived_mine)
         group, after = ops[at], ops[at + 1 :]
@@ -946,6 +960,118 @@ class _Compiler:
             match = f"{match} AND {rest}"
         tests = [f"t.c_{m} = t.c_{t}" for m, t in further]
         return self.flag([match, *tests], st, f"{name}g", n), set()
+
+    def span(
+        self,
+        ops: list[Op],
+        pairs: tuple,
+        cond: X,
+        kept: str,
+        base: Source,
+        st: _Member,
+        name: str,
+        n: int,
+        derived_mine: dict,
+    ) -> tuple[str, set[str]] | None:
+        """The flag of a source row that a step without a grouping keeps on the same columns K
+        (each to itself) with a condition that bounds the other row's day from this row's day:
+        among the rows of the same K, those the step keeps whose day lies within those bounds, as
+        a frame of days over the window of K. Parts of the condition on the other row alone keep
+        the other rows, parts on this row alone keep this row, and a test that the two rows differ
+        on a column that names a row leaves this row out of the frame."""
+        derived_theirs = {k: e for o in ops if o.kind == "derive" for k, e in o.items}
+        changed = set(derived_mine) | set(derived_theirs)
+        plain = st.base - changed
+        # A derived value counts as a day only where it reads columns neither step changes.
+        mine_days = {k: e for k, e in derived_mine.items() if set(_names(e)) <= plain}
+        their_days = {k: e for k, e in derived_theirs.items() if set(_names(e)) <= plain}
+        keys = [m for m, t in pairs]
+        if any(m != t or m not in st.base or m in changed for m, t in pairs) or not keys:
+            return None
+        lower: int | None = None
+        upper: int | None = None
+        day = ""
+        theirs_only: list[X] = []
+        mine_only: list[X] = []
+        apart: list[str] = []
+        for part in _conjuncts(cond):
+            sides = _sides(part)
+            if sides == {"their"}:
+                if not set(_names(_their_as_mine(part))) <= plain:
+                    return None
+                theirs_only.append(_their_as_mine(part))
+                continue
+            if sides == {"mine"}:
+                if not set(_names(part)) <= plain:
+                    return None
+                mine_only.append(part)
+                continue
+            if part.op == "ne" and all(a.op in ("col", "their") for a in part.args):
+                a, b = part.args
+                if a.args[0] == b.args[0] and a.args[0] in st.base and a.args[0] not in changed:
+                    apart.append(a.args[0])
+                    continue
+                return None
+            found = _day_bounds(part, mine_days, their_days)
+            if found is None:
+                return None
+            column, low, high = found
+            if day and column != day or column not in st.base or column in changed:
+                return None
+            day = column
+            lower = low if lower is None else (lower if low is None else max(lower, low))
+            upper = high if upper is None else (upper if high is None else min(upper, high))
+        if not day:
+            return None
+        if any(name_ not in self.row_keys(base) for name_ in apart):
+            return None
+        if theirs_only:
+            tests_b = " AND ".join(f"({self.x(c)})" for c in theirs_only)
+            kept = f"(CASE WHEN {kept} AND {tests_b} THEN TRUE ELSE FALSE END)"
+        epoch = self.d.day(date(1970, 1, 1))
+        self.add(
+            st,
+            f"{name}z",
+            [f"{self.d.days_between(epoch, f't.c_{day}')} AS c_zday{n}"],
+            [(f"zday{n}", "int")],
+        )
+
+        def edge(offset: int | None, unbounded: str) -> str:
+            if offset is None:
+                return unbounded
+            if offset == 0:
+                return "CURRENT ROW"
+            return f"{-offset} PRECEDING" if offset < 0 else f"{offset} FOLLOWING"
+
+        tests = [f"t.c_{k} IS NOT NULL" for k in keys] + [f"t.c_zday{n} IS NOT NULL"]
+        if lower is not None and upper is not None and lower > upper:
+            tests.append("FALSE")
+        else:
+            frame = (
+                f"RANGE BETWEEN {edge(lower, 'UNBOUNDED PRECEDING')} AND {edge(upper, 'UNBOUNDED FOLLOWING')}"
+            )
+            over = f"OVER (PARTITION BY {', '.join(f't.c_{k}' for k in keys)} ORDER BY t.c_zday{n} {frame})"
+            count = f"COUNT(CASE WHEN {kept} THEN 1 END) {over}"
+            if apart and (lower is None or lower <= 0) and (upper is None or upper >= 0):
+                # This row itself, where the other step keeps it, is no other row.
+                count = f"({count} - CASE WHEN {kept} THEN 1 ELSE 0 END)"
+            self.add(st, f"{name}c", [f"{count} AS c_zspan{n}"], [(f"zspan{n}", "int")])
+            tests.append(f"t.c_zspan{n} > 0")
+        hit = self.flag(tests, st, f"{name}g", n)
+        if mine_only:
+            tests_a = " AND ".join(f"({self.x(c)})" for c in mine_only)
+            hit = f"(CASE WHEN {hit} AND {tests_a} THEN TRUE ELSE FALSE END)"
+        return hit, set()
+
+    def row_keys(self, base: Source) -> set[str]:
+        """The column that names a row of the table `base` reads; none for any other source."""
+        if base.kind != "table":
+            return set()
+        if base.name == PARENTS:
+            return {self.cat.role("entity").name}
+        r = self.cat.release
+        event = r.detail if isinstance(r, RelatedRelease) else r
+        return {event.fields[0]}
 
     def keep(self, ops: list[Op], base: Source, st: _Member, name: str) -> str | None:
         """The test that a source row is kept by filters, values and joins of the same kind
@@ -1335,6 +1461,114 @@ def _reads_table(src: Source) -> bool:
 
 def _list(cols: tuple | list) -> str:
     return ", ".join(f"t.c_{n}" for n, _ in cols) or "1 AS c_one"
+
+
+def _conjuncts(x: X) -> list[X]:
+    if x.op == "and":
+        return [c for a in x.args for c in _conjuncts(a)]
+    return [x]
+
+
+def _sides(x: X) -> set[str]:
+    """Which rows an expression reads: "mine" for this step's row, "their" for the other's."""
+    if x.op == "col":
+        return {"mine"}
+    if x.op == "their":
+        return {"their"}
+    return {side for a in x.args if isinstance(a, X) for side in _sides(a)}
+
+
+def _their_as_mine(x: X) -> X:
+    """The expression with the other row's columns read as columns of the row itself."""
+    if x.op == "their":
+        return X("col", x.args, x.kind)
+    return replace(x, args=tuple(_their_as_mine(a) if isinstance(a, X) else a for a in x.args))
+
+
+def _day(x: X, derived: dict, side: str, inner: bool = False) -> tuple[str, str, int] | None:
+    """(side, column, days) for a day that is a column of one row plus a written number of days;
+    `inner` reads a value the row's own step derived, whose columns are that row's."""
+    if x.op in ("col", "their"):
+        if not inner and (x.op == "their") != (side == "their"):
+            return None
+        name = x.args[0]
+        own = None if inner else derived.get(name)
+        if own is not None:
+            return _day(own, derived, side, inner=True)
+        return side, name, 0
+    if (
+        x.op in ("add", "sub")
+        and x.kind == DATE
+        and x.args[1].op == "lit"
+        and isinstance(x.args[1].args[0], int)
+    ):
+        found = _day(x.args[0], derived, side, inner)
+        if found is None:
+            return None
+        return found[0], found[1], found[2] + (x.args[1].args[0] if x.op == "add" else -x.args[1].args[0])
+    return None
+
+
+def _either(x: X, mine: dict, theirs: dict) -> tuple[str, str, int] | None:
+    sides = _sides(x)
+    if sides == {"mine"}:
+        return _day(x, mine, "mine")
+    if sides == {"their"}:
+        return _day(x, theirs, "their")
+    return None
+
+
+_FLIP = {"lt": "gt", "le": "ge", "gt": "lt", "ge": "le", "eq": "eq"}
+
+
+def _day_bounds(part: X, mine: dict, theirs: dict) -> tuple[str, int | None, int | None] | None:
+    """(column, lowest, highest) of the other row's day less this row's day that a comparison of
+    the two rows' days allows; None for any other comparison."""
+    if part.op == "between":
+        x, lo, hi = part.args
+        first = _day_bounds(X("ge", (x, lo), part.kind), mine, theirs)
+        second = _day_bounds(X("le", (x, hi), part.kind), mine, theirs)
+        if first is None or second is None or first[0] != second[0]:
+            return None
+        lows = [b for b in (first[1], second[1]) if b is not None]
+        highs = [b for b in (first[2], second[2]) if b is not None]
+        return first[0], max(lows) if lows else None, min(highs) if highs else None
+    if part.op not in _FLIP:
+        return None
+    a, b = part.args
+    op = part.op
+    # A number of days between the two rows' days, compared with a written number.
+    for gap, other, flip in ((a, b, False), (b, a, True)):
+        if gap.op == "days_between" and other.op == "lit" and isinstance(other.args[0], int):
+            first, second = (_either(g, mine, theirs) for g in gap.args)
+            if first is None or second is None or first[1] != second[1] or first[0] == second[0]:
+                return None
+            # days_between(p, q) is q less p; as the other row's day less this row's day:
+            sign = 1 if second[0] == "their" else -1
+            shift = (second[2] - first[2]) * sign
+            k = other.args[0]
+            cmp = _FLIP[op] if flip else op
+            if sign < 0:
+                cmp = _FLIP[cmp]
+                k = -k
+            return _bound(first[1], cmp, k - shift)
+    left, right = _either(a, mine, theirs), _either(b, mine, theirs)
+    if left is None or right is None or left[1] != right[1] or left[0] == right[0]:
+        return None
+    if left[0] == "mine":
+        left, right, op = right, left, _FLIP[op]
+    # their.D + left[2]  OP  mine.D + right[2]: their.D - mine.D OP right[2] - left[2].
+    return _bound(left[1], op, right[2] - left[2])
+
+
+def _bound(column: str, op: str, k: int) -> tuple[str, int | None, int | None]:
+    return {
+        "lt": (column, None, k - 1),
+        "le": (column, None, k),
+        "gt": (column, k + 1, None),
+        "ge": (column, k, None),
+        "eq": (column, k, k),
+    }[op]
 
 
 def _names(x: X) -> list[str]:

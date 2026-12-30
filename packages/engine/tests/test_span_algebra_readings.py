@@ -358,3 +358,80 @@ def test_one_with_no_record_that_takes_no_part_is_read_as_only_those_with_one() 
     said = question + " A workshop with no Completed operation takes no part."
     assert taking_part(said, MAINTENANCE, "place") == "matched"
     assert taking_part(question, MAINTENANCE, "place") == ""
+
+
+YEARLY = plan_of(
+    [
+        {
+            "name": "y",
+            "from": "rows",
+            "do": [
+                {"filter": COMPLETED},
+                {"derive": {"year": ["year", "operation_day"]}},
+                {"group": ["year"], "agg": {"k": ["count"]}},
+                {"order": [["k", "desc"], ["year", "asc"]], "take": 1},
+            ],
+        }
+    ],
+    "k",
+)
+
+
+def test_a_run_of_qualifiers_of_the_rows_says_nothing_of_the_years_compared() -> None:
+    question = (
+        "Find the year with the most Completed operations, the earliest on a tie, counting operations of "
+        "every status, in every year and at every workshop. How many operations were there in it?"
+    )
+    assert "years" not in rules(YEARLY, question)
+    # Every year taking part, said of the years compared, is still read.
+    said = "Find the year with the most Completed operations; every year takes part, also one with none."
+    assert "years" in rules(YEARLY, said)
+
+
+DAY_OF_QUARTER = plan_of(
+    [
+        {
+            "name": "s",
+            "from": "rows",
+            "do": [
+                {"filter": COMPLETED},
+                {
+                    "derive": {
+                        "day": ["count_days", ["period_start", "operation_day", "quarter"], "operation_day"]
+                    }
+                },
+                {"group": [], "agg": {"n": ["sum", "day"]}},
+            ],
+        }
+    ],
+    "n",
+)
+
+
+def test_a_day_s_position_in_its_period_counts_both_end_days() -> None:
+    asked = "For every Completed operation, which day of its calendar quarter did it fall on? Add these up."
+    assert "ends" not in rules(
+        DAY_OF_QUARTER, asked + " The first day of a quarter being day 1 of that quarter."
+    )
+    assert "ends" not in rules(DAY_OF_QUARTER, asked + " For example, 3 February is day 34 of its quarter.")
+    # A question that gives only the gap from the first day of the quarter does not count both.
+    gap = (
+        "For every Completed operation, how many days after the first day of its quarter did it fall? "
+        "Add these up."
+    )
+    assert "ends" in rules(DAY_OF_QUARTER, gap)
+
+
+def test_of_that_and_one_noun_may_stand_between_the_members_and_their_matching_record() -> None:
+    question = "Which work order of each workshop was requested first?"
+    said = (
+        question
+        + " Look only among the work orders of that workshop that have at least one Completed operation."
+    )
+    assert taking_part(said, MAINTENANCE, "entity") == "matched"
+    # The opposite attachment, the workshops that have one, says nothing of the work orders.
+    other = (
+        question
+        + " Look only among the work orders of the workshops that have at least one Completed operation."
+    )
+    assert taking_part(other, MAINTENANCE, "entity") == ""
