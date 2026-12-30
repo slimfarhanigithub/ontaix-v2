@@ -351,3 +351,10 @@ def test_one_with_no_record_that_takes_part_with_a_total_of_0_is_read_as_every_m
     denied = question + " A workshop with no Completed operation does not take part with a total of 0."
     assert taking_part(denied, MAINTENANCE, "place") == "matched"
     assert taking_part(question, MAINTENANCE, "place") == ""
+
+
+def test_one_with_no_record_that_takes_no_part_is_read_as_only_those_with_one() -> None:
+    question = "Which workshop had the largest average charge per Completed operation in 2026?"
+    said = question + " A workshop with no Completed operation takes no part."
+    assert taking_part(said, MAINTENANCE, "place") == "matched"
+    assert taking_part(question, MAINTENANCE, "place") == ""

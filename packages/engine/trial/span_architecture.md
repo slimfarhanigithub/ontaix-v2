@@ -5156,13 +5156,18 @@ The statement ends in one aggregate over its answer step, `SELECT COALESCE(SUM(t
 |---|---|
 | A join along the release's approved relationship, or to a step grouped on the columns it matches | a join, or `EXISTS` / `NOT EXISTS` / `CASE WHEN EXISTS` |
 | A join on K to a grouping by K of the same source, read back through the steps between (rows kept and values added before the grouping; groups kept, values added and the first groups of one order after it), from a step that has only kept rows and added values; a key both steps derive by the same expression counts as a column of the source, and further pairs may match values of the group | the values of each row's group: count, sum, average, smallest, largest, any and all over the window `PARTITION BY K`, counting the rows the grouping keeps; the group exists where it has such a row and a defined K; the first groups of the order by their dense rank among the kept groups; a further pair as an equality on the row |
+| A join on a key of a source to a choice of that source's rows (rows kept by filters and by joins of these kinds, the first rows of one order), from a step read from the same source | a flag on every row of the source: kept, and its position among the kept rows in that order within the count; the chosen row's values |
+| Joins of these kinds inside the steps the other step reads before its grouping or choice | flags on the same rows, read by the outer flag |
 | A left join from a list, periods or computed columns to a step unique on its columns | one lookup per added column, `(SELECT j.c FROM s_other AS j WHERE ...)` |
+| A cross with a step of the data, kept by a test and grouped on a key of the other member | one row per row of that member with a match: each aggregate as the same aggregate over the matching rows of the data, `(SELECT ... FROM data AS j WHERE test)`, kept where one exists |
+| A cross with a member that holds one row per value of a written list (the list, or a step read from it and unique on its column), at most 64 values | the other member's rows once for each value: the value written, the member's other columns looked up on it |
+| Periods between two days of a step, or more than 366 written periods | a sequence of days, `UNNEST(SEQUENCE(first, last, INTERVAL ...))`, at most 10,000 periods; SQLite generates the same days recursively |
 | A join to a step of one row on no columns | one value per added column, `(SELECT j.c FROM s_other AS j)` |
 | A cross of written lists and periods | the written list of their pairs |
 | Distinct rows | a grouping on all their columns |
 | A match with a step that is not grouped on the matched columns | refused by the screen, named by the plan's joins |
-| A cross with a step of the data | refused, `src:cross` |
-| A list of periods whose bound is read from a step | refused, `src:periods.bound` |
+| Any other cross with a step of the data | refused, `src:cross` |
+| A semi, anti or mark join with a condition that compares a column with the same column of other rows (rows within a span of days) | refused by the screen, named by the plan's joins |
 | The rows two steps share or do not share (`intersect`, `except`) | refused, `op:set.<kind>` |
 | A plan that reads no table of the release | refused, "a plan without a table" |
 | A comparison, in one row, of a column of the rows with a column of their parent | refused by the screen, "the read policy" |
