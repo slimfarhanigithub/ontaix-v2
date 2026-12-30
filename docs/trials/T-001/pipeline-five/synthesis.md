@@ -2995,3 +2995,22 @@ No loss came from the forms draft 52 added: the aim of the draft was met and the
 | The square root and any change of the request text wait | A new operation changes the request, so every saved reply is void and all material must be drawn again; about EUR 3 is left under the cap of 60 |
 | No fifteenth comparison is promised on draft 53 alone | Five runs show that fixing the last bank's losses does not raise the next bank's score. A further run on the same approach would most likely give 9 to 10 again |
 | Two changes of approach are recorded as the developer's proposals, not built: the model quotes the words of the question that settle a reading and the platform checks the quote verbatim against a narrow grammar, in place of growing phrase lists; and the plan language is grown against a fixed list of what analytical SQL offers, before a bank asks | These address the two recurring classes. Both keep the owner's rules: the model fills a neutral plan, the platform decides, no check is weakened. Both need a redraw of the material, which is a spend above the cap and so the owner's decision |
+
+### Draft 53
+
+Draft 53 (`b58f60a`) holds the four corrections decided above. The reader of the rule `years` sets aside a run of two or more qualifiers of the rows ("of every status, in every year and at every hall") before it looks for "every year". The reader of the rule `ends` reads "being day 1" and "is day N of its quarter, month, year or week" as both end days counted, and the plus-one validation names both forms without pointing to one. The reader of the rule `groups` allows "of that X" or "of each X", one noun, between the members and "that have at least one". The target writes a cross with a written source keyed on all its written columns. Each reader change has its neighbouring wrong reading as a test that stays refused. Three comparison calls were drawn, EUR 0.006.
+
+| Measure on saved replies, harness screen | Draft 52 | Draft 53 |
+|---|---|---|
+| Banks seven to fourteen, of 120 | 111 | 111 |
+| Fifteenth bank | 13 | 14 |
+| Twelfth and thirteenth banks, replay | 14 and 14 | 14 and 14 |
+| Fourteenth bank | 9, blind | 13, replay |
+| Mutants admitted | 0 | 0 |
+| Wrong plans admitted | T-13 only | T-13 only |
+| Proof, agree and disagree | 2,262 and 0 | 2,262 and 0 |
+| Right saved plans the target refuses | 11 | 11 |
+
+The replay of the fourteenth bank at 13 is no blind result and, by the record of five runs, no forecast of the next bank. The two questions it still loses are the square root (84/1) and the model's "cannot" on 85/2.
+
+One residual risk the orchestrator notes on the `years` reader: a question that puts the years that compete inside a run of row qualifiers would no longer be read as "every year". The mutants and the wrong-plan set show no such case admitted, and the comparison call still checks the plan against the question.
