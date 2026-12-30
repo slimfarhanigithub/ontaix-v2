@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 66,
+    "index": 0,
+    "question": "For the Shipped fills at Barrow that are not flagged fills and whose fill day is on or after 1 January 2025 (no upper limit on the day), what is their total duty in cents once we leave out exactly one row with the highest duty and exactly one row with the lowest duty? Duty counts as written, so a negative correction is a low value and is added with its sign. If several rows tie for the highest or for the lowest duty, only one of them is left out. If there are fewer than three such rows, the answer is 0."
+  },
+  {
+    "domain": 66,
+    "index": 1,
+    "question": "In each of our four cellars, Hopfield, Maltby, Barrow and Kilnsey, work out the net litres of its Shipped rows minus the net litres of its Filled rows, over all days, with corrections counted as written. Then add up these differences for only the cellars where the difference is greater than zero. A cellar whose difference is zero or negative adds nothing, and a cellar with no Shipped and no Filled row has a difference of 0 and adds nothing. If no cellar has a positive difference, the answer is 0. How many litres is that?"
+  },
+  {
+    "domain": 66,
+    "index": 2,
+    "question": "On how many calendar days from 1 January 2025 to 31 December 2025, both ends included, did at least one of Hopfield, Maltby and Barrow record a fill row of any status while Kilnsey recorded no row at all on that day? Each day counts once, however many rows or cellars it has."
+  },
+  {
+    "domain": 66,
+    "index": 3,
+    "question": "Take Hopfield's rows of every status and walk through its fill days in calendar order, keeping a running total of litres in which all rows of a day are added together and corrections count as written. Find the earliest day on which this running total is at least half of Hopfield's overall litre total, half taken exactly without rounding. Then tell me how many rows Maltby, Barrow and Kilnsey together have with a fill day strictly before that day. If Hopfield has no row, or its overall litre total is zero or negative, the answer is 0."
+  },
+  {
+    "domain": 66,
+    "index": 4,
+    "question": "What was the average alcoholic strength, in percent alcohol by volume, of the casks filled at Maltby in 2025?"
+  },
+  {
+    "domain": 67,
+    "index": 0,
+    "question": "Among the Fell and Abandoned sessions at the Crag wall whose route count is from 2 to 6 routes, both ends included, how many different session charges appear? Two sessions with the same charge in cents count once. Charges are signed: a negative charge is a different value from the positive charge of the same size, and a charge of 0 cents counts as a value of its own. Sessions with a route count below 2 or above 6 take no part. If no session qualifies, the answer is 0. How many distinct charge amounts are there?"
+  },
+  {
+    "domain": 67,
+    "index": 1,
+    "question": "For each of the four home wards (Elmfield, Fernside, Glenrock and Holloway), compare two figures: the total fee paid by the ward's memberships, each membership counted once and including memberships that have no session, and the total charge of all sessions of the ward's memberships at any wall, leaving out Abandoned sessions. Both totals are signed sums in cents, corrections counted as written. Take the absolute size of the gap between the two figures in each ward, and add the four gaps together. A ward with no membership takes part with both totals at 0 and a gap of 0, and a ward whose memberships have no counted session has a session total of 0. What is the sum of the four gaps, in cents?"
+  },
+  {
+    "domain": 67,
+    "index": 2,
+    "question": "For every Bouldered or Lead session, at any wall, count how many whole calendar months had passed since the membership's join day on the day of the session, and add these numbers up over all such sessions. The number of whole months is the largest n, starting from 0, for which the date n months after the join day falls on or before the session day; the date n months after the join day keeps the join day's day of the month, or is the last day of that month when the month is shorter (31 January plus one month is 28 February, or 29 February in a leap year), and it is always counted from the join day itself, not month by month. A session on its join day, or less than a month after it, counts 0. Sessions dated before their membership's join day take no part. If no session qualifies, the answer is 0. What is the total number of whole months?"
+  },
+  {
+    "domain": 67,
+    "index": 3,
+    "question": "For each membership with a fee paid above 0 cents, put all its sessions, at every wall and of every status, in order of session day, sessions on the same day in order of their session identifier, and keep a running total of their charges in cents, corrections counted as written so a negative charge lowers the running total. The break-even session is the first session at which the running total reaches or exceeds the membership's fee paid. Count the sessions of that membership that come after its break-even session in this order. Add these counts over all memberships. A membership whose running total never reaches its fee, a membership with no session, and a membership whose fee paid is 0 or negative each contribute 0. How many sessions come after break-even in total?"
+  },
+  {
+    "domain": 67,
+    "index": 4,
+    "question": "For each Holloway membership that has at least one session at the Crag wall, how many days before the membership's expiry date did its last Crag session take place? Add these numbers of days over the memberships concerned and give the total."
+  },
+  {
+    "domain": 68,
+    "index": 0,
+    "question": "What is the average cost per run, in cents, of the Spread runs at Saltgate that used between 2 and 8 tonnes of grit, both bounds included? Each qualifying run counts once, and costs are signed: a negative cost is a correction and counts as written. Round the average to the nearest whole cent, a half going away from zero, so that 12.5 gives 13 and -12.5 gives -13; a negative average rounds the same way and stays negative. If no run qualifies, the answer is 0."
+  },
+  {
+    "domain": 68,
+    "index": 1,
+    "question": "For each of the five zones, Highmoor, Lowfell, Ridgeway, Saltgate and Wolds, take the total tonnes of its Spread runs minus the total tonnes of its Ploughed runs, with negative tonnages counted as written. What is the largest of these five differences in absolute size, in tonnes? Every zone takes part: a zone with no Spread run or no Ploughed run uses 0 for the missing total, so a zone with neither has a difference of 0. Give the answer as a non-negative whole number."
+  },
+  {
+    "domain": 68,
+    "index": 2,
+    "question": "At Highmoor, take the first and the last day on which a Spread run took place. Counting every calendar day from the first to the last, both included, how many of those days had no Spread run at Highmoor? Runs of other statuses or at other zones do not fill a day. If Highmoor has no Spread run, or all its Spread runs fall on a single day, the answer is 0."
+  },
+  {
+    "domain": 68,
+    "index": 3,
+    "question": "Look only at Spread runs. Put each gritter's Spread runs in order by run day, and by run_id within the same day. For every Spread run that has an earlier Spread run of the same gritter in this order, compare its tonnes with those of the immediately preceding one. Over the runs that used strictly more tonnes than the preceding run, what is the total of the increases, each increase being this run's tonnes minus the preceding run's tonnes? Tonnages are signed and compared as written. A gritter's first Spread run has no predecessor and does not count, and a run with the same tonnes as its predecessor does not count. If no run qualifies, the answer is 0."
+  },
+  {
+    "domain": 68,
+    "index": 4,
+    "question": "For the Spread runs at Wolds, what was the average salt content of the grit that was spread, as a percentage of the mix?"
+  }
+]

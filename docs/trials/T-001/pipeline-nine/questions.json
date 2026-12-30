@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 57,
+    "index": 0,
+    "question": "For Washed loads at Alder and Briar, by how many cents in total did the charges go above 4,000 cents? Count only loads charged strictly more than 4,000 cents, and for each of them add only the part of its charge above 4,000 cents; a load charged exactly 4,000 cents or less adds nothing. Give the answer in cents."
+  },
+  {
+    "domain": 57,
+    "index": 1,
+    "question": "How many washers had one load whose charge was larger than the charges of all their other loads put together? For each washer, pool all of its loads into one set, whichever of the four laundries (Alder, Briar, Cobble or Dunmore) they were at and whatever their cycle; a washer seen at several laundries is still one washer with one set. Set aside one load with the largest charge in that set (if several loads share that largest charge, set aside only one of them), add up the charges of the remaining loads as written, corrections included, and count the washer when the set-aside charge is strictly greater than that sum. A washer with a single load has an empty remainder of zero."
+  },
+  {
+    "domain": 57,
+    "index": 2,
+    "question": "How many washer-and-month pairs are there in which the washer had at least one Washed or Pressed load on day 1 to day 15 of that calendar month? Count each washer once per calendar month of a given year, at any of the four laundries, however many such loads it had in that month."
+  },
+  {
+    "domain": 57,
+    "index": 3,
+    "question": "For every washer that has at least one Damaged load, find the first day it had a Damaged load, then count that washer's Rewashed loads on days strictly after that first damage day. Add these counts over all washers, at any of the four laundries. Rewashed loads on the first damage day itself or before it are not counted, and washers with no Damaged load add nothing. How many Rewashed loads came after a washer's first damage?"
+  },
+  {
+    "domain": 57,
+    "index": 4,
+    "question": "What was the average spin speed, in revolutions per minute, of the Washed loads at Cobble in the last month on record?"
+  },
+  {
+    "domain": 58,
+    "index": 0,
+    "question": "For Unloaded trips at the Quarry depot that carried between 1 and 40 boxes, both ends included, what was the trip cost per box in cents? Divide the total trip cost of those trips by their total number of boxes, keeping negative costs as written, and round the result down to the whole cent, toward the lower number when the result is negative. If no trip qualifies, the answer is 0."
+  },
+  {
+    "domain": 58,
+    "index": 1,
+    "question": "Do our regions rank the same way on quoted value as on boxes moved? Rank the four regions Eastgate, Millbrook, Southfield and Westcliff twice. First by the total quote of their jobs, each job counted once whether or not it has trips, highest first. Then by the total number of boxes on the trips of their jobs, at any depot and with any status, highest first. Corrections count as written, a region with no job or no trip has a total of 0 and is still ranked, and in either ranking equal totals are ordered by region name alphabetically. How many regions hold the same position in both rankings?"
+  },
+  {
+    "domain": 58,
+    "index": 2,
+    "question": "Month by month, how often did the number of boxes on Unloaded trips go up? Take every calendar month, by year and month of the trip day, from the month of the earliest Unloaded trip to the month of the latest Unloaded trip, both included, and count months with no Unloaded trip as a total of 0 boxes. For each month after the first one, compare its total boxes on Unloaded trips, corrections counted as written, with the total of the month just before it. How many months show a strictly higher total than the previous month? The first month is never counted, and if there is no Unloaded trip the answer is 0."
+  },
+  {
+    "domain": 58,
+    "index": 3,
+    "question": "Take the ten removal jobs with the highest quotes across all regions; when quotes are equal, the job with the lower job identifier goes first, and if there are fewer than ten jobs take them all. Then, for those jobs only, what is the total number of boxes on their trips that are not held trips, at any depot and with any status, with corrections counted as written? A selected job with no trip adds nothing."
+  },
+  {
+    "domain": 58,
+    "index": 4,
+    "question": "What was the total deposit paid by customers on Westcliff removal jobs booked in 2026, in cents?"
+  },
+  {
+    "domain": 59,
+    "index": 0,
+    "question": "For each garment, add up the fees in cents of all its Sewn alterations, at any atelier, with negative fees subtracted as written. How many garments have such a total between 5,000 and 20,000 cents, both ends included? A garment with no Sewn alteration has no total and is not counted. If no garment qualifies, the answer is 0."
+  },
+  {
+    "domain": 59,
+    "index": 1,
+    "question": "For each of the five ateliers, count the distinct garments that have at least one Fitted alteration at that atelier (an atelier with none counts 0). By how many garments does the highest of these five counts exceed the second highest? If two or more ateliers share the highest count, the answer is 0."
+  },
+  {
+    "domain": 59,
+    "index": 2,
+    "question": "In how many calendar months did every one of the five ateliers, Linnet, Wren, Plover, Siskin and Finch, record at least one alteration of any stage? A month of one year is a different month from the same month of another year. If no month has all five, the answer is 0."
+  },
+  {
+    "domain": 59,
+    "index": 3,
+    "question": "First, find the garments that were altered at two or more different ateliers, counting any stage. Then, over all alterations of those garments, at every atelier and every stage, keep only the unnoted alterations, those with no tailor note at all (an empty or blank note is a note). What is the total fee in cents of the alterations kept, with negative fees subtracted as written? If there are none, the answer is 0."
+  },
+  {
+    "domain": 59,
+    "index": 4,
+    "question": "What is the total fee in cents of the alterations made on wool garments at Wren, compared with those made on silk garments there?"
+  }
+]

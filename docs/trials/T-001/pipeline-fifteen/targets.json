@@ -1,0 +1,816 @@
+{
+  "populations": [
+    {
+      "domain": 75,
+      "install": "29ad211f9fb6b40bfa15ce5b6c7585722eb1732d667e9e524c6a5ce3b50351b9",
+      "seed": 0,
+      "source": "438f1cf4da76625e31e9b28cfe846a50d8193a58dca7dc853856db44329e200b"
+    },
+    {
+      "domain": 75,
+      "install": "34105060ed5bffdd8b6dbb3b5ff184001218c3b04f5a31b9f542c70b36d686d2",
+      "seed": 1,
+      "source": "641ae46b76f0891df94d1644b59e49650c94270662987618282ab35b08ee3722"
+    },
+    {
+      "domain": 75,
+      "install": "8f0c2d745db525690dd6c072fa1458c3141d66842bc9c7f34b7f391bf8690546",
+      "seed": 2,
+      "source": "08ec4c85a9cf0ba0d9c51f1f4ec95e57ba04f5a85875c5da7534683d02521071"
+    },
+    {
+      "domain": 75,
+      "install": "d91713148a0aa4e11c8360f308fbfb25d723fb060d500f372f6090490dcf4d18",
+      "seed": 3,
+      "source": "a21990f14dd228a7843fcb83b9654c0620f3383a6bfcb4a72cfecd5ac6438140"
+    },
+    {
+      "domain": 75,
+      "install": "684af8479c4a218dfbed9647c875b949c142125ac9203f6a988eec1251e85364",
+      "seed": 4,
+      "source": "7bb1dd108edaee1926dba9239c7e4608dd3ace2d8533e3f8f7169336fe9cd991"
+    },
+    {
+      "domain": 75,
+      "install": "1f7238aa0949313a6297f8c1bcb77d2242a230c8431ac02545235cd08e597941",
+      "seed": 5,
+      "source": "dcb1aa0121fa56a51f573693e83e4e7d59fc7dc7ebc767798c597479e5ca0190"
+    },
+    {
+      "domain": 75,
+      "install": "a296d694e3f86bcf5a458dcdc8fa7fbf759ec8173b94cbf7c7f3249bf0cc9a54",
+      "seed": 6,
+      "source": "a937ec1db6b36b05f823cf596de5c9e5eda155d2a12e3f85db37a526169ee260"
+    },
+    {
+      "domain": 75,
+      "install": "eac6d922294edcd0ee1ce6d620163b2c9f57c649ddfcccbbd52483aaf2970c8f",
+      "seed": 7,
+      "source": "63fa61099efd112a01f24c2fbc16ab32a7163ccde4b934f8a9f6093bd9ca6eed"
+    },
+    {
+      "domain": 75,
+      "install": "53f98ba00df1bd0821b8356dabe803c81b1a9c206f6fcbc323358722e56efd5a",
+      "seed": 8,
+      "source": "7bec3b568584974e9d869cb1f4957cda8bbc9bae5a6d3045d884ba039b40118e"
+    },
+    {
+      "domain": 76,
+      "install": "cb19bb799b1ffd50e7a1702c563b8853495a4546e1aa25e3404783912b92d4a8",
+      "seed": 0,
+      "source": "bebb9a2f11ec2d2e44cb55f2e7c2a911d0d8c3a783a6d268d50ae3cbe40d9156"
+    },
+    {
+      "domain": 76,
+      "install": "cf20546d5e59389b5cdb291300ab771b695487682b56adfdb41f66f9eca4c67b",
+      "seed": 1,
+      "source": "5ecb2430b85b4d138a185db67dfddd0efc2037d3ba42325a570624a8c43e91d1"
+    },
+    {
+      "domain": 76,
+      "install": "c8e88fc7be650e270acd4c9156018cbcbd6edacbc5b00936df906ae32f0aec28",
+      "seed": 2,
+      "source": "498e8cb8260e5e23953367328a04cff3aa2069622396487c113b4ce4158095ab"
+    },
+    {
+      "domain": 76,
+      "install": "5b17c195e8e0db92bace395d58be27e26406c5a7c1fefcd3d16b5045ad262c4e",
+      "seed": 3,
+      "source": "7b11e455eeb8a50b5319364028f11eaa17bb500ac2740838675db37c99fed05c"
+    },
+    {
+      "domain": 76,
+      "install": "13c26606d89cddaf68132a93d11ee295bdacaa324550ad622fb82f9316acf157",
+      "seed": 4,
+      "source": "0e009e305cc443cd09d33d6d06277f300c935aa2d640df29cdb253e03bfde28d"
+    },
+    {
+      "domain": 76,
+      "install": "3c9eb74d937144a24a3a674656f2f12ecf2ee653531b89e815e501eff1b138ab",
+      "seed": 5,
+      "source": "51b0eb1de2358369140cb6743ecd3e358bc49a539b2976db60953eb007138e0f"
+    },
+    {
+      "domain": 76,
+      "install": "8b65919c9cbc04724d61eb3e54f0f26f62f0814c0df5ba37fd1cbcd892abfd5e",
+      "seed": 6,
+      "source": "49bf301b9e4f888186c966381394f5a3a4cdeeb723945150bc6ca7163b5935b0"
+    },
+    {
+      "domain": 76,
+      "install": "32a6fadcb535b263fb3ed172d65fc14394651aa3a1b6764b62ce9c7bf360949d",
+      "seed": 7,
+      "source": "1d8358ee4f57c1ceb52e71dcfc58d87d526606b036f178ed0c9b2a9e5138ff54"
+    },
+    {
+      "domain": 76,
+      "install": "c8e243dc2ba9b25b71c6f1d037cfaa70b55e64700453f928be2cc1f34f299bfc",
+      "seed": 8,
+      "source": "2e8ac05d39b8f76aa2b224bdfceb44876b7fc8a97c8b793901e59343f54ebed1"
+    },
+    {
+      "domain": 77,
+      "install": "1e8a0a61f5207f39deb784fd2455cfcbabf8b36f605e911444879082c7f51633",
+      "seed": 0,
+      "source": "0acc5a2ed92b3ff41c75c27a4317b4bb9399415d809b706a828728ebfba9bd58"
+    },
+    {
+      "domain": 77,
+      "install": "4105ee10b6dbb4c221dad872b6ae91edd9f8ced37227bc5c54ca198db9d62a5b",
+      "seed": 1,
+      "source": "7fcad40fb49d3e1915d4bb50e160e1f2df58736acea94ea1d2f551d23257ce72"
+    },
+    {
+      "domain": 77,
+      "install": "fd8aff52d2fa8da3e2f45590d5fc7aeb02b74a5690744233692fd7e41dc85a40",
+      "seed": 2,
+      "source": "4bebf9f5a109a2a800344f00d5edeebb911b9811ce6d96cbca4eaa8c9a8acccc"
+    },
+    {
+      "domain": 77,
+      "install": "cef66a501fcd99f9d9a9fd0a95165310e783f45a8039eff5b041830fb05da09e",
+      "seed": 3,
+      "source": "a9e007ae92a4952f1082d392dd866ed43b6348112a88358417ad822fa1fc9c78"
+    },
+    {
+      "domain": 77,
+      "install": "a02ebb0a574bc800aafd7a4d74b962668823d48dd61c5e3fecffb8d4be644cb0",
+      "seed": 4,
+      "source": "2f3b626c23d37987c6f3f36b7a663c6863b852d284adeddc1210b3fc89a49bfa"
+    },
+    {
+      "domain": 77,
+      "install": "cc2323064686362b524b82e1475227686045e7aa23c924da301fc8c5b68d96f1",
+      "seed": 5,
+      "source": "1094fcb1e4681f3c3289896b2c8bfa14a47481e768ce81fc8e8cfbe021e06d71"
+    },
+    {
+      "domain": 77,
+      "install": "73e438a961a49dc9eeefa4c0f866a3e3b37383efd8b6e6435d0d9f25cf88f9af",
+      "seed": 6,
+      "source": "0c6349d3b622bd5025025e109de532f20ba5a7b260ad65a3bfe46ac5440506ba"
+    },
+    {
+      "domain": 77,
+      "install": "172bceff6fda85c9aa58485fcb65840ffa0e10ba5f3af7de11a86a628dd0ec43",
+      "seed": 7,
+      "source": "d9ca9c9d02c80c0458331605418287b759f9db1cb19b4847cce4843ab25daa8c"
+    },
+    {
+      "domain": 77,
+      "install": "776cff3df5c2782e768b6f75c454934a28ee4d6f0e13537c3bdc7a4f49c0e0bb",
+      "seed": 8,
+      "source": "3f36279d432198bd5af0897e762768fe6621332942c5f7d8583f46aeab2d0882"
+    }
+  ],
+  "targets": [
+    {
+      "domain": 75,
+      "index": 0,
+      "seed": 0,
+      "value": 5
+    },
+    {
+      "domain": 75,
+      "index": 1,
+      "seed": 0,
+      "value": 17
+    },
+    {
+      "domain": 75,
+      "index": 2,
+      "seed": 0,
+      "value": 243
+    },
+    {
+      "domain": 75,
+      "index": 3,
+      "seed": 0,
+      "value": 15
+    },
+    {
+      "domain": 75,
+      "index": 0,
+      "seed": 1,
+      "value": 8
+    },
+    {
+      "domain": 75,
+      "index": 1,
+      "seed": 1,
+      "value": 18
+    },
+    {
+      "domain": 75,
+      "index": 2,
+      "seed": 1,
+      "value": 401
+    },
+    {
+      "domain": 75,
+      "index": 3,
+      "seed": 1,
+      "value": 12
+    },
+    {
+      "domain": 75,
+      "index": 0,
+      "seed": 2,
+      "value": 4
+    },
+    {
+      "domain": 75,
+      "index": 1,
+      "seed": 2,
+      "value": 21
+    },
+    {
+      "domain": 75,
+      "index": 2,
+      "seed": 2,
+      "value": 164
+    },
+    {
+      "domain": 75,
+      "index": 3,
+      "seed": 2,
+      "value": 21
+    },
+    {
+      "domain": 75,
+      "index": 0,
+      "seed": 3,
+      "value": 8
+    },
+    {
+      "domain": 75,
+      "index": 1,
+      "seed": 3,
+      "value": 21
+    },
+    {
+      "domain": 75,
+      "index": 2,
+      "seed": 3,
+      "value": 589
+    },
+    {
+      "domain": 75,
+      "index": 3,
+      "seed": 3,
+      "value": 12
+    },
+    {
+      "domain": 75,
+      "index": 0,
+      "seed": 4,
+      "value": 11
+    },
+    {
+      "domain": 75,
+      "index": 1,
+      "seed": 4,
+      "value": 22
+    },
+    {
+      "domain": 75,
+      "index": 2,
+      "seed": 4,
+      "value": 271
+    },
+    {
+      "domain": 75,
+      "index": 3,
+      "seed": 4,
+      "value": 12
+    },
+    {
+      "domain": 75,
+      "index": 0,
+      "seed": 5,
+      "value": 11
+    },
+    {
+      "domain": 75,
+      "index": 1,
+      "seed": 5,
+      "value": 18
+    },
+    {
+      "domain": 75,
+      "index": 2,
+      "seed": 5,
+      "value": 281
+    },
+    {
+      "domain": 75,
+      "index": 3,
+      "seed": 5,
+      "value": 12
+    },
+    {
+      "domain": 75,
+      "index": 0,
+      "seed": 6,
+      "value": 13
+    },
+    {
+      "domain": 75,
+      "index": 1,
+      "seed": 6,
+      "value": 16
+    },
+    {
+      "domain": 75,
+      "index": 2,
+      "seed": 6,
+      "value": 505
+    },
+    {
+      "domain": 75,
+      "index": 3,
+      "seed": 6,
+      "value": 12
+    },
+    {
+      "domain": 75,
+      "index": 0,
+      "seed": 7,
+      "value": 6
+    },
+    {
+      "domain": 75,
+      "index": 1,
+      "seed": 7,
+      "value": 20
+    },
+    {
+      "domain": 75,
+      "index": 2,
+      "seed": 7,
+      "value": 314
+    },
+    {
+      "domain": 75,
+      "index": 3,
+      "seed": 7,
+      "value": 19
+    },
+    {
+      "domain": 75,
+      "index": 0,
+      "seed": 8,
+      "value": 4
+    },
+    {
+      "domain": 75,
+      "index": 1,
+      "seed": 8,
+      "value": 4
+    },
+    {
+      "domain": 75,
+      "index": 2,
+      "seed": 8,
+      "value": 1000
+    },
+    {
+      "domain": 75,
+      "index": 3,
+      "seed": 8,
+      "value": 5
+    },
+    {
+      "domain": 76,
+      "index": 0,
+      "seed": 0,
+      "value": 312282
+    },
+    {
+      "domain": 76,
+      "index": 1,
+      "seed": 0,
+      "value": 4
+    },
+    {
+      "domain": 76,
+      "index": 2,
+      "seed": 0,
+      "value": 77
+    },
+    {
+      "domain": 76,
+      "index": 3,
+      "seed": 0,
+      "value": 6
+    },
+    {
+      "domain": 76,
+      "index": 0,
+      "seed": 1,
+      "value": 330622
+    },
+    {
+      "domain": 76,
+      "index": 1,
+      "seed": 1,
+      "value": 5
+    },
+    {
+      "domain": 76,
+      "index": 2,
+      "seed": 1,
+      "value": 83
+    },
+    {
+      "domain": 76,
+      "index": 3,
+      "seed": 1,
+      "value": 12
+    },
+    {
+      "domain": 76,
+      "index": 0,
+      "seed": 2,
+      "value": 554007
+    },
+    {
+      "domain": 76,
+      "index": 1,
+      "seed": 2,
+      "value": 6
+    },
+    {
+      "domain": 76,
+      "index": 2,
+      "seed": 2,
+      "value": 67
+    },
+    {
+      "domain": 76,
+      "index": 3,
+      "seed": 2,
+      "value": 11
+    },
+    {
+      "domain": 76,
+      "index": 0,
+      "seed": 3,
+      "value": 324955
+    },
+    {
+      "domain": 76,
+      "index": 1,
+      "seed": 3,
+      "value": 4
+    },
+    {
+      "domain": 76,
+      "index": 2,
+      "seed": 3,
+      "value": 59
+    },
+    {
+      "domain": 76,
+      "index": 3,
+      "seed": 3,
+      "value": 11
+    },
+    {
+      "domain": 76,
+      "index": 0,
+      "seed": 4,
+      "value": 350001
+    },
+    {
+      "domain": 76,
+      "index": 1,
+      "seed": 4,
+      "value": 5
+    },
+    {
+      "domain": 76,
+      "index": 2,
+      "seed": 4,
+      "value": 86
+    },
+    {
+      "domain": 76,
+      "index": 3,
+      "seed": 4,
+      "value": 18
+    },
+    {
+      "domain": 76,
+      "index": 0,
+      "seed": 5,
+      "value": 471604
+    },
+    {
+      "domain": 76,
+      "index": 1,
+      "seed": 5,
+      "value": 5
+    },
+    {
+      "domain": 76,
+      "index": 2,
+      "seed": 5,
+      "value": 71
+    },
+    {
+      "domain": 76,
+      "index": 3,
+      "seed": 5,
+      "value": 14
+    },
+    {
+      "domain": 76,
+      "index": 0,
+      "seed": 6,
+      "value": 357642
+    },
+    {
+      "domain": 76,
+      "index": 1,
+      "seed": 6,
+      "value": 5
+    },
+    {
+      "domain": 76,
+      "index": 2,
+      "seed": 6,
+      "value": 60
+    },
+    {
+      "domain": 76,
+      "index": 3,
+      "seed": 6,
+      "value": 12
+    },
+    {
+      "domain": 76,
+      "index": 0,
+      "seed": 7,
+      "value": 352014
+    },
+    {
+      "domain": 76,
+      "index": 1,
+      "seed": 7,
+      "value": 2
+    },
+    {
+      "domain": 76,
+      "index": 2,
+      "seed": 7,
+      "value": 63
+    },
+    {
+      "domain": 76,
+      "index": 3,
+      "seed": 7,
+      "value": 10
+    },
+    {
+      "domain": 76,
+      "index": 0,
+      "seed": 8,
+      "value": 6800
+    },
+    {
+      "domain": 76,
+      "index": 1,
+      "seed": 8,
+      "value": 5
+    },
+    {
+      "domain": 76,
+      "index": 2,
+      "seed": 8,
+      "value": 6
+    },
+    {
+      "domain": 76,
+      "index": 3,
+      "seed": 8,
+      "value": 4
+    },
+    {
+      "domain": 77,
+      "index": 0,
+      "seed": 0,
+      "value": 3844825
+    },
+    {
+      "domain": 77,
+      "index": 1,
+      "seed": 0,
+      "value": 8
+    },
+    {
+      "domain": 77,
+      "index": 2,
+      "seed": 0,
+      "value": 24
+    },
+    {
+      "domain": 77,
+      "index": 3,
+      "seed": 0,
+      "value": 1357
+    },
+    {
+      "domain": 77,
+      "index": 0,
+      "seed": 1,
+      "value": 3810323
+    },
+    {
+      "domain": 77,
+      "index": 1,
+      "seed": 1,
+      "value": 6
+    },
+    {
+      "domain": 77,
+      "index": 2,
+      "seed": 1,
+      "value": 37
+    },
+    {
+      "domain": 77,
+      "index": 3,
+      "seed": 1,
+      "value": 1329
+    },
+    {
+      "domain": 77,
+      "index": 0,
+      "seed": 2,
+      "value": 2444964
+    },
+    {
+      "domain": 77,
+      "index": 1,
+      "seed": 2,
+      "value": 9
+    },
+    {
+      "domain": 77,
+      "index": 2,
+      "seed": 2,
+      "value": 20
+    },
+    {
+      "domain": 77,
+      "index": 3,
+      "seed": 2,
+      "value": 1904
+    },
+    {
+      "domain": 77,
+      "index": 0,
+      "seed": 3,
+      "value": 2647503
+    },
+    {
+      "domain": 77,
+      "index": 1,
+      "seed": 3,
+      "value": 10
+    },
+    {
+      "domain": 77,
+      "index": 2,
+      "seed": 3,
+      "value": 25
+    },
+    {
+      "domain": 77,
+      "index": 3,
+      "seed": 3,
+      "value": 2077
+    },
+    {
+      "domain": 77,
+      "index": 0,
+      "seed": 4,
+      "value": 2166059
+    },
+    {
+      "domain": 77,
+      "index": 1,
+      "seed": 4,
+      "value": 8
+    },
+    {
+      "domain": 77,
+      "index": 2,
+      "seed": 4,
+      "value": 19
+    },
+    {
+      "domain": 77,
+      "index": 3,
+      "seed": 4,
+      "value": 1614
+    },
+    {
+      "domain": 77,
+      "index": 0,
+      "seed": 5,
+      "value": 2647240
+    },
+    {
+      "domain": 77,
+      "index": 1,
+      "seed": 5,
+      "value": 6
+    },
+    {
+      "domain": 77,
+      "index": 2,
+      "seed": 5,
+      "value": 19
+    },
+    {
+      "domain": 77,
+      "index": 3,
+      "seed": 5,
+      "value": 1858
+    },
+    {
+      "domain": 77,
+      "index": 0,
+      "seed": 6,
+      "value": 4019172
+    },
+    {
+      "domain": 77,
+      "index": 1,
+      "seed": 6,
+      "value": 4
+    },
+    {
+      "domain": 77,
+      "index": 2,
+      "seed": 6,
+      "value": 22
+    },
+    {
+      "domain": 77,
+      "index": 3,
+      "seed": 6,
+      "value": 1511
+    },
+    {
+      "domain": 77,
+      "index": 0,
+      "seed": 7,
+      "value": 2953615
+    },
+    {
+      "domain": 77,
+      "index": 1,
+      "seed": 7,
+      "value": 7
+    },
+    {
+      "domain": 77,
+      "index": 2,
+      "seed": 7,
+      "value": 26
+    },
+    {
+      "domain": 77,
+      "index": 3,
+      "seed": 7,
+      "value": 1052
+    },
+    {
+      "domain": 77,
+      "index": 0,
+      "seed": 8,
+      "value": 125250
+    },
+    {
+      "domain": 77,
+      "index": 1,
+      "seed": 8,
+      "value": 9
+    },
+    {
+      "domain": 77,
+      "index": 2,
+      "seed": 8,
+      "value": 4
+    },
+    {
+      "domain": 77,
+      "index": 3,
+      "seed": 8,
+      "value": 33
+    }
+  ]
+}

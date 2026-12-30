@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 38,
+    "index": 0,
+    "question": "At Indigo and Snow combined, how many tiles were recorded on Reworked steps with a negative variance?"
+  },
+  {
+    "domain": 38,
+    "index": 1,
+    "question": "How many distinct lots had at least one Rejected step but no Reworked steps anywhere across the kilns?"
+  },
+  {
+    "domain": 38,
+    "index": 2,
+    "question": "How many times did a kiln finish a day with a negative net variance despite having at least one step with a positive variance that day? Count each qualifying kiln and day combination once."
+  },
+  {
+    "domain": 38,
+    "index": 3,
+    "question": "How many lots had fewer tiles on their second step than on their first? Order each lot's steps across all kilns by day, with lower step IDs first on the same day. Skip lots with fewer than two steps."
+  },
+  {
+    "domain": 38,
+    "index": 4,
+    "question": "How many different kiln operators carried out Fired steps at Alto? Count each operator once even if they worked on several lots."
+  },
+  {
+    "domain": 39,
+    "index": 0,
+    "question": "For consignments from the Delta district, how many crates in total were recorded on Inspected entries with a hold line?"
+  },
+  {
+    "domain": 39,
+    "index": 1,
+    "question": "What is the combined signed retainer in cents for consignments with at least one manifest entry at Sable and at least one at Thistle? Count each qualifying consignment's retainer once."
+  },
+  {
+    "domain": 39,
+    "index": 2,
+    "question": "How many consignments had total tolls strictly above their retainer? For each consignment, add the signed tolls across all quays and compare the result with its signed retainer. Use zero for total tolls if there were no entries."
+  },
+  {
+    "domain": 39,
+    "index": 3,
+    "question": "For each consignment, find the first day on or after its booking day when it had a manifest entry. How many crates in total were recorded on those first days? Include every entry for each consignment on its own first qualifying day and skip consignments without one."
+  },
+  {
+    "domain": 39,
+    "index": 4,
+    "question": "How many pallets in total were declared for consignments from the Canal district? Use the declared pallet count once per consignment."
+  },
+  {
+    "domain": 40,
+    "index": 0,
+    "question": "What was the net balance in cents for Tested sessions at Atrium or Market that lasted at least 15 minutes?"
+  },
+  {
+    "domain": 40,
+    "index": 1,
+    "question": "How many bikes had both a session with a hold marker and a session without one at the same station? The sessions can be on different days. Count each bike only once across all stations."
+  },
+  {
+    "domain": 40,
+    "index": 2,
+    "question": "On how many days did Forum record more Hired minutes than Park? Compare each station's total Hired minutes for the day, using zero for a station with no hires that day."
+  },
+  {
+    "domain": 40,
+    "index": 3,
+    "question": "How many minutes in total were logged in sessions that immediately followed a Relocated session for the same bike? Order each bike's sessions across all stations by day and then by increasing session ID. Include follow-up sessions of any category, even if they occurred on a later day."
+  },
+  {
+    "domain": 40,
+    "index": 4,
+    "question": "What was the total cost of replacement parts in cents across all Serviced sessions at Old Mill?"
+  }
+]

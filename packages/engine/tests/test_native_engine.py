@@ -286,8 +286,9 @@ def _discover_supplier(bindings: object) -> list[tuple[str, str]]:
 
 
 @pytest.mark.parametrize("bindings", [1, "Name", {"property": "Name"}, [None, [], 7, "name"]])
-def test_malformed_property_lists_offer_no_bindings(bindings: object) -> None:
-    assert _discover_supplier(bindings) == []
+def test_malformed_property_lists_stop_instead_of_reporting_no_bindings(bindings: object) -> None:
+    with pytest.raises(EngineUnavailableError):
+        _discover_supplier(bindings)
 
 
 def test_discovery_only_offers_requested_names_at_distinct_known_locations() -> None:
@@ -329,6 +330,20 @@ def test_relationship_proposals_do_not_turn_non_strings_into_real_columns(left: 
 # proves: US-141/C3
 def test_discovery_binds_and_reports_the_defects_of_the_data() -> None:
     source = _source()
+    # The catalog and the column measurement must also describe a text reference.
+    field = CatalogColumn(name="po_id", type="varchar(10)")
+    table, profile = source._tables[DELIVERY], source._profiles[DELIVERY]
+    source._tables[DELIVERY] = table.model_copy(
+        update={"columns": tuple(field if c.name == field.name else c for c in table.columns)}
+    )
+    source._profiles[DELIVERY] = profile.model_copy(
+        update={
+            "columns": tuple(
+                c.model_copy(update={"column": field}) if c.column.name == field.name else c
+                for c in profile.columns
+            )
+        }
+    )
     source.joins[(DELIVERY, "po_id", ORDER, "po_id")] = JoinProfile(
         rows=10, unmatched=2, missing_targets=1, from_type="varchar(10)", to_type="bigint"
     )

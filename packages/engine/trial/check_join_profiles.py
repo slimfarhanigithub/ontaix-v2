@@ -11,8 +11,10 @@ import json
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
-from ontaix_engine.models.catalog import TableRef
-from ontaix_engine.models.profile import JoinProfile
+from ontaix_engine.discovery_scope import InventoryError
+from ontaix_engine.models.catalog import CatalogColumn, TableRef
+from ontaix_engine.models.profile import ColumnProfile, JoinProfile, TableProfile
+from ontaix_engine.native.inventory import read_join
 from trial.trino_source import TrinoMetadataSource
 
 LEFT = TableRef(source="synthetic", schema_name="trial", table="lines")
@@ -25,6 +27,11 @@ class Case:
     left: str
     right: str
     expected: JoinProfile
+    left_rows: int
+    left_distinct: int
+    right_rows: int
+    right_filled: int
+    right_distinct: int
 
 
 class Relations(TrinoMetadataSource):
@@ -42,7 +49,11 @@ class Relations(TrinoMetadataSource):
         if self.case is None or sql.count(left) != 1 or sql.count(right) != 1:
             raise ValueError("one aggregate over the two generated relations required")
         sql = sql.replace(left, f"({self.case.left})").replace(right, f"({self.case.right})")
-        return super().query(sql)
+        records = super().query(sql)
+        # Compare Trino's raw labels before the discovery guard resolves dialect aliases.
+        if len(records) != 1 or records[0][3:] != (self.case.expected.from_type, self.case.expected.to_type):
+            raise InventoryError("Unexpected generated join types.")
+        return records
 
 
 def _small(name: str, left: list[str | None], right: list[int | None], source: str, target: str) -> Case:
@@ -69,6 +80,11 @@ def _small(name: str, left: list[str | None], right: list[int | None], source: s
             from_type=source,
             to_type=target,
         ),
+        left_rows=len(left),
+        left_distinct=len(set(filled)),
+        right_rows=len(right),
+        right_filled=sum(key is not None for key in right),
+        right_distinct=len(keys),
     )
 
 
@@ -94,7 +110,17 @@ def cases() -> Iterator[Case]:
         JoinProfile(
             rows=1_000_000, unmatched=100_000, missing_targets=1_000, from_type="varchar", to_type="bigint"
         ),
+        left_rows=1_000_000,
+        left_distinct=10_000,
+        right_rows=18_000,
+        right_filled=18_000,
+        right_distinct=9_000,
     )
+
+
+def _profile(table: TableRef, kind: str, rows: int, filled: int, distinct: int) -> TableProfile:
+    field = ColumnProfile(column=CatalogColumn(name="id", type=kind), filled=filled, distinct=distinct)
+    return TableProfile(table=table, rows=rows, columns=(field,))
 
 
 def run(port: int) -> dict[str, dict]:
@@ -103,7 +129,11 @@ def run(port: int) -> dict[str, dict]:
     for case in cases():
         source.case = case
         before = source.calls
-        actual = source.join_profile(LEFT, "id", RIGHT, "id")
+        left = _profile(LEFT, case.expected.from_type, case.left_rows, case.expected.rows, case.left_distinct)
+        right = _profile(
+            RIGHT, case.expected.to_type, case.right_rows, case.right_filled, case.right_distinct
+        )
+        actual = read_join(source, left, "id", right, "id")
         if source.calls - before != 1 or actual != case.expected:
             raise ValueError(f"{case.name}: expected one statement and {case.expected}, received {actual}")
         results[case.name] = actual.model_dump()

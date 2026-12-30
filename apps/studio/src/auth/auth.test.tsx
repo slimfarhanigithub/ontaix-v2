@@ -1,6 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
+import { StrictMode } from 'react';
+
 import { api } from '../api/client';
+import { currentCsrfToken } from '../api/session';
 import type { OrganizationRef } from '../api/types';
 import { store } from '../store/store';
 import { AccountControls } from './AccountControls';
@@ -222,6 +225,166 @@ describe('Choose an organization', () => {
     expect(msg().textContent).toBe(signedOut());
   });
 
+  it.each([
+    ['a refused request', problem(403, 'csrf_failed', 'private context')],
+    ['a lost connection', new Error('private context')],
+    ['a service failure', problem(503, 'unavailable', 'private context')],
+    ['an unexpected success code', json(200, { detail: 'private context' })],
+  ] as const)('reports an unconfirmed sign-out after %s and clears local state', async (_, result) => {
+    const stub = await open(
+      stubFetch({
+        'GET /auth/session': json(200, unchosen()),
+        'POST /auth/sign-out': result,
+        'POST /auth/sign-in': json(200, unchosen({ csrfToken: 'replacement' })),
+      }),
+    );
+    expect(currentCsrfToken()).toBe(CSRF);
+    const reset = vi.spyOn(store, 'nextSession');
+    try {
+      fireEvent.click(button('Sign out'));
+      await flush();
+      expect(stub.to('POST /auth/sign-out')).toHaveLength(1);
+      expect(auth.state.session).toBeNull();
+      expect(auth.state.notice).toBe('');
+      expect(currentCsrfToken()).toBeNull();
+      expect(reset).toHaveBeenCalledOnce();
+      expect(screen.getByRole('alert').textContent).toBe(
+        'We could not confirm sign-out. You may still be signed in. Reload the page and try again.',
+      );
+      expect(document.querySelector('#orgChoice')).toBeNull();
+      expect(document.body.textContent).not.toContain('private context');
+      await signIn();
+      expect(auth.state.mode).toBe('organization');
+      expect(auth.state.error).toBe('');
+      expect(currentCsrfToken()).toBe('replacement');
+      expect(screen.queryByRole('alert')).toBeNull();
+    } finally {
+      reset.mockRestore();
+    }
+  });
+
+  it('uses one startup read when the gate mounts twice in StrictMode', async () => {
+    let finish!: (response: Response) => void;
+    const slow = new Promise<Response>((resolve) => { finish = resolve; });
+    const stub = stubFetch({ 'GET /auth/session': () => slow });
+    render(<StrictMode><Gate /></StrictMode>);
+    finish(json(200, unchosen()));
+    await flush();
+    expect(stub.to('GET /auth/session')).toHaveLength(1);
+    expect(auth.state.mode).toBe('organization');
+    expect(currentCsrfToken()).toBe(CSRF);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps a late refresh refusal from reopening sign-in before sign-out finishes', async () => {
+    const stub = await open(stubFetch({ 'GET /auth/session': json(200, unchosen()) }));
+    let finish!: (response: Response) => void;
+    let refuse!: (response: Response) => void;
+    stub.on('GET /auth/session', () => new Promise<Response>((resolve) => { refuse = resolve; }));
+    stub.on('POST /auth/sign-out', () => new Promise<Response>((resolve) => { finish = resolve; }));
+    const refresh = auth.refresh();
+    fireEvent.click(button('Sign out'));
+    await act(async () => {
+      refuse(problem(401, 'unauthorized', 'ended'));
+      await refresh;
+    });
+    const pendingMode = auth.state.mode;
+    finish(noContent());
+    await flush();
+    expect(pendingMode).toBe('organization');
+    expect(msg().textContent).toBe(signedOut());
+  });
+
+  it('does not restore the old CSRF token after a password rotation in the same organization', async () => {
+    const stub = await open(stubFetch({ 'GET /auth/session': json(200, unchosen()) }));
+    let finish!: (response: Response) => void;
+    stub.on('GET /auth/session', () => new Promise<Response>((resolve) => { finish = resolve; }));
+    stub.on('PUT /auth/password', json(200, unchosen({ csrfToken: 'rotated' })));
+    const refresh = auth.refresh();
+    await act(async () => {
+      auth.replaceSession(await api.changePassword({ currentPassword: fresh(1), newPassword: fresh(2) }));
+      finish(json(200, unchosen()));
+      await refresh;
+    });
+    expect(auth.state.session?.csrfToken).toBe('rotated');
+    expect(currentCsrfToken()).toBe('rotated');
+  });
+
+  it('shares one sign-out request and prevents a concurrent organization change', async () => {
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => { finish = resolve; });
+    const stub = await open(stubFetch({
+      'GET /auth/session': json(200, unchosen()),
+      'POST /auth/sign-out': () => pending,
+    }));
+    fireEvent.click(button('Sign out'));
+    fireEvent.click(button('Sign out'));
+    fireEvent.click(choices()[0]);
+    const same = auth.signOut();
+    await act(async () => {
+      finish(noContent());
+      await same;
+    });
+    expect(stub.to('POST /auth/sign-out')).toHaveLength(1);
+    expect(stub.to('PUT /auth/session/organization')).toHaveLength(0);
+    expect(msg().textContent).toBe(signedOut());
+  });
+
+  it('prevents a sign-out click while the server is rotating the organization session', async () => {
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => { finish = resolve; });
+    const stub = await open(stubFetch({
+      'GET /auth/session': json(200, unchosen()),
+      'PUT /auth/session/organization': () => pending,
+      'POST /auth/sign-out': noContent(),
+    }));
+    fireEvent.click(choices()[0]);
+    fireEvent.click(button('Sign out'));
+    finish(problem(403, 'denied', 'Cannot enter this organization.'));
+    await flush();
+    expect(stub.to('POST /auth/sign-out')).toHaveLength(0);
+    expect(auth.state.mode).toBe('organization');
+    fireEvent.click(button('Sign out'));
+    await flush();
+    expect(msg().textContent).toBe(signedOut());
+  });
+
+  it.each([200, 401])('ignores a delayed session refresh with status %i after a new sign-in', async (status) => {
+    const stub = await open(stubFetch({
+      'GET /auth/session': json(200, unchosen()),
+      'POST /auth/sign-out': noContent(),
+      'POST /auth/sign-in': json(200, unchosen({ csrfToken: 'replacement' })),
+    }));
+    let finish!: (response: Response) => void;
+    stub.on('GET /auth/session', () => new Promise<Response>((resolve) => { finish = resolve; }));
+    const refresh = auth.refresh();
+    fireEvent.click(button('Sign out'));
+    await flush();
+    await signIn();
+    await act(async () => {
+      finish(status === 200 ? json(200, unchosen()) : problem(401, 'unauthorized', 'ended'));
+      await refresh;
+    });
+    expect(auth.state.mode).toBe('organization');
+    expect(auth.state.session?.csrfToken).toBe('replacement');
+    expect(currentCsrfToken()).toBe('replacement');
+  });
+
+  it('keeps the session-ended notice if sign-out returns a 401', async () => {
+    await open(
+      stubFetch({
+        'GET /auth/session': json(200, unchosen()),
+        'POST /auth/sign-out': problem(401, 'unauthorized', 'private context'),
+      }),
+    );
+    fireEvent.click(button('Sign out'));
+    await flush();
+    expect(auth.state.session).toBeNull();
+    expect(currentCsrfToken()).toBeNull();
+    expect(msg().textContent).toBe(sessionEnded());
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('is the screen of a session read that names no organization yet', async () => {
     await open(stubFetch({ 'GET /auth/session': json(200, unchosen()) }));
     expect(document.querySelector('.dh b')?.textContent).toBe('Choose an organization');
@@ -403,11 +566,24 @@ describe('Choose a new password', () => {
     expect(document.querySelector('.dh b')?.textContent).toBe('Choose a new password');
   });
 
+  it('does not save a new password while sign-out is pending', async () => {
+    const stub = await open(mustChange());
+    let finish!: (response: Response) => void;
+    stub.on('POST /auth/sign-out', () => new Promise<Response>((resolve) => { finish = resolve; }));
+    fireEvent.click(button('Sign out'));
+    await save(fresh(1), fresh(2), fresh(2));
+    finish(noContent());
+    await flush();
+    expect(stub.to('PUT /auth/password')).toHaveLength(0);
+    expect(msg().textContent).toBe(signedOut());
+  });
+
   it('signs out to the sign-in page, which says so', async () => {
     const stub = await open(mustChange());
     stub.on('POST /auth/sign-out', noContent());
     fireEvent.click(button('Sign out'));
     await flush();
+    expect(vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/auth/sign-out'))?.[1]?.redirect).toBe('error');
     expect(stub.to('POST /auth/sign-out')[0].headers['x-csrf-token']).toBe(CSRF);
     expect(document.querySelector('.dh b')?.textContent).toBe('Sign in');
     expect(msg().textContent).toBe(signedOut());
