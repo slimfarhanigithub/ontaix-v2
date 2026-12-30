@@ -52,9 +52,12 @@ def test_a_reference_or_a_witness_that_no_author_delivered_stops_the_study(tmp_p
         inputs.authored("trial.pipeline_eight_python")
 
 
-def test_the_modules_the_authors_deliver_are_not_written_yet():
+def test_the_modules_the_authors_delivered_are_the_registered_ones():
+    pins = inputs.load("inputs.json")["inputs"]
     for module in inputs.AUTHORED:
-        assert not (inputs.HOME / (module.split(".")[-1] + ".py")).exists()
+        file = inputs.HOME / (module.split(".")[-1] + ".py")
+        assert file.is_file()
+        assert pins["packages/engine/trial/" + file.name] == inputs._sha(file.read_text(encoding="utf-8"))
 
 
 def test_the_primary_populations_are_those_of_the_generator_of_this_study():
@@ -201,9 +204,12 @@ def test_the_manifest_pins_the_study_folder_the_authors_the_eleventh_study_and_t
     assert set(eleventh) <= set(pins)
     assert "docs/trials/T-001/pipeline-fifteen/inputs.json" in pins
     assert all(len(value) == 64 for value in pins.values()) and not any(str(tmp_path) in key for key in pins)
+    # The study module holds the digest of the registered manifest, and its pin does not depend on it.
     study = Path(inputs.__file__).with_name("pipeline_sixteen_study.py").read_text(encoding="utf-8")
-    assert 'MANIFEST = "' + "0" * 64 + '"' in study
-    assert pins["packages/engine/trial/pipeline_sixteen_study.py"] == inputs._sha(study)
+    registered = inputs._sha((inputs.BASE / inputs.REGISTERED / "inputs.json").read_text(encoding="utf-8"))
+    assert 'MANIFEST = "' + registered + '"' in study and registered != "0" * 64
+    zeroed = study.replace('MANIFEST = "' + registered + '"', 'MANIFEST = "' + "0" * 64 + '"')
+    assert pins["packages/engine/trial/pipeline_sixteen_study.py"] == inputs._sha(zeroed)
     assert inputs.manifest() == manifest
     (root / "gaps.json").write_text(json.dumps(dict(GAPS, **{"78": ["wind"]})), encoding="utf-8")
     assert inputs.manifest() != manifest
