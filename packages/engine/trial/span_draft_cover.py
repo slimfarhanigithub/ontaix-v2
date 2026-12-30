@@ -137,7 +137,9 @@ _BOTH_COUNTED = re.compile(
     r"\b(?:last|end\w*|latest|final)\b"
     r"|\bboth\s+the\s+(?:first|start\w*|earliest)\b[^.?!;]{0,40}\band\s+the\s+(?:last|end\w*|latest|final)\b"
     r"[^.?!;]{0,30}\b(?:included|counted|count|counts|counting|inclusive)\b"
-    r"|\b(?:is|as)\s+day\s+(?:1|one)\b"
+    r"|\b(?:is|as|being)\s+day\s+(?:1|one)\b"
+    # A day's position in its period, as an ordinal: "3 February is day 34 of its quarter".
+    r"|\b(?:is|as|being)\s+day\s+\d+\s+of\s+(?:its|the|that|their)\s+(?:calendar\s+)?(?:quarter|month|year|week)\b"
     r"|\bsame\s+day\b[^.?!;,()]{0,25}\b(?:is|as|gives?|counts?)\s+(?:as\s+)?(?:1|one)\b"
     r"|\b(?:span|length|period|duration|count)\s+of\s+(?:1|one)\b(?!\s+(?:week|month|year|hour))"
     # A span from a day that is not written as a date up to and including another day: "from the
@@ -211,6 +213,10 @@ _NO_VALUE = (
     r"total|sum|count|value|amount|rank|share|number|score|average|figure)\b)"
 )
 # Words that say every year of a range takes part, also one without any row.
+# A run of two or more qualifiers of the rows counted ("of every status, in every year and at every
+# hall"): they say which rows count, not which years compete.
+_QUALIFIER = r"(?:of|in|at|on|from|for|across)\s+(?:every|any|each|all)\s+\w+(?:\s+(?!and\b)\w+)?"
+_SCOPE_RUN = re.compile(rf"(?i)\b{_QUALIFIER}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+){_QUALIFIER})+")
 _EVERY_YEAR = re.compile(
     r"(?i)\b(?:a|any|each)\s+year\s+(?:with\s+(?:no|none|nothing)|without)\b"
     r"|\bevery\s+(?:one\s+of\s+the\s+\w+\s+)?years?\b|\beach\s+of\s+(?:these|the)\s+(?:\w+\s+)?years\b"
@@ -353,7 +359,7 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
                 + ("the first day of the next month" if nxt else "the last day of that month")
                 + ", and the plan does not"
             )
-    if "pick:year" in features.ops and _EVERY_YEAR.search(text):
+    if "pick:year" in features.ops and _EVERY_YEAR.search(_SCOPE_RUN.sub(" ", text)):
         out.append(
             "years: a pick among the years that occur among the rows, and the question has every year "
             'take part, also one without any row: start from {"years": [Y1, Y2]}'
@@ -463,7 +469,10 @@ def taking_part(question: str, release: Release, over: str) -> str:
             rf"(?:the\s+|those\s+)?{_FEW}{g}\s+(?:that|which|with|having|where)\b",
             # "Of the parishes with a matching row", but not "the number of parishes with a higher
             # total": a value compared is no matching record.
-            rf"\b(?:among|of|from)\s+(?:the\s+|those\s+)?{_FEW}{g}\s+(?:that|which|with|having|where)\s+"
+            # "Among the proposals of that programme that have at least one": the clause is the
+            # proposals', where only that or each and one noun stand between.
+            rf"\b(?:among|of|from)\s+(?:the\s+|those\s+)?{_FEW}{g}\s+(?:of\s+(?:that|each)\s+\w+\s+)?"
+            rf"(?:that|which|with|having|where)\s+"
             rf"{_FEW}(?:at\s+least\s+(?:one|1)|one\s+or\s+more|any|some|a|an)\b{_NO_VALUE}",
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:do(?:es)?\s+not|don't|doesn't|is\s+not|are\s+not|isn't|aren't|never|"
             rf"cannot|can't)\s+(?:\w+\s+){{0,2}}?(?:count|take|compete|qualify|considered|included|ranked|part|"

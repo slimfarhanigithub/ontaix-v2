@@ -529,7 +529,7 @@ def test_a_name_of_a_period_column_cannot_be_given_again() -> None:
 def test_one_is_never_added_to_a_number_of_days_between_two_days() -> None:
     gap = ["days_between", "treatment_day", "2025-06-01"]
     for wrong in (["add", gap, 1], ["add", 1, gap], ["sub", gap, -1]):
-        with pytest.raises(AlgebraError, match="count_days counts both end days"):
+        with pytest.raises(AlgebraError, match="count_days is the number of days with both end days counted"):
             check(total("rows", [{"derive": {"x": wrong}}], ["count"]), catalog(TEXTILE))
     # The gap less 1 is the number of days strictly between.
     check(total("rows", [{"derive": {"x": ["sub", gap, 1]}}], ["count"]), catalog(TEXTILE))

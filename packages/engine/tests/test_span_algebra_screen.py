@@ -689,6 +689,29 @@ SPANS = {
             ),
         ]
     ),
+    # A step of the data once for each written pair of houses, each pair named by both its values.
+    "a cross of the data with a step of written pairs": plan_of(
+        [
+            BY_HOUSE,
+            _step(
+                "pairs",
+                {
+                    "cross": [
+                        {"source": {"list": "places"}, "suffix": "_a"},
+                        {"source": {"list": "places"}, "suffix": "_b"},
+                    ]
+                },
+                {"filter": ["lt", "dye_house_a", "dye_house_b"]},
+            ),
+            _step("bb", "rows", {"distinct": ["batch_id", "dye_house"]}),
+            _step(
+                "c",
+                {"cross": ["bb", "pairs"]},
+                {"filter": ["or", ["eq", "dye_house", "dye_house_a"], ["eq", "dye_house", "dye_house_b"]]},
+                one(["count"]),
+            ),
+        ]
+    ),
     # A step of the data once for each listed house.
     "a cross of the data with a list": plan_of(
         [

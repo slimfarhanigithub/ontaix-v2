@@ -363,16 +363,17 @@ class _Compiler:
         return f"SELECT {', '.join(select)} FROM {parts[0]} CROSS JOIN {parts[1]}", src.out
 
     def expanded(self, src: Source) -> str | None:
-        """A cross whose one member holds one row per value of a written list (the list itself, or
-        a step read from it that is unique on its column), written as the other member's rows once
-        for each such value: the value written, the member's other columns looked up on it, and the
-        rows kept only where the member holds that value."""
+        """A cross whose one member holds one row per written row (a list, a cross of lists, periods
+        between two written days, or a step read from one that keeps rows, adds values and adds
+        values looked up), written as the other member's rows once for each written row: its
+        written values, the member's other columns looked up on all of them, and the rows kept only
+        where the member holds that row."""
         for one, other in ((1, 0), (0, 1)):
             member, suffix = src.members[one]
             values = self.written_values(member)
             if values is None or not values[1] or len(values[1]) > WRITTEN_VALUES:
                 continue
-            column, written, step = values
+            columns, written, step = values
             rest, rest_suffix = src.members[other]
             sql, cols = self.source(rest, "x")
             mine = ", ".join(f"m.c_{n} AS c_{n}{rest_suffix}" for n, _ in cols)
@@ -382,11 +383,13 @@ class _Compiler:
                     theirs = [f"{e} AS c_{n}{suffix}" for e, n in v]
                     keep = ""
                 else:
-                    value = next(e for e, n in v if n == column)
-                    holder = f"FROM s_{step} AS j WHERE j.c_{column} = {value}"
+                    value = {n: e for e, n in v}
+                    holder = f"FROM s_{step} AS j WHERE " + " AND ".join(
+                        f"j.c_{n} = {value[n]}" for n in columns
+                    )
                     theirs = [
-                        f"{value} AS c_{n}{suffix}"
-                        if n == column
+                        f"{value[n]} AS c_{n}{suffix}"
+                        if n in columns
                         else f"(SELECT j.c_{n} {holder}) AS c_{n}{suffix}"
                         for n, _ in self.steps[step].out
                     ]
@@ -396,31 +399,31 @@ class _Compiler:
             return " UNION ALL ".join(branches)
         return None
 
-    def written_values(self, member: Source) -> tuple[str, list, str | None] | None:
-        """The written rows of a member, with the column that names a row and, for a step, the
-        step: a list or periods between two written days, or a step read from one through steps
-        that keep rows, add values and add values looked up on that column, unique on it."""
+    def written_values(self, member: Source) -> tuple[tuple[str, ...], list, str | None] | None:
+        """The written rows of a member, with the columns they write and, for a step, the step: a
+        written source, or a step read from one through steps that keep rows, add values and add
+        values looked up, which holds each written row at most once and never changes its values."""
         if member.kind != "step":
             rows = self.written_rows(member)
             if rows is None:
                 return None
-            return (rows[0][0][1] if rows else ""), rows, None
+            return tuple(n for _, n in rows[0]) if rows else (), rows, None
         chain = self.ancestors(member)
         root = chain[-1]
         written = self.written_rows(root)
         if not written:
             return None
-        column = written[0][0][1]
+        columns = tuple(n for _, n in written[0])
         ops = self.ops_from(member, root)
         if ops is None or any(
             o.kind not in ("filter", "derive") and not (o.kind == "join" and o.join == "left") for o in ops
         ):
             return None
-        if any(o.kind == "derive" and column in dict(o.items) for o in ops):
+        if any(o.kind == "derive" and set(columns) & set(dict(o.items)) for o in ops):
             return None
-        if (column,) not in self.steps[member.name].keys:
+        if not set(columns) <= {n for n, _ in self.steps[member.name].out}:
             return None
-        return column, written, member.name
+        return columns, written, member.name
 
     def cross_of_steps(self, step) -> tuple[str, tuple, int] | None:
         """A cross with a step of the data that the step keeps by a test and groups on a key of the

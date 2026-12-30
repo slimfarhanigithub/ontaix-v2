@@ -894,7 +894,9 @@ class _Checker:
             taken = op == "sub" and a.op == "days_between" and b.op == "lit" and b.args[0] == -1
             _need(
                 not (added or taken),
-                "1 is never added to a number of days between two days: count_days counts both end days",
+                "1 is never added to a number of days between two days: count_days is the number of "
+                "days with both end days counted, days_between the gap; write the one the question "
+                "states",
             )
             _need(_numeric(a.kind) and _numeric(b.kind), f"{op} is of numbers, or a day and a whole number")
             return X(op, (a, b), INT if a.kind == b.kind == INT else REAL)
