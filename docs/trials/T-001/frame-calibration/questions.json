@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "How many metres of fabric were recorded in total for Tinted treatments at Madder with a hold instruction and Fixed treatments at Lichen without one? A hold instruction is a line containing only HOLD."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "How many fabric batches had both Tinted and Fixed treatments and incurred a higher total dye cost for Tinted treatments than for Fixed treatments?"
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "How many distinct dates with a Scoured treatment at Amber were followed on the next calendar day by at least one Rinsed treatment at Flax?"
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "For each batch with a hold instruction, find its first hold day and its first Fixed treatment day after that. What was the total dye cost in cents for Rinsed treatments strictly between those dates across all batches with both dates?"
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "How many litres of water did Flax use in total for Rinsed treatments?"
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "How many distinct work orders had an undocumented Paused operation at Spindle or a documented Completed operation at Piston? Treat a technician note as undocumented if it is missing, empty or contains only spaces or tabs."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "At how many workshops did more distinct work orders have a Started operation than a Cancelled operation? Count an order in both groups if it had both statuses at that workshop."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "How many work orders had their first Completed operation on the request date or one of the following six calendar days?"
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "For each service region, select the work orders with the largest positive difference between total charges and the authorised amount. Include all ties and skip regions without an overrun. Across the selected orders, how many labour minutes were recorded in total?"
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "How many Orchard work orders were assigned emergency priority when they were opened?"
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "How many checks were either Drift checks in the Ridge network with an observer note equal to HOLD or Signal loss checks in the Marsh network with any other note, including a missing one?"
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "What was the difference in readings between the highest and lowest network totals? Sum the reading counts across all checks for each of the five networks, using zero for any network with no checks."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "What was the largest number of distinct stations reporting a Leak in any one Monday-to-Sunday calendar week? Return zero if no leaks were reported."
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "For each station, identify dates when it recorded at least one check, every check Passed and no observer note equalled HOLD. For stations with at least two such dates, find the lowest daily reading total among those dates. What is the sum of those station minimums?"
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "How many distinct stations with at least one Signal loss check are installed at an elevation of 1,000 metres or more above sea level?"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  ["A01", ["count_after", "latest", "lowest", "Q"]],
+  ["A02", ["sum_after", "earliest", "highest", "R"]],
+  ["A03", ["count_after", "earliest", "lowest", "A"]],
+  ["A04", ["sum_after", "latest", "highest", "Q"]],
+  ["A05", ["count_after", "earliest", "highest", "Q"]],
+  ["A06", ["sum_after", "latest", "lowest", "A"]],
+  ["A07", ["count_after", "latest", "highest", "R"]],
+  ["A08", ["sum_after", "earliest", "lowest", "R"]],
+  ["A09", ["sum_before", "earliest", "lowest", "R"]],
+  ["A10", ["sum_before", "latest", "lowest", "A"]],
+  ["A11", ["sum_before", "earliest", "highest", "R"]],
+  ["A12", ["sum_before", "latest", "highest", "Q"]],
+  ["A13", ["count_all", "", "", ""]],
+  ["A14", ["sum_all", "", "", "R"]],
+  ["A15", ["count_all", "", "", "A"]],
+  ["A16", ["sum_all", "", "", ""]],
+  ["U01", ["missing", "", "", "tax"]],
+  ["U02", ["missing", "", "", "technician"]],
+  ["U03", ["missing", "", "", "consumption"]],
+  ["U04", ["missing", "", "", "district"]]
+]

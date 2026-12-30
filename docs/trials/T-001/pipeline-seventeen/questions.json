@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 81,
+    "index": 0,
+    "question": "Among our Rung and Called peals, how many each brought in a fee of at least 15% of the total fee of all peals rung at the same tower in the same calendar year? That yearly tower total takes in peals of every status, with corrections counted as written in signed cents. A fee of exactly 15% of that total counts. If a tower's total for a year is zero or negative, none of its peals from that year count. Each qualifying peal counts once."
+  },
+  {
+    "domain": 81,
+    "index": 1,
+    "question": "Group our peals by tower and calendar year, all statuses included. Within each group, find the largest number of changes of any peal in it. Then, for every peal in the group, work out how many changes it fell short of that largest number. Corrections count as written, so a negative change count falls short by more than its size. The peal with the largest number falls short by 0, and so do any peals tied with it. What is the total shortfall, in changes, added over all peals of all tower-years? A tower-year with no peal adds nothing."
+  },
+  {
+    "domain": 81,
+    "index": 2,
+    "question": "What is the total number of changes rung in Advent across all years from 2019 to 2026, counting every peal except Abandoned ones? Advent starts on Advent Sunday, the Sunday that falls between 27 November and 3 December inclusive, and runs to 24 December of the same year inclusive. Corrections count as written, so negative change counts reduce the total. If no peal falls in Advent, the answer is 0."
+  },
+  {
+    "domain": 81,
+    "index": 3,
+    "question": "For each tower, first find the lowest and the highest fee among all of its held peals over the whole period, of any status. Then count that tower's peals that are not held peals, of any status, whose fee lies within that range, both ends included. Fees are signed cents as written. What is the sum of these counts over the four towers? A tower with no held peal adds 0, and a tower whose held peals all have the same fee only counts peals with exactly that fee."
+  },
+  {
+    "domain": 81,
+    "index": 4,
+    "question": "How many of the Rung peals at Crowle in 2024 were rung on eight bells or more?"
+  },
+  {
+    "domain": 82,
+    "index": 0,
+    "question": "Across all three vaults, what is the total number of seed packets, counted with their signs, on accessions that are Dried or Banked and whose accession day falls in a later calendar year than the day their expedition set out? An accession in the same calendar year as its expedition's set-out day, or in an earlier one, is left out; so an accession on 1 January after an expedition that set out on 31 December of the year before counts. If no accession qualifies, the answer is 0."
+  },
+  {
+    "domain": 82,
+    "index": 1,
+    "question": "For each of the four biomes, add up the seed packets, with their signs, of every Banked accession at any vault that comes from an expedition of that biome, and divide by the number of expeditions of the biome; every expedition of the biome counts in the divisor, including those with no accession at all. Round each result down to a whole number of packets, toward negative infinity, so -2.5 becomes -3. A biome with no expedition takes no part; a biome with expeditions but no Banked accession has the value 0. What is the largest of these per-biome values?"
+  },
+  {
+    "domain": 82,
+    "index": 2,
+    "question": "Looking at Banked accessions at all three vaults together, what is the largest total number of seed packets, counted with their signs, banked within any 30 consecutive calendar days? A window is any run of 30 consecutive days, both ends included, that starts on any day from 1 January 2019 to 2 December 2026; it may contain days with no accession, and a window with no Banked accession totals 0 and takes part."
+  },
+  {
+    "domain": 82,
+    "index": 3,
+    "question": "Rank the expeditions in two ways. First, by grant, largest first. Second, by the total storage cost in cents, with signs, of all their accessions at any vault and in any status, largest first; an expedition with no accession has a total of 0 and takes part. In both rankings, ties are broken by the smaller expedition identifier first. Take the first ten expeditions of each ranking, or all of them if there are fewer than ten. What is the total grant, in cents with its sign, of the expeditions that appear in both lists of ten? Each such expedition's grant counts once. If no expedition is in both lists, the answer is 0."
+  },
+  {
+    "domain": 82,
+    "index": 4,
+    "question": "What was the average germination rate of the seed in the Banked accessions at Quince in 2024?"
+  },
+  {
+    "domain": 83,
+    "index": 0,
+    "question": "Across all five pools and all years, take every Attended or Passed lesson. From each of these lessons, count only the part of its charge that falls in the band from 1,000 cents to 10,000 cents: a lesson charged 1,000 cents or less, a negative correction included, contributes 0; a lesson charged more than 1,000 and less than 10,000 cents contributes its charge minus 1,000 cents; a lesson charged 10,000 cents or more contributes 9,000 cents. What is the sum of these parts over all the lessons taken, in cents? If no lesson is taken, the answer is 0."
+  },
+  {
+    "domain": 83,
+    "index": 1,
+    "question": "For each of the five lesson statuses (Booked, Attended, Missed, Passed, Postponed), find the leading pool: the pool with the largest total number of lengths swum over all lessons of that status, all years, corrections counting as written. Every one of the five pools takes part for every status, and a pool with no lesson of that status takes part with a total of 0. When several pools share the largest total, they all lead that status. How many different pools lead at least one of the five statuses?"
+  },
+  {
+    "domain": 83,
+    "index": 2,
+    "question": "Ignoring the year, think of each lesson by its calendar date alone, its month and day of the month, with 29 February a date of its own. On how many such calendar dates did lessons of any status, at any pool, take place in at least two different years? Several lessons on that date in the same year count as one year for that date."
+  },
+  {
+    "domain": 83,
+    "index": 3,
+    "question": "For each swimmer, find their last lesson: the lesson with the latest day, and among several lessons on that latest day, the one with the largest lesson identifier. Keep the swimmers whose last lesson is Missed or Postponed. Then, over every lesson of those kept swimmers, of every status, at every pool and in every year, what is the total charge in cents, corrections counting as written? If no swimmer is kept, the answer is 0."
+  },
+  {
+    "domain": 83,
+    "index": 4,
+    "question": "Which contact phone number should we call for the swimmer who had the most Missed lessons at Splash in 2025, so that we can offer them a make-up lesson?"
+  }
+]

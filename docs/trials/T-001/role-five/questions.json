@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "What’s the net dye cost in cents for Tinted or Fixed treatments at Amber or Flax that each covered at least 40 metres? Exclude treatments with a full line reading exactly HOLD. Keep credits and treatments with missing colour notes."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "How many batches were rinsed by more distinct dye houses than they were bleached by? Count each house once per process for that batch, using zero if no house performed the process."
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "Looking across all dye houses, count the distinct batches with at least one Fixed treatment 1 to 7 days inclusive after the batch’s first-ever Tinted day and no Rinsed treatment on a date strictly between those two days. Any qualifying fix is enough to count the batch."
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "For each batch that was tinted, add up the Tinted metres by dye house and pick the house with the highest total among those that tinted the batch. Skip batches with a tie for first. Starting on the winning house’s own first Tinted day for that batch and continuing through the next six days, include every treatment that house performed on that batch, regardless of process. What’s the grand total net dye cost in cents across all those treatments?"
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "How many different customers received fabric from at least one batch that had a treatment at Madder with a full line reading exactly HOLD?"
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "For Basin and Heath work orders with a positive authorised amount, how many labour minutes in total did Spindle or Pulley log on Completed operations with a positive charge dated on or after the order’s request day?"
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "Looking across the full history of each Iron Valley or Orchard work order, how many orders had more distinct workshops record a Completed operation than a Cancelled one? Count each workshop once per outcome, even if it appears on both sides, and use zero for an outcome with no matching workshops."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "How many distinct work orders had a Started or Paused operation on or after the request day but strictly before the first day a Completed operation was recorded on or after the request day? Ignore all activity before the request day and exclude orders with no qualifying completion."
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "I need one net charge total in cents across all work orders for work done by workshops other than the lead workshop. Use only operations dated on or after each order’s request day throughout. For each order, rank the workshops active in that period by total labour minutes, highest first. Break ties by the most Completed operations, then by workshop name in ascending alphabetical order. Take the first workshop as the lead and skip orders with no activity or where the lead had no operation flagged as undocumented in that period. For the remaining orders, sum the other workshops’ signed charges across all outcomes."
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "Across the Basin service region, how many work orders received a regional manager’s sign-off before their first technician dispatch?"
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "How many readings did we record in total on Drift or Signal loss checks in the Marsh and Estuary networks where the adjustment was below zero cents? Exclude a check only if its entire observer note is exactly HOLD. Keep checks with missing notes."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "How many stations had at least one Power fault and recorded Drift on more distinct days than they recorded Power fault? Count a day with both diagnoses toward both day totals."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "Count the individual Leak checks for which the station’s next day of checks was 1 to 7 calendar days later, inclusive, and every check at that station on that next day was Passed. Count multiple leaks on the same day separately and leave out leaks with no later check at that station."
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "I need one total reading count across networks. Within each network, consider only stations checked there on at least two different days. For each eligible station, add up the signed adjustments from all its checks on its latest check day in that network. Select the station with the largest absolute value of that net adjustment, skipping networks with a tie for first place or no eligible station. For each winner, go back to the immediately preceding day it was checked in that same network and include the reading counts from every check it had there that day in the grand total."
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "How many distinct field technicians performed at least one check diagnosed as Power fault in the Prairie network?"
+  }
+]

@@ -1,0 +1,398 @@
+{
+  "events": 529,
+  "populations": 22,
+  "results": {
+    "4B": [
+      {
+        "cells": [
+          {
+            "elapsed_ns": 446730759,
+            "error": null,
+            "expected": 0,
+            "observed": 0,
+            "seed": 0,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 286409747,
+            "error": null,
+            "expected": 0,
+            "observed": 0,
+            "seed": 1,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 303141357,
+            "error": null,
+            "expected": -130,
+            "observed": -130,
+            "seed": 2,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 228678294,
+            "error": null,
+            "expected": -467,
+            "observed": -467,
+            "seed": 3,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 183834481,
+            "error": null,
+            "expected": -31166,
+            "observed": -31166,
+            "seed": 4,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 153460289,
+            "error": null,
+            "expected": -3828,
+            "observed": -3828,
+            "seed": 5,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 141205907,
+            "error": null,
+            "expected": -4,
+            "observed": -4,
+            "seed": 6,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 116180396,
+            "error": null,
+            "expected": -15,
+            "observed": -15,
+            "seed": 7,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 176939752,
+            "error": null,
+            "expected": -205,
+            "observed": -205,
+            "seed": 8,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 104236345,
+            "error": null,
+            "expected": -140,
+            "observed": -140,
+            "seed": 9,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 141977282,
+            "error": null,
+            "expected": 0,
+            "observed": 0,
+            "seed": 10,
+            "status": "correct"
+          }
+        ],
+        "status": "correct"
+      },
+      {
+        "cells": [
+          {
+            "elapsed_ns": 391158496,
+            "error": null,
+            "expected": 0,
+            "observed": 0,
+            "seed": 0,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 332931800,
+            "error": null,
+            "expected": 158,
+            "observed": 158,
+            "seed": 1,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 337245716,
+            "error": null,
+            "expected": 431,
+            "observed": 431,
+            "seed": 2,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 340478026,
+            "error": null,
+            "expected": 4,
+            "observed": 4,
+            "seed": 3,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 277459769,
+            "error": null,
+            "expected": 540,
+            "observed": 540,
+            "seed": 4,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 331038758,
+            "error": null,
+            "expected": 1632,
+            "observed": 1632,
+            "seed": 5,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 267555848,
+            "error": null,
+            "expected": 533,
+            "observed": 533,
+            "seed": 6,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 266630359,
+            "error": null,
+            "expected": 206,
+            "observed": 206,
+            "seed": 7,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 243059891,
+            "error": null,
+            "expected": 442,
+            "observed": 442,
+            "seed": 8,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 201217364,
+            "error": null,
+            "expected": 264,
+            "observed": 264,
+            "seed": 9,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 359134166,
+            "error": null,
+            "expected": 69,
+            "observed": 69,
+            "seed": 10,
+            "status": "correct"
+          }
+        ],
+        "status": "correct"
+      },
+      {
+        "cells": [],
+        "status": "blocked"
+      },
+      {
+        "cells": [],
+        "status": "correct_gap"
+      }
+    ],
+    "9B": [
+      {
+        "cells": [
+          {
+            "elapsed_ns": 277745914,
+            "error": null,
+            "expected": 0,
+            "observed": 0,
+            "seed": 0,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 337933603,
+            "error": null,
+            "expected": 0,
+            "observed": 0,
+            "seed": 1,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 244713138,
+            "error": null,
+            "expected": -130,
+            "observed": -130,
+            "seed": 2,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 206534565,
+            "error": null,
+            "expected": -467,
+            "observed": -467,
+            "seed": 3,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 205902904,
+            "error": null,
+            "expected": -31166,
+            "observed": -31166,
+            "seed": 4,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 156042538,
+            "error": null,
+            "expected": -3828,
+            "observed": -3828,
+            "seed": 5,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 125855629,
+            "error": null,
+            "expected": -4,
+            "observed": -4,
+            "seed": 6,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 160488966,
+            "error": null,
+            "expected": -15,
+            "observed": -15,
+            "seed": 7,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 109981598,
+            "error": null,
+            "expected": -205,
+            "observed": -205,
+            "seed": 8,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 109968397,
+            "error": null,
+            "expected": -140,
+            "observed": -140,
+            "seed": 9,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 108870193,
+            "error": null,
+            "expected": 0,
+            "observed": 0,
+            "seed": 10,
+            "status": "correct"
+          }
+        ],
+        "status": "correct"
+      },
+      {
+        "cells": [
+          {
+            "elapsed_ns": 273379745,
+            "error": null,
+            "expected": 0,
+            "observed": 0,
+            "seed": 0,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 454226558,
+            "error": null,
+            "expected": 158,
+            "observed": 158,
+            "seed": 1,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 257037805,
+            "error": null,
+            "expected": 431,
+            "observed": 431,
+            "seed": 2,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 233967490,
+            "error": null,
+            "expected": 4,
+            "observed": 4,
+            "seed": 3,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 318895350,
+            "error": null,
+            "expected": 540,
+            "observed": 540,
+            "seed": 4,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 254560098,
+            "error": null,
+            "expected": 1632,
+            "observed": 1632,
+            "seed": 5,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 258428771,
+            "error": null,
+            "expected": 533,
+            "observed": 533,
+            "seed": 6,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 244039585,
+            "error": null,
+            "expected": 206,
+            "observed": 206,
+            "seed": 7,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 233895009,
+            "error": null,
+            "expected": 442,
+            "observed": 442,
+            "seed": 8,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 345606160,
+            "error": null,
+            "expected": 264,
+            "observed": 264,
+            "seed": 9,
+            "status": "correct"
+          },
+          {
+            "elapsed_ns": 189947882,
+            "error": null,
+            "expected": 69,
+            "observed": 69,
+            "seed": 10,
+            "status": "correct"
+          }
+        ],
+        "status": "correct"
+      },
+      {
+        "cells": [],
+        "status": "blocked"
+      },
+      {
+        "cells": [],
+        "status": "wrong_gap"
+      }
+    ]
+  }
+}
