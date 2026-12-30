@@ -11,9 +11,9 @@ from __future__ import annotations
 from ontaix_engine.analytics.related import RelatedRelease
 from ontaix_engine.analytics.scoped_draft import Release
 from trial.span_algebra import AlgebraError, check
-from trial.span_algebra_backend import TRINO_BACKEND, refusal
+from trial.span_algebra_backend import TRINO_BACKEND, refusal, trino_statement
 from trial.span_algebra_features import features
-from trial.span_algebra_sql import TRINO, compile_sql, compile_strict
+from trial.span_algebra_sql import TRINO, PolicyRefused, compile_strict
 from trial.span_algebra_text import render
 from trial.span_draft_catalog import Catalog
 from trial.span_draft_plan import Compiled, PlanError
@@ -41,12 +41,17 @@ def compile_algebra(plan: object, cat: Catalog) -> Compiled:
     why = refusal(checked, TRINO_BACKEND)
     if why:
         raise TargetRefused(why)
+    try:
+        sql = trino_statement(checked, cat.release)
+        strict = compile_strict(checked, cat, TRINO)
+    except PolicyRefused as error:
+        raise TargetRefused(str(error)) from error
     wording = render(checked, cat)
     return Compiled(
-        compile_sql(checked, cat, TRINO),
+        sql,
         wording,
         features(checked, cat),
-        compile_strict(checked, cat, TRINO),
+        strict,
         wording,
         wording,
         wording,

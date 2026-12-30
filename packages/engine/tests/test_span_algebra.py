@@ -12,8 +12,8 @@ import pytest
 
 from tests.test_span_evidence_breadth import RELEASES
 from trial.span_algebra import CAPABILITIES, AlgebraError, check
-from trial.span_algebra_backend import BACKENDS, Backend, figure, refusal
-from trial.span_algebra_sql import SQLITE, TRINO, compile_sql
+from trial.span_algebra_backend import BACKENDS, Backend, figure, meanings, refusal
+from trial.span_algebra_sql import SQLITE, TRINO, PolicyRefused, compile_sql
 from trial.span_draft_catalog import catalog
 from trial.span_staged_eval import detail, parent
 
@@ -67,10 +67,11 @@ def total(source: object, do: list, agg: list) -> dict:
 
 
 def three(plan: dict, release=TEXTILE, rows=ROWS, parents=None, texts: tuple[str, ...] = ()) -> int:
-    """The figure all three targets give; fails where they disagree."""
+    """The figure every target that writes the plan gives; fails where they disagree. The Trino
+    target leaves out only a plan its read policy admits in no form."""
     checked = check(plan, catalog(release), texts)
-    found = {b.name: figure(checked, b, release, rows, parents) for b in BACKENDS}
-    assert len(set(found.values())) == 1, found
+    found = meanings(checked, release, rows, parents)
+    assert {"sqlite", "evaluator"} <= set(found) and len(set(found.values())) == 1, found
     return found["evaluator"]
 
 
@@ -453,29 +454,18 @@ BOUNDS = {
     "from": "rows",
     "do": [{"group": [], "agg": {"lo": ["min", "treatment_day"], "hi": ["max", "treatment_day"]}}],
 }
-DIGITS = " UNION ALL ".join(f"SELECT {n} AS n" for n in range(10))
 
 
-def test_the_trino_statement_of_periods_between_two_days_of_a_step() -> None:
-    # The statement a real Trino server meets: a table of the numbers 0 to 9999, each a number of
-    # months after the first day of the month of the first bound, kept up to the month of the other.
+def test_the_trino_target_refuses_periods_between_two_days_of_a_step_by_name() -> None:
+    # Under the read policy the list of periods is a written list, and a bound read from a step is
+    # none: the target names the capability. SQLite writes the list with a recursive expression.
     span = {"periods": "month", "from": {"step": "b", "column": "lo"}, "to": {"step": "b", "column": "hi"}}
     plan = counted([BOUNDS, {"name": "s", "from": span, "do": [{"group": [], "agg": {"n": ["count"]}}]}])
-    sql = compile_sql(check(plan, catalog(TEXTILE)), catalog(TEXTILE), TRINO)
-    lo = "(SELECT v.c_lo FROM s_b AS v)"
-    hi = "(SELECT v.c_hi FROM s_b AS v)"
-    first_of = "DATE_ADD('day', 1 - CAST(SUBSTR(CAST({d} AS VARCHAR), 9, 2) AS BIGINT), {d})"
-    expected = (
-        f"s_s__p__d AS ({DIGITS}), "
-        "s_s__p__k AS (SELECT d1.n * 1000 + d2.n * 100 + d3.n * 10 + d4.n AS n FROM s_s__p__d AS d1 "
-        "CROSS JOIN s_s__p__d AS d2 CROSS JOIN s_s__p__d AS d3 CROSS JOIN s_s__p__d AS d4), "
-        "s_s__p AS (SELECT q.c_period FROM "
-        f"(SELECT DATE_ADD('month', k.n, {first_of.format(d=lo)}) AS c_period "
-        f"FROM s_s__p__k AS k) AS q WHERE q.c_period <= {first_of.format(d=hi)}), "
-        "s_s__0 AS (SELECT z.c_period AS c_period, CAST(SUBSTR(CAST(z.c_period AS VARCHAR), 1, 4) AS BIGINT) "
-        "AS c_year, CAST(SUBSTR(CAST(z.c_period AS VARCHAR), 6, 2) AS BIGINT) AS c_month FROM s_s__p AS z)"
-    )
-    assert expected in sql
+    checked = check(plan, catalog(TEXTILE))
+    with pytest.raises(PolicyRefused) as refused:
+        compile_sql(checked, catalog(TEXTILE), TRINO)
+    assert refused.value.capability == "src:periods.bound"
+    assert compile_sql(checked, catalog(TEXTILE), SQLITE).startswith("WITH RECURSIVE")
 
 
 def test_the_trino_statement_of_the_text_functions() -> None:

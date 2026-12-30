@@ -13,6 +13,10 @@ of its truth. With `--banks`, a Python file kept with the spent banks that defin
 bank(name), release(domain), populations(domain, count) and witness(domain) adds the questions of
 those banks, each on 30 generated populations and its witness. A plan the route refuses is counted
 and not compared.
+
+The Trino target reads under the comparison's read policy. Its statement is compared wherever it
+writes one; where the policy admits no form of a plan, or the shared screen refuses the statement,
+the plan is counted as refused by the target, by capability, and the other targets are compared.
 """
 
 from __future__ import annotations
@@ -33,8 +37,9 @@ from tests.test_span_draft_wrong import wrong_plans
 
 from trial import span_draft_prompt
 from trial.span_algebra import AlgebraError, check
-from trial.span_algebra_backend import BACKENDS
+from trial.span_algebra_backend import MEANINGS, trino_statement
 from trial.span_algebra_lower import LowerError, lower
+from trial.span_algebra_sql import PolicyRefused
 from trial.span_draft_catalog import catalog
 from trial.span_draft_model import Saved, text
 from trial.span_draft_path import CHOSEN, Path
@@ -57,6 +62,8 @@ def main(argv: list[str] | None = None) -> dict:
         FsPath(args.out).write_text(json.dumps(rows, indent=0), encoding="utf-8")
     counts = dict(Counter(row["status"] for row in rows))
     counts["population runs"] = sum(row.get("populations", 0) for row in rows)
+    for capability, n in Counter(row["trino refuses"] for row in rows if "trino refuses" in row).items():
+        counts[f"trino refuses: {capability}"] = n
     print(json.dumps(counts))
     return counts
 
@@ -177,6 +184,10 @@ def _compare(plan: dict, key: str, origin: str, releases: dict, populations: typ
         row["status"] = "not lowered"
         row["error"] = f"{type(error).__name__}: {error}"[:300]
         return row
+    try:
+        trino_statement(checked, r)
+    except PolicyRefused as refused:
+        row["trino refuses"] = refused.capability
     bad = []
     found = populations(key)
     for at, (details, parents) in enumerate(found):
@@ -185,9 +196,11 @@ def _compare(plan: dict, key: str, origin: str, releases: dict, populations: typ
             figures["route"] = execute(sql, r, details, parents)
         except _ERRORS as error:
             figures["route"] = f"error {type(error).__name__}: {str(error)[:120]}"
-        for backend in BACKENDS:
+        for backend in MEANINGS:
             try:
                 figures[backend.name] = backend.run(checked, r, details, parents)
+            except PolicyRefused:
+                continue
             except _ERRORS as error:
                 figures[backend.name] = f"error {type(error).__name__}: {str(error)[:120]}"
         if len({str(v) for v in figures.values()}) > 1:
