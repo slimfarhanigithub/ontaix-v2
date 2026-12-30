@@ -727,7 +727,7 @@ def main(argv: list[str]) -> None:
 
 def path(checks: Checks, model: Model | None = None) -> Path:
     """A path on the saved replies with some checks, for the tests."""
-    return Path(model or Saved(), checks)
+    return Path(model or Saved(), checks, naming="periods")
 
 
 def with_reference(case: Case, query: str) -> Case:

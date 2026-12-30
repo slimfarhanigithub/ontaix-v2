@@ -38,7 +38,9 @@ def test_the_route_keeps_a_fact_the_question_only_describes_in_the_words_that_na
     # The words of the question hold "drying" and not the fact: taken as a run of the question,
     # the name loses the word that makes it the fact.
     assert phrase("drying time", DRYING, TEXTILE) == "drying"
-    found = Path(_never, Checks()).decide(DRYING, payload('{"missing": "drying time"}'), TEXTILE)
+    found = Path(_never, Checks(), naming="periods").decide(
+        DRYING, payload('{"missing": "drying time"}'), TEXTILE
+    )
     assert found.kind == "gap" and found.missing == ("drying time",) and not found.attempted
 
 
@@ -63,7 +65,9 @@ def test_a_fact_is_trimmed_and_never_replaced_by_words_of_the_question(name: str
 
 def test_a_name_without_a_word_of_content_is_left_as_drafted() -> None:
     assert fact("the batch", DRYING, TEXTILE) is None
-    found = Path(_never, Checks()).decide(DRYING, payload('{"missing": "the batch"}'), TEXTILE)
+    found = Path(_never, Checks(), naming="periods").decide(
+        DRYING, payload('{"missing": "the batch"}'), TEXTILE
+    )
     assert found.kind == "gap" and found.missing == ("the batch",)
 
 
@@ -92,7 +96,7 @@ def test_the_request_facts_differs_from_records_only_in_how_a_missing_fact_is_na
         assert "the business fact" in system_facts and "the business fact" not in system_records
     repair = span_draft_prompt.repair("q", MAINTENANCE, "{}", "why", naming="facts")
     assert repair["messages"][0] == span_draft_prompt.draft("q", MAINTENANCE, naming="facts")["messages"][0]
-    assert Path(Saved()).naming == "periods"
+    assert Path(Saved()).naming == "algebra"
 
 
 # Work order 3 is of Basin and has no operation; Heath and Iron Valley have no work order.

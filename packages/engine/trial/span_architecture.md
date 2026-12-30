@@ -5069,7 +5069,7 @@ EUR 0.71: the saved replies rose from EUR 37.65 to EUR 38.15 (bank thirteen draf
 
 ## Drafting Route: The Plan Algebra (request `algebra`)
 
-The model fills a plan that names no query language; a compiler per target writes the query. The route of the trial (`span_draft_path`, its module functions, the entry of the blind comparison) drafts under `algebra`. A path built without a request drafts under `periods`, the last request of the route's own plan language; `periods` and every earlier request are chosen by name and replay from the saved replies.
+The model fills a plan that names no query language; a compiler per target writes the query. The route of the trial (`span_draft_path`: its module functions, and every `Path` built without a request, which is how the blind harness builds it) drafts under `algebra`. `periods`, the last request of the route's own plan language, and every earlier request are chosen by name and replay from the saved replies.
 
 ```mermaid
 flowchart LR
@@ -5111,6 +5111,9 @@ The rules of `span_draft_cover` read the same question words as before, on facts
 - **repeated, pairs, one_row, ends, backward, months, shifted, negative, direction, number, dated, invented, negation**: on parent values summed over rows, counts of rows grouped by a thing and a place, counts of a step that keeps one row, `days_between` (gap) and `count_days` (both end days), 1 added to a number of months (both end months), lag and lead origins, `months_between` and `add_months` rules, roundings of values that can be below 0, and the literals of the plan.
 - A count over rows grouped by a thing and a place is a double count only where the count keeps neither: per place it is the number of its things.
 - 1 added to `days_between` is a validation error, as in the route's own language.
+- 1 January and 31 December of a year the question names, written as days anywhere in a plan, are that year for the rule `dated` (in both languages).
+- A shift by `add_months` gives the rule `shifted` no fact where the shifted day is the first day of a month (`period_start` by month, quarter or year, or a written first day), or where a whole number of years is read only through `year` or `period_start` by year: no month-end rule changes such a figure.
+- The validation of an inner or left join on a step that is not unique on its columns names the cross of a step with itself, for pairs of rows that share a value. The words reach the model in the repair turn only.
 
 The readers of the question's words, shared with the route:
 

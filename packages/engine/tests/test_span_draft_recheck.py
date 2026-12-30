@@ -63,16 +63,16 @@ def test_only_the_same_on_the_second_look_admits_the_plan() -> None:
         '{"same": true, "x": 1}',
     ):
         model = Calls(DIFFERS, again)
-        held = Path(model, RECHECKED).decide(QUESTION, payload(VALID), TEXTILE)
+        held = Path(model, RECHECKED, naming="periods").decide(QUESTION, payload(VALID), TEXTILE)
         assert held.kind == "blocked" and held.sql is None and len(model.bodies) == 2, again
-    outcome = Path(Calls(DIFFERS, '{"same": false, "difference": "still"}'), RECHECKED).outcome(
-        QUESTION, payload(VALID), TEXTILE
-    )
+    outcome = Path(
+        Calls(DIFFERS, '{"same": false, "difference": "still"}'), RECHECKED, naming="periods"
+    ).outcome(QUESTION, payload(VALID), TEXTILE)
     assert outcome.reasons == ("same: it counts rows of every process", "same again: still")
     # A first verdict of the same, or no verdict at all, has no second look.
     for first in (SAME, None, "yes"):
         model = Calls(first, SAME)
-        Path(model, RECHECKED).decide(QUESTION, payload(VALID), TEXTILE)
+        Path(model, RECHECKED, naming="periods").decide(QUESTION, payload(VALID), TEXTILE)
         assert len(model.bodies) == 1, first
 
 
@@ -80,24 +80,33 @@ def test_no_second_look_without_a_call_left() -> None:
     assert MAX_CALLS == 3
     # Draft, repair turn and comparison: three calls.
     model = Calls(DIFFERS, SAME)
-    held = Path(model, RECHECKED, repair=True).decide(QUESTION, payload(NESTED), TEXTILE)
+    held = Path(model, RECHECKED, repair=True, naming="periods").decide(QUESTION, payload(NESTED), TEXTILE)
     assert held.kind == "blocked" and len(model.bodies) == 2
     # Draft, comparison and the second draft: three calls.
     model = Calls(DIFFERS, SAME)
     both = Checks(same=True, second=True, recheck=True)
-    assert Path(model, both).decide(QUESTION, payload(VALID), TEXTILE).kind == "blocked"
+    assert Path(model, both, naming="periods").decide(QUESTION, payload(VALID), TEXTILE).kind == "blocked"
     assert sum(len(b["messages"]) == 4 for b in model.bodies) == 0
     # With the repair turn chosen but not taken, the call is left.
     model = Calls(DIFFERS, SAME)
-    assert Path(model, RECHECKED, repair=True).decide(QUESTION, payload(VALID), TEXTILE).kind == "sql"
+    assert (
+        Path(model, RECHECKED, repair=True, naming="periods").decide(QUESTION, payload(VALID), TEXTILE).kind
+        == "sql"
+    )
 
 
 def test_the_second_look_is_part_of_the_chosen_checks_only() -> None:
     assert CHOSEN.recheck and CHOSEN.same and not ONE_CALL.recheck
     model = Calls(DIFFERS, SAME)
-    assert Path(model, Checks(same=True)).decide(QUESTION, payload(VALID), TEXTILE).kind == "blocked"
+    assert (
+        Path(model, Checks(same=True), naming="periods").decide(QUESTION, payload(VALID), TEXTILE).kind
+        == "blocked"
+    )
     assert len(model.bodies) == 1
     # Without the comparison there is nothing to look at again.
     model = Calls(DIFFERS, SAME)
-    assert Path(model, Checks(recheck=True)).decide(QUESTION, payload(VALID), TEXTILE).kind == "sql"
+    assert (
+        Path(model, Checks(recheck=True), naming="periods").decide(QUESTION, payload(VALID), TEXTILE).kind
+        == "sql"
+    )
     assert not model.bodies

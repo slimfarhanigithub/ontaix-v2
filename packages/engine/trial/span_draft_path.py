@@ -166,7 +166,7 @@ class Path:
         checks: Checks = CHOSEN,
         effort: str = "none",
         repair: bool = False,
-        naming: Naming = "periods",
+        naming: Naming = "algebra",
     ):
         self.model = model
         self.checks = checks
@@ -442,9 +442,9 @@ def same(reply: dict | None) -> str | None:
     return difference[:300] if isinstance(difference, str) and difference.strip() else "not the same"
 
 
-# The route of the trial drafts under the request "algebra"; a path built without a request drafts
-# under "periods", the last request of the route's own plan language.
-_SAVED = Path(Saved(), repair=True, naming="algebra")
+# The route of the trial drafts under the request "algebra", as does every path built without a
+# request; "periods" and the earlier requests are chosen by name.
+_SAVED = Path(Saved(), repair=True)
 
 
 def kind(question: str, release: Release) -> str | None:

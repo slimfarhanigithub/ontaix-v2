@@ -182,7 +182,7 @@ def test_a_pick_among_the_years_with_rows_is_refused_where_every_year_takes_part
     assert not [w for w in uncovered(silent, TEXTILE, compiled.features) if w.startswith("years:")]
     # Under the earlier request the rule does not run.
     looks = Path(lambda body: None, CHOSEN, naming="looks")
-    assert "years" not in looks.cover and "years" in Path(lambda body: None, CHOSEN).cover
+    assert "years" not in looks.cover and "years" in Path(lambda body: None, CHOSEN, naming="periods").cover
 
 
 def test_a_shifted_day_stands_only_where_the_question_says_where_a_missing_day_goes() -> None:
@@ -247,7 +247,7 @@ def test_the_request_periods_describes_shifts_and_years_only_where_the_question_
     # A question that speaks of months as well gets both texts.
     both = "How many months passed, and what happened six months after the first day?"
     assert '["months", d1, d2, RULE]' in system(both) and '["shift", d, N, UNIT, RULE]' in system(both)
-    assert Path(lambda body: None).naming == "periods"
+    assert Path(lambda body: None).naming == "algebra"
 
 
 def test_a_rank_among_the_groups_with_rows_is_refused_where_every_group_takes_part() -> None:
@@ -291,7 +291,7 @@ def test_a_rank_among_the_groups_with_rows_is_refused_where_every_group_takes_pa
         "answer": ["from", "s", ["max", "r"]],
         "empty": 0,
     }
-    cover = Path(lambda body: None, CHOSEN).cover
+    cover = Path(lambda body: None, CHOSEN, naming="periods").cover
     refused = covered(question, TEXTILE, compile_plan(matched, catalog(TEXTILE)), cover)
     assert any(w.startswith("groups:") for w in refused), refused
     assert covered(question, TEXTILE, compile_plan(every, catalog(TEXTILE)), cover) == ()

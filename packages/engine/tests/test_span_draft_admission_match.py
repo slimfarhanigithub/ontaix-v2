@@ -353,5 +353,5 @@ def test_every_statement_of_the_route_under_both_screens() -> None:
 # The shared screen and this admission on every compiled statement: admitted by both, admitted
 # here only, refused by both. The one statement refused by both joins two grouped steps on a
 # month worked out from a day, which is no column of the release.
-BOTH: dict[tuple[str | None, str | None], int] = {(None, None): 591, ("join", None): 21, ("join", "join"): 1}
+BOTH: dict[tuple[str | None, str | None], int] = {(None, None): 590, ("join", None): 21, ("join", "join"): 1}
 KEPT = {"the shared validator also finds: each join needs an approved relationship between its two sides": 1}
