@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 87,
+    "index": 0,
+    "question": "Take the lettings with status Let or Vacated dated from 1 April 2020 to 31 October 2025, both days included, at any of the four market squares, and keep only those whose pitch count is not zero. For each kept letting, divide its pitch fee in cents by its pitch count and keep the whole cents per pitch, truncating toward zero (so 250.7 becomes 250 and -250.7 becomes -250). What is the sum of these per-pitch figures over the kept lettings, in cents? Negative fees and negative pitch counts count as written; if no letting qualifies, the answer is 0."
+  },
+  {
+    "domain": 87,
+    "index": 1,
+    "question": "Taking every letting with status Let at any of the four market squares over the whole period, group the lettings by their pitch count, so that each pitch count occurring on at least one Let letting forms its own group, zero or negative counts included if they occur. For each group, add up the pitch fees in cents, signed as written. Which pitch count has the largest total fee? If two or more pitch counts tie on the largest total, give the smallest of them. A pitch count with no Let letting does not take part; if there is no Let letting at all, answer 0."
+  },
+  {
+    "domain": 87,
+    "index": 2,
+    "question": "Across the four market squares and all statuses, how many lettings are dated in a week, Monday to Sunday, whose seven days do not all fall in the same calendar month (a week that runs from the end of one month into the start of the next, including one that runs from December into January)? Each letting counts once; if there is none, the answer is 0."
+  },
+  {
+    "domain": 87,
+    "index": 3,
+    "question": "For each trader, count all their lettings at the four market squares, whatever the status, and count those with status Disputed or Forfeit. Keep the traders for whom the Disputed and Forfeit lettings make up at least one third of all their lettings, exactly one third included (three times the Disputed-or-Forfeit count is at least the count of all their lettings). Then add up the pitch fees in cents of the Let lettings of the kept traders, signed as written. A kept trader with no Let letting adds 0; if no trader is kept, the answer is 0."
+  },
+  {
+    "domain": 87,
+    "index": 4,
+    "question": "For the lettings with status Let at Cornhill in 2020, how steeply does the ground of the let pitches slope, and what is the steepest ground slope among them, in degrees?"
+  },
+  {
+    "domain": 88,
+    "index": 0,
+    "question": "How many races did lofts hold while they were still the newest loft of their federation? For each loft, its newest-loft period starts on its own registration day, included, and ends just before the registration day of the next loft registered in the same federation, that is, the earliest registration day strictly later than its own; that day itself is not in the period. A loft with no later registration in its federation stays the newest until the end of the release. Count races of every status at any of the three release sites, Thurso, Berwick and Tours, each race once; a race held before its loft's registration day is not in the period, and if no race qualifies the answer is 0."
+  },
+  {
+    "domain": 88,
+    "index": 1,
+    "question": "Who is the runner-up loft of each federation for Liberated birds? For every loft, take the total number of birds over its Liberated races at any release site, signed as written; a loft with no Liberated race, or no race at all, has a total of 0 and still takes part. Within each of the four federations, Pennine, Solway, Severn and Wessex, list its lofts' totals from largest to smallest and take the second entry of that list; when two lofts tie for first place, the second entry is that same tied total. A federation with fewer than two lofts contributes 0. What is the sum, in birds, of these four second entries?"
+  },
+  {
+    "domain": 88,
+    "index": 2,
+    "question": "For each race, take the anniversary of its loft's registration day in the race's own calendar year; a loft registered on 29 February has its anniversary on 28 February in a year without 29 February. Over all races that were not Scratched, at any release site, how many birds in total took part in races held within 30 calendar days of that anniversary, before or after it, with exactly 30 days included? A race held before its loft's registration day is treated the same way. Add the bird counts as written, negative corrections included; if no race qualifies the answer is 0."
+  },
+  {
+    "domain": 88,
+    "index": 3,
+    "question": "Share each loft's subscription equally over all of its races, of every status, at every release site and in every year of the release, without any rounding; a negative subscription gives a negative share. Then, among the races held from 1 January 2023 to 31 December 2026, both days included, of any status and at any release site, how many have a pool, in cents, strictly greater than their own loft's share per race? A race whose pool equals the share exactly is not counted; if no race qualifies the answer is 0."
+  },
+  {
+    "domain": 88,
+    "index": 4,
+    "question": "For each Clocked race released from Tours in 2025, list the leg ring numbers of the birds that were clocked, with the race, its day and its loft."
+  },
+  {
+    "domain": 89,
+    "index": 0,
+    "question": "Across the readings with 2 or more spot checks and a status of Logged, Flagged or Verified, at any catchment, how many lines of hydrologist notes are there in total? A note's lines are separated by a line feed, so a note has one more line than it has line feeds, and an empty line between two line feeds, or after a final line feed, still counts as a line. A reading with an empty note or no note adds 0. Spot counts are taken as written, so a reading with a negative count is left out."
+  },
+  {
+    "domain": 89,
+    "index": 1,
+    "question": "Taking the readings with status Logged or Verified, total the telemetry cost in cents for each catchment, corrections counted as written. All five catchments (Ure, Swale, Nidd, Wharfe and Aire) take part, and a catchment with no such reading has a total of 0. Over the ten pairs of two different catchments, what is the smallest absolute difference in cents between the two totals of a pair? If two catchments have equal totals, the answer is 0."
+  },
+  {
+    "domain": 89,
+    "index": 2,
+    "question": "For every reading with status Flagged or Revised, at any catchment and in any year, take the number of days in the calendar month of its reading day, February having 29 days in a leap year and 28 otherwise. What is the sum of these numbers over all those readings, each reading counted once? With no such reading the answer is 0."
+  },
+  {
+    "domain": 89,
+    "index": 3,
+    "question": "First, for each gauge, count the number of different catchments at which it has at least one reading, of any status and on any day; this is a whole number from 1 to 5. Then, over the readings with status Flagged or Revised, at any catchment, keep those whose number of spot checks is strictly greater than that number for their own gauge, and total their telemetry cost in cents, corrections counted as written. A reading with zero or negative spot checks is never kept. If no reading is kept, the answer is 0."
+  },
+  {
+    "domain": 89,
+    "index": 4,
+    "question": "How many photographs did the hydrologists take during the Verified readings at Nidd in 2023, in total?"
+  }
+]

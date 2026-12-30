@@ -31,7 +31,7 @@ from trial.span_draft_path import CHOSEN
 from trial.span_draft_path import Path as Route
 from trial.suggestion_catalog import compact
 
-MANIFEST = "0000000000000000000000000000000000000000000000000000000000000000"
+MANIFEST = "194e62a7a7e96541bbe65e0e0e93176a8ff5e86667c26323daf943ec63240eb4"
 REQUESTS = "sent-requests.jsonl"
 TRANSCRIPTS = "transcripts.jsonl"
 # The request the native route drafts under, as the registration states.
