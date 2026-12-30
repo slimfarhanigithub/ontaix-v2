@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 84,
+    "index": 0,
+    "question": "Over all screenings of any status, in any auditorium and on any day, call a screening flagged on takings when its takings are below zero cents (takings of exactly 0 are not flagged), and flagged on checking when it is an unchecked screening. What is the total number of seats, negative seat counts counting as written, of the screenings that carry exactly one of these two flags, that is flagged on takings or on checking but not on both? A screening with both flags or with neither is left out; if no screening qualifies, the answer is 0."
+  },
+  {
+    "domain": 84,
+    "index": 1,
+    "question": "For each of the four auditoriums, Odeum, Regal, Lyric and Palace, take its Shown screenings and work out how widely their seat counts spread: the population standard deviation of the seat counts (the square root of the average squared distance from their mean, dividing by the number of screenings), negative seat counts counting as written, rounded down to a whole number of seats. An auditorium with exactly one Shown screening has a spread of 0, and an auditorium with no Shown screening also takes part with a spread of 0. How many seats separate the auditorium with the largest rounded spread from the one with the smallest?"
+  },
+  {
+    "domain": 84,
+    "index": 2,
+    "question": "For every Sold out screening, in any auditorium and any year, count which day of its calendar quarter it fell on, the quarters being January to March, April to June, July to September and October to December, and the first day of a quarter (1 January, 1 April, 1 July, 1 October) being day 1 of that quarter. For example, a screening on 3 February is day 34 of its quarter. Each screening counts once, even when several fall on the same day. What is the sum of these day positions over all Sold out screenings? If there is none, the answer is 0."
+  },
+  {
+    "domain": 84,
+    "index": 3,
+    "question": "First, for each auditorium, find the largest takings in cents of any single Shown screening there; an auditorium with no Shown screening has no largest takings and takes no part. Then take the smallest of these largest takings across the auditoriums that take part. Finally, over all screenings of any status in any auditorium whose takings in cents are at least that smallest figure (equal takings included), what is the total number of seats, negative seat counts counting as written? If no auditorium has a Shown screening, the answer is 0."
+  },
+  {
+    "domain": 84,
+    "index": 4,
+    "question": "What was the average screen brightness, in foot-lamberts, measured during the Shown screenings at the Lyric in 2023?"
+  },
+  {
+    "domain": 85,
+    "index": 0,
+    "question": "Counting only observations with status Exposed or Calibrated and an exposure count of at least 2 exposures, how many pairs of such observations belong to the same observing proposal? Count each unordered pair of two different observations once, whatever their domes and days. A proposal with fewer than two such observations gives no pair, and the answer is 0 if no proposal has two."
+  },
+  {
+    "domain": 85,
+    "index": 1,
+    "question": "For each dome, take the set of observing proposals that have at least one Calibrated observation at that dome. For each of the three pairs of domes (Kepler and Halley, Kepler and Herschel, Halley and Herschel), count the proposals that are in the set of exactly one of the two domes. What is the sum of these three counts? A proposal with no Calibrated observation at either dome of a pair does not count for that pair, and a dome with no Calibrated observation has an empty set but still takes part in its two pairs."
+  },
+  {
+    "domain": 85,
+    "index": 2,
+    "question": "Treat each observing proposal that has at least one Exposed observation as open from its proposal day to the day of its latest Exposed observation, both days included (if that observation came before the proposal day, the proposal is open from the observation day to the proposal day). On how many different calendar days was at least one such proposal open? A day covered by several proposals counts once, proposals without an Exposed observation take no part, and the answer is 0 if no proposal has one."
+  },
+  {
+    "domain": 85,
+    "index": 3,
+    "question": "In each of the four programmes, find the proposal accepted earliest (by proposal day, ties going to the smaller proposal identifier) among the proposals of that programme that have at least one Calibrated observation. Then add up the signed exposure counts of all observations of these proposals, whatever their status and dome. A programme with no proposal having a Calibrated observation contributes nothing, and the answer is 0 if no programme has one."
+  },
+  {
+    "domain": 85,
+    "index": 4,
+    "question": "What was the average airmass of the Calibrated observations made at Halley in 2024?"
+  },
+  {
+    "domain": 86,
+    "index": 0,
+    "question": "Among the games of every status with a move count of 40 or more, how many games share their exact move count with at least one other such game played at the same chess hall? Move counts are taken as written, a game with fewer than 40 moves plays no part, and every game of a shared move count counts, so two games at one hall with the same count make 2."
+  },
+  {
+    "domain": 86,
+    "index": 1,
+    "question": "How many players have played in more different calendar years than different chess halls? Count every game of every status at the five halls; a player whose number of different years equals or is below their number of different halls does not count."
+  },
+  {
+    "domain": 86,
+    "index": 2,
+    "question": "For each calendar year from 2019 to 2026, find the calendar month whose net prize money of all games, in cents with corrections counted as written, is the largest of that year. A month with no game takes part with a total of zero, and when several months of a year tie for the largest, take the earliest of them. Add up the month numbers, January being 1 and December 12, of these eight months. What is the sum?"
+  },
+  {
+    "domain": 86,
+    "index": 3,
+    "question": "For each player who has won at least one game, take the calendar year of their first Won game; the players whose first win falls in the same year form that year's group of new winners. Find the year with the most new winners, and if several years tie, take the earliest of them. What is the net prize money, in cents, of all games of every status, in every year and at every hall, played by the players of that group, with corrections counted as written?"
+  },
+  {
+    "domain": 86,
+    "index": 4,
+    "question": "How many Won games were played at Nimzo while the noise level in the hall was above 50 decibels? Count each game once, corrections included."
+  }
+]
