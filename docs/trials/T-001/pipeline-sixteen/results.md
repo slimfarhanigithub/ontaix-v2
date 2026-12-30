@@ -42,9 +42,18 @@ Eight questions were answered correctly by all five. Seven were not.
 
 Ontaix lost six calculations and showed a figure on none.
 
-Four were blocked on the first call (78/2, 78/3, 79/2, 80/3). In each, the model returned a plan that reads as the question asks, and the Trino target refused to write it: the plan joins one step to another step (a semi join, an anti join, a left join or a join to a one-row step), and the compiler found no form of that join that the shared admission screen accepts. The frameworks wrote admitted statements for the same four questions, so such forms exist. On 80/1 the plan starts from the list of branches and joins the totals to it; the comparison call confirmed the plan and the target refused it in the same way. On 79/3 the plan read `grazing_cents`, a column of the flock registrations, from the shearings; the route answered "a bad column name" without naming the column or the table, and the second reply made the same mistake.
+The causes below are the developer's diagnosis after the run, from the saved requests and replies; they replace a first reading by the orchestrator that was wrong on three questions.
 
-So five of the six losses are plans the compiler could not write for Trino within the read policy, and one is feedback that did not tell the model what to correct. None is a refusal of a missing fact and none is a wrong plan that the checks stopped. The loss is in the compile target, not in the plan language. This reading is the orchestrator's, from the saved requests and replies; the developer's diagnosis follows in the [synthesis](../pipeline-five/synthesis.md).
+| Question | Cause |
+|---|---|
+| 78/2 | The plan is right. The Trino target refused its semi join on three columns (`op:join.semi`) |
+| 78/3 | The plan is right. The target refused a semi join to a distinct step and an anti join to a ranked step |
+| 80/3 | The target refused the semi join. With that removed, the rule `groups` still refuses the plan: it takes the largest count over the cards that have a matching row |
+| 80/1 | The target wrote the plan. The rule `groups` refused it: a ranking over every listed branch |
+| 79/2 | The target refused a calendar bound by a one-row step, and a cross on the repeat. The frameworks that answered used another formulation: start and end events with a running sum |
+| 79/3 | The plan named a new column `G`, in upper case, which the plan language does not allow. The route answered "a bad column name" without naming it, and the second reply kept the name |
+
+The target refused three right plans because it checked its own statements with a stricter screen than the one the harness applies. The candidate gated with `trial.portable_admission.screen`; the harness screens with `trial.pipeline_seven_admission.screen`, which also admits a match of a column against a step grouped on that column, by a join on the group columns or by EXISTS. The frameworks' admitted statements for 78/3 and 80/3 use exactly such forms. The orchestrator had told the developer to compile within the shared screen and neither checked which module the harness calls. So three losses (78/2, 78/3 and the first refusal of 80/3) come from that fault, two from the rule `groups`, one from a construct with no admitted form, and one from feedback that did not name the fault. None is a refusal of a missing fact.
 
 Stability on the three repeats: Ontaix gives the same outcome on all three, correct twice on 80/2 and blocked twice on 78/2 and 79/2.
 
