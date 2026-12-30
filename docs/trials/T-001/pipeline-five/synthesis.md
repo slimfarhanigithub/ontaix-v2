@@ -2939,3 +2939,59 @@ Four of the five losses are of the kind that cost the twelfth run: a plan that r
 ### Correction: the causes of the thirteenth run
 
 The developer's diagnosis corrects the orchestrator's reading on two questions. On 81/2 the original plan is wrong (it reaches 1 November where it means 27 November, and is right on none of the nine populations), so the comparison call refused it rightly, though it named the fault imprecisely. On 82/1 the comparison confirmed the plan and the rule `groups` refused it, because the reader did not know the words "takes no part". So three losses (82/2, 82/3, 83/3) are right plans without a Trino statement, one is a reader gap, and one is a wrong plan rightly stopped. The results page, the status row and the pull request state it. Twice now the orchestrator's first reading of the losses was partly wrong; from here the results page waits for the developer's diagnosis before it names causes.
+
+## Draft 52 and a fourteenth blind comparison
+
+Draft 52 (`03d89f6`) had the one aim set after the thirteenth run: the Trino target refuses no plan for which the comparison's screen admits a statement. It writes joins between steps of one source over their nearest shared source, with flags and windows, including members of top-N lists and nested matches; a cross kept by a test and grouped on the other member's key, as correlated aggregates; a cross with a written list of up to 64 values; and calendars bound by the first and last day of a step. The group reader reads "takes no part".
+
+| Measure on saved replies, harness screen | Draft 51 | Draft 52 |
+|---|---|---|
+| Right plans the target refuses, of about 440 checked | 23 | 11 |
+| Banks seven to fourteen, of 120 | 109 | 111 |
+| Fifteenth bank | 13 | 13 |
+| Twelfth bank, replay | 13 | 14 |
+| Thirteenth bank, replay | not run | 14 |
+| Mutants admitted | 0 | 0 |
+| Wrong plans admitted | T-13 only | T-13 only |
+| Proof, agree and disagree | 2,262 and 0 | 2,262 and 0 |
+
+The eleven plans still refused are six matches that compare a column with itself across rows, one cross of the data with itself, and 55/2. The orchestrator's regression on the candidate passed: 5,487 span and 264 synth tests.
+
+| Decision | Reason |
+|---|---|
+| A calendar bound by a step must behave the same on every target when the bounds are reversed or undefined. The orchestrator raised it; the developer wrote the Trino form with `GREATEST` and made the SQLite adaptation mirror it, with tests; over 10,000 periods raises everywhere | Trino's `SEQUENCE` raises on reversed bounds, and the SQLite adaptation was kinder. Two targets that differ on an edge are two meanings |
+| The harness author ran a rehearsal on the isolated Trino before the freeze: fourteen stand-in plans of the new forms on eight populations each, no question of the bank | The new forms had only run on SQLite. 112 reads, no failure, no difference from the evaluator; reversed and undefined bounds gave no period and no error. It is a check of the target and no part of the blind result |
+| The harness screen is not copied to the development branch; a test of the study checks that every statement the target writes passes both screens | One screen per owner. A copy would drift |
+| A join with a `where` to a step that is not unique on the join columns stays refused | The read policy does not admit it; widening the policy is the owner's question, already listed |
+
+### The fourteenth comparison
+
+Candidate `03d89f6`, registration `d95a226`, frozen `9c3972d`. Results in [results.md](../pipeline-eighteen/results.md).
+
+| Configuration | Correct of 15 | With witnesses | Questions with a wrong figure |
+|---|---|---|---|
+| Ontaix | 9 | 9 | 0 |
+| LangChain | 13 | 13 | 1 |
+| LlamaIndex | 13 | 13 | 0 |
+| Haystack | 14 | 14 | 0 |
+| Pydantic AI | 15 | 15 | 2 |
+
+The floor fails; the four other criteria hold. Twelve blind runs: Ontaix 14, 12, 13, 12, 13, 13, 12, 9, 9, 9, 10, 9, with no wrong figure in 180 questions. The replays at 14 again did not carry over to a fresh bank.
+
+The causes are the developer's diagnosis; the results page waited for it. It corrected the orchestrator's first reading on three of six questions.
+
+| Loss | Cause | Class |
+|---|---|---|
+| 84/2, 85/3, 86/3 | A right plan refused by a question reader of the cover rules `ends`, `groups` and `years`: three wordings the readers did not know or misread | Question readers |
+| 85/1 | A right plan; no Trino statement for a cross with a written list keyed on two columns | Target form |
+| 84/1 | The plan language has no square root | Plan language |
+| 85/2 | The model replied that it cannot; the repeat answered rightly | Model draw |
+
+No loss came from the forms draft 52 added: the aim of the draft was met and the score did not move. The losses moved to another class. Over the last five runs the score stays at 9 to 10 because each fresh bank brings wordings and calculations nobody anticipated, and each fix covers one of them. The frameworks do not meet this limit: a model that writes SQL can say whatever SQL says, and no rule checks that the question's words settle the reading. They pay for it with wrong figures, on one or two questions in most runs.
+
+| Decision | Reason |
+|---|---|
+| Draft 53 corrects the three readers, each with its neighbouring wrong reading as a test that stays refused, removes the circle between the rule `ends` and the plus-one validation, and writes the cross with a list keyed on several columns. No model call beyond the comparisons newly admitted plans need | All four are general, cost almost nothing, and close four of the six losses on replay |
+| The square root and any change of the request text wait | A new operation changes the request, so every saved reply is void and all material must be drawn again; about EUR 3 is left under the cap of 60 |
+| No fifteenth comparison is promised on draft 53 alone | Five runs show that fixing the last bank's losses does not raise the next bank's score. A further run on the same approach would most likely give 9 to 10 again |
+| Two changes of approach are recorded as the developer's proposals, not built: the model quotes the words of the question that settle a reading and the platform checks the quote verbatim against a narrow grammar, in place of growing phrase lists; and the plan language is grown against a fixed list of what analytical SQL offers, before a bank asks | These address the two recurring classes. Both keep the owner's rules: the model fills a neutral plan, the platform decides, no check is weakened. Both need a redraw of the material, which is a spend above the cap and so the owner's decision |
