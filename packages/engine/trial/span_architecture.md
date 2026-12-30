@@ -5146,28 +5146,28 @@ The table above it: "Before" applies to each question the rules of the request i
 
 The lowering gives the route's figure on every population: 2,252 saved plans on 29,608 population runs, all four figures equal (route, Trino, SQLite, evaluator).
 
-### The Shared Admission Screen
+### The Admission Screen
 
-Every statement of the comparison passes `trial.portable_admission.screen` (the release checks of `ontaix_engine.validation` and `trial.shape_policy.screen`) before any read. The Trino target includes that read policy: it writes each construct in a form the screen admits with the same meaning, or it refuses the plan by capability (`PolicyRefused`, read by the route as "the target cannot evaluate ..."). No statement the screen refuses leaves the target: `span_algebra_backend.trino_statement` screens what it writes, and names a refusal of the screen by the joins of the plan.
+Every native statement of the comparison passes the admission screen of the drafting route before any read: `trial.span_draft_admission.screen`, the shared screen of `trial.shape_policy` and `ontaix_engine.validation`, which also admits a match of a column with the same column of its table against a step grouped on it (a join on all the step's group columns, or an `EXISTS`). The comparison's harness admits at least as much, but for a set operation that compares a column with itself. The Trino target includes that read policy: it writes each construct in a form the screen admits with the same meaning, or it refuses the plan by capability (`PolicyRefused`, read by the route as "the target cannot evaluate ..."). No statement the screen refuses leaves the target: `span_algebra_backend.trino_statement` screens what it writes and names a refusal by the joins and crosses of the plan.
 
 The statement ends in one aggregate over its answer step, `SELECT COALESCE(SUM(t.c_x), EMPTY) AS answer FROM s_step AS t`: the step holds at most one row (the plan does not check otherwise, and the evaluator raises where a step holds more), so the sum is its value, and no row or an undefined value gives the plan's empty value.
 
 | Construct | Trino target |
 |---|---|
-| A join along the release's approved relationship (parents to their rows on the key) | a join |
-| A left join to a step unique on its columns, on a column that is no column of a table (a list, a period, a computed value) | one lookup per added column: `(SELECT j.c FROM s_other AS j WHERE ...)` |
-| An inner join of that kind | the lookups and a test that a matching row exists |
-| A semi, anti or mark join of that kind | `EXISTS`, `NOT EXISTS`, `CASE WHEN EXISTS` |
+| A join along the release's approved relationship, or to a step grouped on the columns it matches | a join, or `EXISTS` / `NOT EXISTS` / `CASE WHEN EXISTS` |
+| A join on K to a grouping by K of the same source, read back through the steps between (rows kept and values added before the grouping; groups kept, values added and the first groups of one order after it), from a step that has only kept rows and added values; a key both steps derive by the same expression counts as a column of the source, and further pairs may match values of the group | the values of each row's group: count, sum, average, smallest, largest, any and all over the window `PARTITION BY K`, counting the rows the grouping keeps; the group exists where it has such a row and a defined K; the first groups of the order by their dense rank among the kept groups; a further pair as an equality on the row |
+| A left join from a list, periods or computed columns to a step unique on its columns | one lookup per added column, `(SELECT j.c FROM s_other AS j WHERE ...)` |
 | A join to a step of one row on no columns | one value per added column, `(SELECT j.c FROM s_other AS j)` |
-| A join on K to a grouping by K of the same source, read back through the steps between (rows kept and values added before the grouping; groups kept, values added and the first groups of one order after it), from a step that has only kept rows and added values | the values of each row's group: count, sum, average, smallest, largest, any and all over the window `PARTITION BY K`, counting the rows the grouping keeps; the group exists where it has such a row and a defined K; the first groups of the order by their dense rank among the kept groups |
 | A cross of written lists and periods | the written list of their pairs |
-| Any other join that compares two columns of the release's tables that no approved relationship ties (a grouping of other rows, a distinct count, a first or last value, a join with a further condition) | refused, `op:join.<kind>` |
-| A comparison, in one row, of a column of the rows with a column of their parent | refused by the screen, "the read policy" |
+| Distinct rows | a grouping on all their columns |
+| A match with a step that is not grouped on the matched columns | refused by the screen, named by the plan's joins |
 | A cross with a step of the data | refused, `src:cross` |
 | A list of periods whose bound is read from a step | refused, `src:periods.bound` |
+| The rows two steps share or do not share (`intersect`, `except`) | refused, `op:set.<kind>` |
 | A plan that reads no table of the release | refused, "a plan without a table" |
+| A comparison, in one row, of a column of the rows with a column of their parent | refused by the screen, "the read policy" |
 
-SQLite writes the same forms and writes the joins, crosses and lists of periods the Trino target refuses. The proof compares the Trino statement wherever the target writes one and counts each refusal by capability. `test_span_algebra_screen` holds one plan per form and per refusal and runs the target over the saved algebra plans of the developer sets and of sets G2 to G11.
+SQLite writes the same forms and writes the joins, crosses and lists of periods the Trino target refuses. The proof compares the Trino statement the target gives wherever it gives one and counts each refusal by capability. `test_span_algebra_screen` holds one plan per form and per refusal and runs the target over the saved algebra plans of the developer sets and of sets G2 to G11, against the row evaluator on the populations of each question.
 
 ### What The Release Needs
 

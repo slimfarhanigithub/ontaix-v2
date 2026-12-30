@@ -338,3 +338,16 @@ def test_a_count_over_one_row_says_which_rows_it_counts() -> None:
     assert (
         "m = the number of rows the step has before it makes this one row where workshop is Pulley" in wording
     )
+
+
+def test_one_with_no_record_that_takes_part_with_a_total_of_0_is_read_as_every_member() -> None:
+    question = "Rank the three workshops by their Completed operations in 2026."
+    said = question + " A workshop with no Completed operation takes part with a total of 0."
+    assert taking_part(said, MAINTENANCE, "place") == "every"
+    assert taking_part(
+        question + " A workshop with no Completed operation takes part with zero.", MAINTENANCE, "place"
+    ) == ("every")
+    # The opposite statement is read as such, and silence stays silence.
+    denied = question + " A workshop with no Completed operation does not take part with a total of 0."
+    assert taking_part(denied, MAINTENANCE, "place") == "matched"
+    assert taking_part(question, MAINTENANCE, "place") == ""

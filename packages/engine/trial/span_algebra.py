@@ -59,6 +59,7 @@ compilers of `span_algebra_sql` write it in one query language each.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -797,7 +798,11 @@ class _Checker:
         return Agg(fn, e, c, (), e.kind)
 
     def new(self, name: object, cols: dict[str, str]) -> None:
-        _need(isinstance(name, str) and _NAME.fullmatch(name) is not None, "a bad column name")
+        _need(
+            isinstance(name, str) and _NAME.fullmatch(name) is not None,
+            f"{json.dumps(name)} is no column name: a new column is named in lower case letters, digits "
+            "and _, starting with a letter, at most 48 characters",
+        )
         _need(
             name not in self.periodic or name not in cols,
             f"the name {name} is a column of the periods this step reads: give the new column another name",
@@ -1008,7 +1013,18 @@ class _Checker:
             raise AlgebraError(f'{word} is no column: a written text is ["text", "..."]')
         if _ISO.fullmatch(word) and want in (None, DATE):
             return X("lit", (self.day(word),), DATE)
-        raise AlgebraError(f"{word} is no column and no value here")
+        raise AlgebraError(f"{word} is no column and no value here{self.elsewhere(word)}")
+
+    def elsewhere(self, word: str) -> str:
+        """Where a name that this step lacks is a column: of the rows or of the parents of the
+        release, or of an earlier step."""
+        places = [
+            s
+            for s in (ROWS, PARENTS)
+            if s in self.cat.sources() and word in dict(base_columns(self.cat, s, self.text_fields))
+        ]
+        places += [name for name, step in self.steps.items() if word in dict(step.out)]
+        return f": {word} is a column of {', '.join(places)}, not of this step" if places else ""
 
     def pair(self, a: object, b: object, scope: _Scope) -> tuple[X, X]:
         """Two expressions compared or combined: a written value takes the type of the other side."""

@@ -1,15 +1,18 @@
-"""The algebra's Trino target under the read policy of the comparison: the shared admission screen
-(`trial.portable_admission.screen`, which applies `trial.shape_policy.screen`). Every statement the
-target writes ends in one aggregate and passes the screen, or the target refuses the plan by name
-before it writes one (`PolicyRefused`).
+"""The algebra's Trino target under the read policy of the comparison: the admission screen of the
+drafting route (`trial.span_draft_admission.screen`: the shared screen of `trial.shape_policy`,
+which also admits a match with a step grouped on the matched columns). Every statement the target
+gives ends in one aggregate and passes the screen, or the target refuses the plan by name
+(`PolicyRefused`).
 
-The target writes a join along the release's approved relationship as a join, a left join to a
-step unique on its columns as a lookup per column, an inner join as the same with a test that the
-row exists, a join to a step of one row on no columns as one value per column, and a cross of
-written lists and periods as their written pairs. It refuses by name: a join that compares two
-columns of the release's tables that no approved relationship ties, a cross with a step of the
-data, a list of periods whose bound is read from a step, and a plan that reads no table of the
-release. Nothing here calls a model.
+The target writes a join along the release's approved relationship, or to a step grouped on the
+columns it matches, as a join or a test that a matching row exists; a join to a grouping of the
+same rows as the values of each row's group over a window; a left join from a list or periods as
+a lookup per column; a join to a step of one row on no columns as one value per column; a cross
+of written lists and periods as their written pairs; distinct rows as a grouping. It refuses by
+name what the screen admits in no form: a match with a step that is not grouped on the matched
+columns, a cross with a step of the data, a list of periods whose bound is read from a step, the
+rows two steps share or do not share, and a plan that reads no table of the release. Nothing here
+calls a model.
 """
 
 from __future__ import annotations
@@ -24,11 +27,11 @@ from ontaix_engine.analytics.scoped_draft import Release
 from tests.span_draft_sets import RELEASES, sets, truth
 from tests.test_span_draft_plan import TEXTILE
 from trial import span_draft_prompt
-from trial.portable_admission import screen
 from trial.span_algebra import check
 from trial.span_algebra_backend import BACKENDS, figure, trino_statement
 from trial.span_algebra_route import text_fields
 from trial.span_algebra_sql import SQLITE, TRINO, PolicyRefused, compile_sql
+from trial.span_draft_admission import screen
 from trial.span_draft_catalog import catalog
 from trial.span_draft_model import Saved, text
 
@@ -296,8 +299,9 @@ WRITTEN = {
         ]
     ),
 }
-REFUSED = {
-    "op:join.left": plan_of(
+# Joins to a step grouped on the columns they match: a join or a test that a matching row exists.
+GROUPED_MATCH = {
+    "a left join of a grouping to a grouping": plan_of(
         [
             BY_HOUSE,
             {
@@ -311,10 +315,9 @@ REFUSED = {
             },
         ]
     ),
-    "op:join.semi": plan_of(
+    "rows of a grouping kept by another grouping": plan_of(
         [
             rows({"group": ["dye_house"], "agg": {"a": ["count"]}}, {"filter": ["gt", "a", 1]}),
-            # A grouping of the rows that this step has itself grouped: no longer the same rows.
             {
                 "name": "t",
                 "from": "rows",
@@ -326,7 +329,7 @@ REFUSED = {
             },
         ]
     ),
-    "op:join.anti": plan_of(
+    "rows outside the groups of a distinct count": plan_of(
         [
             rows(
                 {"group": ["dye_house"], "agg": {"a": ["count_distinct", "batch_id"]}},
@@ -337,6 +340,37 @@ REFUSED = {
                 "from": "rows",
                 "do": [
                     {"join": {"step": "s", "kind": "anti", "on": [["dye_house", "dye_house"]]}},
+                    one(["count"]),
+                ],
+            },
+        ]
+    ),
+}
+REFUSED = {
+    # A match of a column of the rows with a step that is not grouped on it.
+    "op:join.semi": plan_of(
+        [
+            rows({"filter": BLEACHED}),
+            {
+                "name": "t",
+                "from": "rows",
+                "do": [
+                    {"join": {"step": "s", "kind": "semi", "on": [["batch_id", "batch_id"]]}},
+                    one(["count"]),
+                ],
+            },
+        ]
+    ),
+    "op:set.intersect": plan_of(
+        [
+            rows({"filter": ["eq", "dye_house", "Amber"]}, {"distinct": ["batch_id"]}),
+            {
+                "name": "t",
+                "from": "rows",
+                "do": [
+                    {"filter": ["eq", "dye_house", "Madder"]},
+                    {"distinct": ["batch_id"]},
+                    {"intersect": "s"},
                     one(["count"]),
                 ],
             },
@@ -413,6 +447,17 @@ def test_a_join_to_a_grouping_of_the_same_rows_is_written_as_the_values_of_each_
         assert len(set(found.values())) == 1, (name, found)
 
 
+@pytest.mark.parametrize("name", list(GROUPED_MATCH))
+def test_a_join_to_a_step_grouped_on_its_columns_stays_a_join_the_screen_admits(name: str) -> None:
+    cat = catalog(TEXTILE)
+    checked = check(GROUPED_MATCH[name], cat, text_fields(TEXTILE))
+    sql = trino_statement(checked, TEXTILE)
+    assert screen(sql, TEXTILE) is None and (" JOIN " in sql or "EXISTS (" in sql)
+    for details in POPULATIONS:
+        found = {b.name: figure(checked, b, TEXTILE, details, None) for b in BACKENDS}
+        assert len(set(found.values())) == 1, (name, found)
+
+
 @pytest.mark.parametrize("name", list(WRITTEN))
 def test_a_join_without_an_approved_relationship_is_written_in_a_form_the_screen_admits(name: str) -> None:
     sql = _trino(WRITTEN[name])
@@ -424,7 +469,7 @@ def test_a_join_without_an_approved_relationship_is_written_in_a_form_the_screen
 def test_a_plan_the_policy_admits_in_no_form_is_refused_by_name(name: str) -> None:
     cat = catalog(TEXTILE)
     with pytest.raises(PolicyRefused) as refused:
-        compile_sql(check(REFUSED[name], cat, text_fields(TEXTILE)), cat, TRINO)
+        trino_statement(check(REFUSED[name], cat, text_fields(TEXTILE)), TEXTILE)
     assert refused.value.capability == name
     # The dialect without the policy still writes it.
     compile_sql(check(REFUSED[name], cat, text_fields(TEXTILE)), cat, SQLITE)

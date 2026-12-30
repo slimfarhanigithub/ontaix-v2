@@ -13,6 +13,7 @@ from functools import cache
 import pytest
 
 from tests.span_draft_sets import Row, judge, measure, refused, sets, tally
+from tests.test_span_draft_set_g5 import SET_G5
 from tests.test_span_draft_set_s import FIRST_RUN
 from tests.test_span_evidence_breadth import RELEASES
 from trial import span_draft_path, span_draft_prompt
@@ -258,9 +259,10 @@ def test_the_path_decides_as_the_measurement_counts(name: str, repair: bool) -> 
 
 def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
     # The module drafts under the present request, "algebra"; this question is drafted under it.
-    # The plan drafted for G2-2 keeps rows by a semi join on a column of the rows themselves, a
-    # join the Trino target's read policy admits in no form: the target refuses it by name.
-    refused = next(c for c in sets()["G2"] if c.key == "G2-2")
+    # The plan drafted for G5-7 keeps rows by a semi join to a step that is not grouped on the
+    # matched column, a join the Trino target's read policy admits in no form: the target refuses
+    # it by name.
+    refused = next(c for c in SET_G5 if c.key == "G5-7")
     release = RELEASES[refused.release]
     body = span_draft_path.request(refused.question, release)
     held = span_draft_path._SAVED.outcome(refused.question, SAVED(body), release)

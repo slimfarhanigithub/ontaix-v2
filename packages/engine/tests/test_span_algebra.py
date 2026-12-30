@@ -531,3 +531,22 @@ def test_one_is_never_added_to_a_number_of_days_between_two_days() -> None:
             check(total("rows", [{"derive": {"x": wrong}}], ["count"]), catalog(TEXTILE))
     # The gap less 1 is the number of days strictly between.
     check(total("rows", [{"derive": {"x": ["sub", gap, 1]}}], ["count"]), catalog(TEXTILE))
+
+
+def test_a_bad_or_missing_column_is_named_with_where_it_is() -> None:
+    upper = counted([{"name": "s", "from": "rows", "do": [{"group": [], "agg": {"G": ["count"]}}]}], "G")
+    with pytest.raises(AlgebraError, match='"G" is no column name: a new column is named in lower case'):
+        check(upper, catalog(TEXTILE))
+    # A column of the rows, read in a step of the listed places.
+    listed = total({"list": "places"}, [], ["sum", "dye_cost_cents"])
+    with pytest.raises(AlgebraError, match="dye_cost_cents is a column of rows, not of this step"):
+        check(listed, catalog(TEXTILE))
+    # A column of an earlier step.
+    later = counted(
+        [
+            {"name": "s", "from": "rows", "do": [{"group": ["dye_house"], "agg": {"k": ["count"]}}]},
+            {"name": "t", "from": "rows", "do": [{"group": [], "agg": {"n": ["max", "k"]}}]},
+        ]
+    )
+    with pytest.raises(AlgebraError, match="k is a column of s, not of this step"):
+        check(later, catalog(TEXTILE))
