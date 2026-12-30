@@ -2899,3 +2899,39 @@ Every framework answered 78/2, 78/3, 80/1 and 80/3 with a statement the same scr
 | A thirteenth blind comparison follows draft 51 if its screened measures on the spent banks, the twelfth included, reach the frameworks' range | About EUR 5 is left under the cap of 60; a blind run costs about EUR 0.66 |
 
 Open for the owner, not acted on: the developer's view is that the read policy itself should admit a join or a correlated comparison between two steps derived from one release table, or from tables tied by an approved relationship, when the joined side is unique on the join columns. That would change the policy for every reader and is not the trial's to decide.
+
+## Draft 51 and a thirteenth blind comparison
+
+Draft 51 (`9e3749b`) followed the developer's diagnosis of the twelfth run. The Trino target gates with the screen of the drafting route, which admits a match with a step grouped on the matched columns; distinct is written as a grouping; the window form accepts a key both steps derive by the same expression. The feedback names a bad new column name and says where a missing column exists. The group reader reads "takes part with a total of 0".
+
+Two points the orchestrator raised and the developer settled:
+
+| Point | Finding | Decision |
+|---|---|---|
+| Three admitted plans of the twelfth bank disagree with the reference on some of the developer's own populations (78/2 on 60 of 301) | Every disagreement comes from rows after 31 December 2026 in those populations; the questions state 2019 to 2026, the bank's populations stay inside it, and its references do not apply the period. With those rows removed all agree | No change; no check has a hole there |
+| Should the rule `groups` stop refusing where the result cannot differ | 80/1 was a wording the reader did not know and is fixed with regression tests. For 80/3 the proposed condition (a largest count, where an absent group cannot win) is not sound as a property of the plan: with no counted row at all, every member ties at 0 and the later steps decide | The rule is unchanged; 80/3 stays refused |
+
+On saved replies with the screen, before the run: banks seven to fourteen 109 of 120, the eleventh bank 13 of 15, the twelfth bank 13 of 15, sets 89, sample 195 with the one known wrong figure (M3-10), no mutant admitted, wrong plans T-13 only, proof 2,262 agree and 0 disagree. The orchestrator's regression passed (5,478 span and 264 synth tests). The thirteenth study adds a test that no statement the target gives is refused by the comparison's screen.
+
+### The thirteenth comparison
+
+Candidate `9e3749b`, registration `d217d49`, frozen `d45f065`. Results in [results.md](../pipeline-seventeen/results.md).
+
+| Configuration | Correct of 15 | With witnesses | Questions with a wrong figure |
+|---|---|---|---|
+| Ontaix | 10 | 10 | 0 |
+| LangChain | 13 | 12 | 1 |
+| LlamaIndex | 14 | 13 | 2 |
+| Haystack | 15 | 14 | 2 |
+| Pydantic AI | 14 | 13 | 1 |
+
+The floor fails; the four other criteria hold. Eleven blind runs: Ontaix 14, 12, 13, 12, 13, 13, 12, 9, 9, 9, 10, with no wrong figure in 165 questions. The replay of the twelfth bank at 13 did not carry over to a fresh bank: a spent bank measures the repair of its own losses, not the next bank.
+
+Four of the five losses are of the kind that cost the twelfth run: a plan that reads as the question asks, matches one derived step against another (members of two lists, the latest row per member, a calendar of windows against daily totals, parents grouped against rows grouped), and gets no statement from the Trino target. The frameworks' statements for the same questions pass the same screen. The fifth (81/2) is a right plan on the original that the comparison call refused with a difference it does not have. This reading is the orchestrator's and waits for the developer's diagnosis.
+
+| Decision | Reason |
+|---|---|
+| Draft 52 has one aim: the Trino target refuses no plan for which the comparison's screen admits some statement. The developer tries every form the frameworks' admitted statements use (membership by a subquery with one or several keys, a scalar subquery for a lookup, a subquery in FROM, window frames) and gates with a screen exactly as strict as the harness's | Three blind runs lost the same way. Draft 51 widened the gate by one form and left the others out as not needed; the fresh bank needed them |
+| The measure of draft 52 is general: on every saved plan the checks accept, how many the target refuses, by capability, before and after | A replayed bank overstates; the count of refused right plans does not depend on one bank |
+| The comparison call, the cover rules and both screens stay as they are; no model-written SQL | The owner's rule and the project rules. The frameworks' wrong figures on this bank (one or two questions each, on witnesses) are what those checks exist to prevent |
+| A fourteenth comparison follows only if that count falls to what has no admitted form | About EUR 4 is left under the cap of 60 |
