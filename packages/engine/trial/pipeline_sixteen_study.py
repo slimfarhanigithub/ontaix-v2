@@ -9,7 +9,8 @@ token travels in a header of the transport and enters neither file.
 
 The native route of this study drafts under the request `NATIVE_REQUEST`. `generate` sends
 nothing unless the first request the harness builds for every native position is the draft of
-that request, and is not the draft of the request "periods"."""
+that request, and is not the draft of the request "periods", and unless the native route's statement
+of a plain count on each business passes the comparison's admission screen."""
 
 from __future__ import annotations
 
@@ -18,12 +19,16 @@ import os
 from pathlib import Path
 from typing import get_args
 
+from ontaix_engine.analytics.related import RelatedRelease
+from trial import pipeline_seven_admission, pipeline_sixteen_bound, span_draft_prompt
 from trial import pipeline_seven_model as hosted
-from trial import pipeline_sixteen_bound, span_draft_prompt
 from trial.end_to_end import require
-from trial.pipeline_sixteen_fixtures import binding
+from trial.framework_compare import payload
+from trial.pipeline_sixteen_fixtures import DOMAINS, binding
 from trial.pipeline_sixteen_inputs import ROOT, manifest, refusals, registered, targets
 from trial.postgres_load import _sha
+from trial.span_draft_path import CHOSEN
+from trial.span_draft_path import Path as Route
 from trial.suggestion_catalog import compact
 
 MANIFEST = "0000000000000000000000000000000000000000000000000000000000000000"
@@ -88,9 +93,37 @@ def require_native_request(jobs: list[dict]) -> None:
             raise ValueError(f"The native route drafts under {under}, not {NATIVE_REQUEST}")
 
 
+def plain_count(domain: int) -> tuple[str, dict]:
+    """A question of one business and the plan of the algebra that counts its rows of one status."""
+    release = binding(domain)
+    event = release.detail if isinstance(release, RelatedRelease) else release
+    field, (state, _) = event.fields[3], event.states[0]
+    count = [{"filter": ["eq", field, state]}, {"group": [], "agg": {"n": ["count"]}}]
+    plan = {"steps": [{"name": "s", "from": "rows", "do": count}], "answer": {"step": "s", "column": "n"}}
+    return f"How many rows of the release have the status {state}?", {"plan": dict(plan, empty=0)}
+
+
+def screened(domain: int) -> str | None:
+    """The verdict of the comparison's admission screen on the statement the native route of the
+    harness writes for `plain_count` of a business, its comparison agreeing: None admits."""
+    question, plan = plain_count(domain)
+    route = Route(lambda request: payload('{"same": true}'), CHOSEN, repair=True)
+    found = route.decide(question, payload(json.dumps(plan)), binding(domain))
+    require(found.kind == "sql" and isinstance(found.sql, str))
+    return pipeline_seven_admission.screen(found.sql or "", binding(domain))
+
+
+def require_native_screen() -> None:
+    """Refuse unless the statement of a plain count passes the admission screen on every business."""
+    refused = {d: why for d in DOMAINS if (why := screened(d)) is not None}
+    if refused:
+        raise ValueError(f"The admission screen refuses the native statement of a plain count: {refused}")
+
+
 def generate(out: Path, interpreters: dict[str, Path], send: hosted.Send, ledger: hosted.Ledger) -> int:
     jobs, pins = locked()
     require_native_request(jobs)
+    require_native_screen()
     with seven.Peers(interpreters) as peers:
         return seven.generate(out, jobs, pins, peers, Recorded(out, send), ledger)
 

@@ -63,3 +63,21 @@ def test_a_route_that_drafts_under_periods_is_refused_whatever_is_registered(mon
 def test_the_check_needs_a_native_position():
     with pytest.raises(ValueError):
         study.require_native_request([dict(_job(), arm="haystack")])
+
+
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_the_native_statement_of_a_plain_count_passes_the_admission_screen(domain):
+    # Fails on a candidate whose statements the comparison's shared screen refuses.
+    assert study.screened(domain) is None
+    study.require_native_screen()
+
+
+def test_generate_sends_nothing_when_the_screen_refuses_the_native_statement(tmp_path, monkeypatch):
+    monkeypatch.setattr(study, "locked", lambda: ([_job()], dict(jobs="x", order=[])))
+    monkeypatch.setattr(study, "require_native_request", lambda jobs: None)
+    monkeypatch.setattr(study, "screened", lambda domain: "result")
+    called = []
+    monkeypatch.setattr(seven, "generate", lambda *args: called.append(args) or 0)
+    with pytest.raises(ValueError, match="The admission screen refuses"):
+        study.generate(tmp_path, {}, lambda request: {}, hosted.Ledger(1.0))
+    assert called == [] and list(tmp_path.iterdir()) == []

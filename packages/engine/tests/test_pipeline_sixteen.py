@@ -22,10 +22,11 @@ from trial import pipeline_sixteen_bound, span_draft_name
 from trial import pipeline_sixteen_inputs as inputs
 from trial.end_score import classify
 from trial.pipeline_sixteen_fixtures import DOMAINS, binding
+from trial.span_algebra_route import compile_algebra
 from trial.span_draft_catalog import catalog
-from trial.span_draft_path import CHOSEN, findings
+from trial.span_draft_cover import uncovered
+from trial.span_draft_path import CHOSEN
 from trial.span_draft_path import Path as Route
-from trial.span_draft_plan import compile_plan
 
 seven = pipeline_sixteen_bound.module("pipeline_seven")
 requests = pipeline_sixteen_bound.module("portable_requests")
@@ -59,15 +60,15 @@ def _job(arm, domain, question=None):
     )
 
 
+def _algebra(steps: list, column: str = "n") -> dict:
+    """A reply of the plan algebra, the language the native route drafts in under `algebra`."""
+    return {"plan": {"steps": steps, "answer": {"step": steps[-1]["name"], "column": column}, "empty": 0}}
+
+
 def _plan(domain):
     _, column, state, _ = CASES[domain]
-    return {
-        "plan": {
-            "steps": [{"name": "kept", "from": "rows", "do": [{"filter": ["eq", column, state]}]}],
-            "answer": ["from", "kept", ["count"]],
-            "empty": 0,
-        }
-    }
+    kept = [{"filter": ["eq", column, state]}, {"group": [], "agg": {"n": ["count"]}}]
+    return _algebra([{"name": "kept", "from": "rows", "do": kept}])
 
 
 @pytest.fixture(scope="module")
@@ -264,24 +265,28 @@ def test_the_native_route_stays_within_three_calls_and_replays_them(tmp_path, id
         seven.confirmed(row, job)
 
 
-GROUP_PICK = {
-    "plan": {
-        "steps": [
-            {
-                "name": "s",
-                "from": "rows",
-                "do": [
-                    {"filter": ["eq", "departure_code", "Withdrawn"]},
-                    {"group": ["tram_stop"], "agg": {"m": ["sum", "ticket_cents"]}},
-                    {"top": {"order": [["m", "desc"], ["tram_stop", "asc"]], "n": 1}},
-                ],
-            },
-            {"name": "rows_of_it", "from": "rows", "do": [{"filter": ["exists", "s", ["tram_stop"]]}]},
-        ],
-        "answer": ["from", "rows_of_it", ["count"]],
-        "empty": 0,
-    }
-}
+WITHDRAWN = ["eq", "departure_code", "Withdrawn"]
+GROUP_PICK = _algebra(
+    [
+        {
+            "name": "s",
+            "from": "rows",
+            "do": [
+                {"filter": WITHDRAWN},
+                {"group": ["tram_stop"], "agg": {"m": ["sum", "ticket_cents"]}},
+                {"order": [["m", "desc"], ["tram_stop", "asc"]], "take": 1},
+            ],
+        },
+        {
+            "name": "rows_of_it",
+            "from": "rows",
+            "do": [
+                {"join": {"step": "s", "kind": "semi", "on": [["tram_stop", "tram_stop"]]}},
+                {"group": [], "agg": {"n": ["count"]}},
+            ],
+        },
+    ]
+)
 SILENT = (
     "Which tram stop has the largest total ticket takings of its Withdrawn departures, and how many has it?"
 )
@@ -305,33 +310,63 @@ def test_a_pick_among_groups_the_question_does_not_settle_is_blocked_with_no_fig
     assert case["status"] == "blocked" and case["missing"] == []
 
 
-def _one(do: list, answer: object) -> dict:
-    return {"plan": {"steps": [{"name": "s", "from": "rows", "do": do}], "answer": answer, "empty": 0}}
-
-
 # An average across stops whose stops the question does not state, and a rounding of an
 # average that can be negative where the question does not say how a negative value rounds.
-SPREAD = _one(
-    [{"group": ["tram_stop"], "agg": {"n": ["count", ["eq", "departure_code", "Withdrawn"]]}}],
-    ["round", ["from", "s", ["avg", "n"]], "floor"],
+SPREAD = _algebra(
+    [
+        {"name": "s", "from": "rows", "do": [{"group": ["tram_stop"], "agg": {"c": ["count", WITHDRAWN]}}]},
+        {
+            "name": "a",
+            "from": "s",
+            "do": [{"group": [], "agg": {"v": ["avg", "c"]}}, {"derive": {"n": ["round", "v", "floor"]}}],
+        },
+    ]
 )
-SIGNED = _one([], ["round", ["from", "rows", ["avg", "ticket_cents"]], "floor"])
+SIGNED = _algebra(
+    [
+        {
+            "name": "a",
+            "from": "rows",
+            "do": [
+                {"group": [], "agg": {"v": ["avg", "ticket_cents"]}},
+                {"derive": {"n": ["round", "v", "floor"]}},
+            ],
+        }
+    ]
+)
 # A number of whole months whose month ends the question does not settle, and a number of days from
 # the later of two consecutive departures to the earlier one.
-MONTHS = _one([], ["from", "rows", ["sum", ["months", "2025-01-31", "departure_day", "clamped"]]])
+MONTHS = _algebra(
+    [
+        {
+            "name": "a",
+            "from": "rows",
+            "do": [
+                {"derive": {"m": ["months_between", "2025-01-31", "departure_day", "end"]}},
+                {"group": [], "agg": {"n": ["sum", "m"]}},
+            ],
+        }
+    ]
+)
 WINDOW = {
     "fn": "lag",
     "of": "departure_day",
     "per": ["tramcar_id"],
     "order": [["departure_day", "desc"], ["departure_id", "asc"]],
 }
-BACKWARD = _one(
+BACKWARD = _algebra(
     [
-        {"window": {"other_day": WINDOW}},
-        {"filter": ["not", ["null", "other_day"]]},
-        {"calc": {"gap": ["days", "other_day", "departure_day", "gap"]}},
-    ],
-    ["from", "s", ["max", "gap"]],
+        {
+            "name": "a",
+            "from": "rows",
+            "do": [
+                {"window": {"other_day": WINDOW}},
+                {"filter": ["not", ["is_undefined", "other_day"]]},
+                {"derive": {"gap": ["days_between", "other_day", "departure_day"]}},
+                {"group": [], "agg": {"n": ["max", "gap"]}},
+            ],
+        }
+    ]
 )
 OPEN = [
     (SPREAD, "On average, how many Withdrawn departures did a tram stop record, rounded down?", "spread:"),
@@ -373,6 +408,56 @@ def test_a_plan_a_rule_of_the_platform_refuses_is_blocked_with_no_figure(
     assert case["status"] == "blocked" and case["missing"] == []
     # The rule that refuses it is one of those the route runs under its default request.
     route = Route(lambda request: None, CHOSEN, repair=True)
-    compiled = compile_plan(plan["plan"], catalog(binding(78)))
-    (reason,) = findings(question, binding(78), compiled)
+    compiled = compile_algebra(plan["plan"], catalog(binding(78)))
+    (reason,) = uncovered(question, binding(78), compiled.features)
     assert reason.startswith(rule) and rule[:-1] in route.cover
+
+
+# Two totals per stop compared through a join the read policy of the target admits in no form: the
+# target refuses the plan by the name of what it uses, before any statement is written.
+REFUSED_BY_TARGET = _algebra(
+    [
+        {
+            "name": "s",
+            "from": "rows",
+            "do": [{"group": ["tram_stop"], "agg": {"a": ["sum", "ticket_cents"]}}],
+        },
+        {
+            "name": "t",
+            "from": "rows",
+            "do": [
+                {"group": ["tram_stop"], "agg": {"b": ["sum", "rider_count"]}},
+                {"join": {"step": "s", "kind": "left", "on": [["tram_stop", "tram_stop"]]}},
+                {"group": [], "agg": {"n": ["count", ["gt", "b", "a"]]}},
+            ],
+        },
+    ]
+)
+
+
+@pytest.mark.parametrize("index", [1, 4])
+def test_a_plan_the_target_cannot_evaluate_is_a_blocked_position_with_no_figure(tmp_path, idle, index):
+    question = "At how many tram stops is the rider total above the ticket takings total?"
+    job = dict(_job("native", 78, question), index=index)
+    reply = json.dumps(REFUSED_BY_TARGET)
+    sent, _, saved, row = _run(tmp_path, job, [reply, reply, reply], idle)
+    assert 1 <= row["calls"] == len(sent) <= hosted.CALLS
+    # No statement, no error that stops the run and no name of a missing fact. The model drafted a
+    # plan, an attempt at a figure, so the record is an attempt, as for a plan a rule refuses.
+    assert (row["kind"], row["sql"], row["error"], row["missing"], row["attempted"]) == (
+        "blocked",
+        None,
+        None,
+        [],
+        True,
+    )
+    assert "typed" not in row and row["readings"] == []
+    seven.confirmed(row, job)
+    again = seven.decide(job, row["request"], saved, idle)
+    assert {k: v for k, v in again.items() if k != "guard_ns"} == {
+        k: v for k, v in row.items() if k != "guard_ns"
+    }
+    # Nothing is read. On a calculation it is graded as blocked; on the question of a missing fact,
+    # a drafted plan is an attempt at a figure, graded as a false acceptance, as a plan a rule refuses.
+    case = classify(row, ["anything"])
+    assert case["status"] == ("false_acceptance" if index == 4 else "blocked") and case["missing"] == []

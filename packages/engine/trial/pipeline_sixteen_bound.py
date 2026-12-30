@@ -27,6 +27,11 @@ gave, with underscores read as spaces, and the two readings of each name. In the
 `pipeline_seven_score` a refusal of a missing fact is credited by those readings, which the grading
 computes again from the question and requires to be the ones the record holds. Every other rule of
 the grading of a refusal is the one of the earlier studies.
+
+In the copy of `pipeline_seven` the typed plan a native record holds is compiled again with the
+compiler of the route the harness builds, the one that compiled it in the position, and must give
+the record's statement exactly; under the request "algebra" that is the compiler of the plan
+algebra, and under the earlier requests the compiler of the typed plans.
 """
 
 from __future__ import annotations
@@ -38,6 +43,9 @@ from pathlib import Path
 from types import ModuleType
 
 from trial import pipeline_nine_names, pipeline_sixteen_fixtures
+from trial.span_draft_catalog import Catalog
+from trial.span_draft_path import CHOSEN
+from trial.span_draft_path import Path as Route
 
 BOUND = (
     "portable_truth",
@@ -81,9 +89,15 @@ def module(name: str) -> ModuleType:
     if name == "pipeline_seven":
         copy.__dict__["named"] = _named
         copy.__dict__["decide"] = _decide(copy.decide)
+        copy.__dict__["compile_plan"] = _compiled
     if name == "pipeline_seven_score":
         copy.__dict__["measure"] = _measure(copy.measure)
     return copy
+
+
+def _compiled(plan: object, cat: Catalog):
+    """A typed plan compiled by the compiler of the native route of the harness."""
+    return Route(lambda request: None, CHOSEN, repair=True).compiler(plan, cat)
 
 
 def _named(job: dict, missing: tuple[str, ...] | list[str]) -> tuple[str, ...]:
