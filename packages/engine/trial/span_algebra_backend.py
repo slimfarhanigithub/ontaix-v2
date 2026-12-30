@@ -10,8 +10,9 @@ SQLite that every Trino statement of the trial goes through; SQLite's own dialec
 evaluator, the meaning of the algebra itself, not a query language.
 
 The Trino target includes the read policy of the comparison it is graded in: its statement passes
-the shared admission screen (`trial.portable_admission.screen`) or the target refuses the plan
-(`PolicyRefused`), so no statement the screen refuses leaves the target.
+the admission screen of the drafting route (`trial.span_draft_admission.screen`: the shared screen,
+which also admits a match with a step grouped on the matched columns) or the target refuses the
+plan (`PolicyRefused`), so no statement the screen refuses leaves the target.
 """
 
 from __future__ import annotations
@@ -20,11 +21,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from ontaix_engine.analytics.scoped_draft import Release
-from trial.portable_admission import screen
 from trial.span_algebra import CAPABILITIES, Checked
 from trial.span_algebra import refusal as _refusal
 from trial.span_algebra_eval import evaluate
 from trial.span_algebra_sql import SQLITE, TRINO, PolicyRefused, compile_sql
+from trial.span_draft_admission import screen
 from trial.span_draft_catalog import catalog
 from trial.span_staged_eval import execute, run, tables
 
@@ -65,12 +66,13 @@ def trino_statement(plan: Checked, r: Release) -> str:
     why = _SCREENED[key][1]
     if why is not None:
         # The screen ties a comparison of two columns of the release's tables, wherever it stands,
-        # to an approved relationship; what it refuses is named by the joins the plan holds.
-        joins = sorted(u for u in plan.uses if u.startswith("op:join.")) or ["the read policy"]
+        # to an approved relationship or to a step grouped on them; what it refuses is named by the
+        # joins the plan holds.
+        joins = sorted(u for u in plan.uses if u.startswith(("op:join.", "src:cross"))) or ["the read policy"]
         raise PolicyRefused(
-            joins[0],
-            f"the shared admission screen refuses the statement ({why}): it compares two columns of "
-            "the release's tables that no approved relationship ties",
+            ", ".join(joins),
+            f"the admission screen refuses the statement ({why}): it compares two columns of the "
+            "release's tables that neither an approved relationship nor a grouping on them ties",
         )
     return sql
 
@@ -80,7 +82,7 @@ _SCREENED: dict[tuple[str, int], tuple[Release, str | None]] = {}
 
 
 def _trino_shapes(plan: Checked, r: Release, details: list[dict], parents: list[dict] | None) -> int:
-    return execute(compile_sql(plan, catalog(r), TRINO), r, details, parents)
+    return execute(trino_statement(plan, r), r, details, parents)
 
 
 def _sqlite_statement(plan: Checked, r: Release) -> str:
@@ -103,9 +105,9 @@ TRINO_BACKEND = Backend("trino", CAPABILITIES, _trino, trino_statement)
 SQLITE_BACKEND = Backend("sqlite", CAPABILITIES, _sqlite, _sqlite_statement)
 EVALUATOR = Backend("evaluator", CAPABILITIES, _evaluator)
 BACKENDS = (TRINO_BACKEND, SQLITE_BACKEND, EVALUATOR)
-# The Trino statement as it is written for the read policy, run whether or not the screen admits it:
-# its meaning is that of the plan wherever the target writes one (it raises PolicyRefused where the
-# policy admits no form of the plan).
+# The Trino statement the target gives, admitted by its read policy: its meaning is that of the plan
+# wherever the target gives one (it raises PolicyRefused where the policy admits no form of the
+# plan).
 TRINO_SHAPES = Backend("trino", CAPABILITIES, _trino_shapes)
 MEANINGS = (TRINO_SHAPES, SQLITE_BACKEND, EVALUATOR)
 

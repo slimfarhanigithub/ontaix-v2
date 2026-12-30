@@ -20,6 +20,7 @@ list of their pairs. Where no such form exists the policy refuses the plan by ca
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date
 
 from ontaix_engine.analytics.related import RelatedRelease
@@ -441,9 +442,19 @@ class _Compiler:
                 current = part
             return current
         if op.kind == "distinct":
-            self.ctes.append((name, f"SELECT DISTINCT {_list(op.out)} FROM {current} AS t"))
+            if self.d.policy:
+                # One row per combination of the columns: a grouping on all of them.
+                group = ", ".join(f"t.c_{n}" for n, _ in op.out)
+                self.ctes.append((name, f"SELECT {_list(op.out)} FROM {current} AS t GROUP BY {group}"))
+            else:
+                self.ctes.append((name, f"SELECT DISTINCT {_list(op.out)} FROM {current} AS t"))
             return name
         assert op.kind == "set"
+        if self.d.policy and op.join != "union":
+            raise PolicyRefused(
+                f"op:set.{op.join}",
+                "the read policy reads the rows two steps share as a join of a table with itself",
+            )
         word = {"union": "UNION", "intersect": "INTERSECT", "except": "EXCEPT"}[op.join]
         mine = f"SELECT {listed} FROM {current} AS t"
         theirs = f"SELECT {listed} FROM s_{op.step} AS t"
@@ -513,11 +524,8 @@ class _Compiler:
                 windowed = self.per_group(op, cols, name)
                 if windowed is not None:
                     return windowed
-                raise PolicyRefused(
-                    f"op:join.{op.join}",
-                    "the join compares two columns of the release's tables that no approved "
-                    "relationship ties",
-                )
+            # Otherwise the join stays a join, or a test that a matching row exists: the read
+            # policy admits it where the other step is grouped on the columns it is matched on.
         elif "approved" not in ties:
             # No pair along the approved relationship: the join is written by its meaning, as a
             # lookup into the other step or a test that a matching row exists there.
@@ -579,12 +587,27 @@ class _Compiler:
             return None
         base_names = {n for n, _ in base}
         changed = {n for o in (*mine, *before) if o.kind == "derive" for n, _ in o.items}
-        if sorted(op.pairs) != sorted((k, k) for k in keys) or not set(keys) <= base_names - changed:
+        # A key the two steps both derive, by the same expression of unchanged source columns.
+        derived_mine = {n: e for o in mine if o.kind == "derive" for n, e in o.items}
+        derived_theirs = {n: e for o in before if o.kind == "derive" for n, e in o.items}
+        shared = {
+            k
+            for k in keys
+            if k in derived_mine
+            and derived_mine[k] == derived_theirs.get(k)
+            and set(_names(derived_mine[k])) <= base_names - changed
+        }
+        if not set(keys) <= (base_names - changed) | shared:
             return None
+        # Every key matched to itself, and any further pair on a value of the group.
+        on_keys = {(k, k) for k in keys}
+        if not on_keys <= set(op.pairs) or any(t in keys for m, t in set(op.pairs) - on_keys):
+            return None
+        further = sorted(set(op.pairs) - on_keys)
         if any(a.fn not in ("count", "sum", "avg", "min", "max", "any", "all") for _, a in group.items):
             return None
         # The names the window adds must be new to this step and to the source.
-        theirs = [n for o in before if o.kind == "derive" for n, _ in o.items]
+        theirs = [n for o in before if o.kind == "derive" for n, _ in o.items if n not in shared]
         theirs += [n for n, _ in group.items] + [n for o in after if o.kind == "derive" for n, _ in o.items]
         taken = (
             base_names | {n for n, _ in cols} | {n for o in mine if o.kind == "derive" for n, _ in o.items}
@@ -643,6 +666,7 @@ class _Compiler:
         # The group of the row exists where it has a kept row and a defined value of every K, and
         # is kept after grouping where every later filter of the other step holds on it.
         match = " AND ".join(["t.c_zmatch > 0", *(f"t.c_{k} IS NOT NULL" for k in keys)])
+        tests = [f"t.c_{m} = t.c_{t}" for m, t in further]
         for at_a, o in enumerate(after):
             if o.kind == "filter":
                 assert o.cond is not None
@@ -676,22 +700,38 @@ class _Compiler:
         extra = [c for c in known if c[0] not in base_names] + [("zg", "bool")]
         current = part
         # This step's own operations so far, again, over the rows with the values of their groups.
+        # A key both steps derive is already there, with the same value, and is not derived again.
         here = list(base)
         for at_m, o in enumerate(mine, 1):
-            current = self.op(o, current, (*here, *extra), f"{name}gr{at_m}")
+            if o.kind == "derive" and shared:
+                kept_items = tuple((n, e) for n, e in o.items if n not in shared)
+                if not kept_items:
+                    here = list(o.out)
+                    continue
+                o = replace(o, items=kept_items)
+            names = {n for n, _ in here}
+            current = self.op(
+                o, current, (*here, *(c for c in extra if c[0] not in names)), f"{name}gr{at_m}"
+            )
             here = list(o.out)
         listed = _list(cols)
+        # The row matches where its group exists and every further pair holds on it.
+        hit = (
+            "t.c_zg"
+            if not tests
+            else f"(CASE WHEN t.c_zg AND {' AND '.join(tests)} THEN TRUE ELSE FALSE END)"
+        )
         if op.join in ("left", "inner"):
-            added = "".join(f", CASE WHEN t.c_zg THEN t.c_{n} END AS c_{n}" for n, _ in op.added)
+            added = "".join(f", CASE WHEN {hit} THEN t.c_{n} END AS c_{n}" for n, _ in op.added)
             sql = f"SELECT {listed}{added} FROM {current} AS t"
             if op.join == "inner":
-                sql += " WHERE t.c_zg"
+                sql += f" WHERE {hit}"
         elif op.join == "semi":
-            sql = f"SELECT {listed} FROM {current} AS t WHERE t.c_zg"
+            sql = f"SELECT {listed} FROM {current} AS t WHERE {hit}"
         elif op.join == "anti":
-            sql = f"SELECT {listed} FROM {current} AS t WHERE NOT t.c_zg"
+            sql = f"SELECT {listed} FROM {current} AS t WHERE NOT {hit}"
         else:
-            sql = f"SELECT {listed}, t.c_zg AS c_{op.mark} FROM {current} AS t"
+            sql = f"SELECT {listed}, {hit} AS c_{op.mark} FROM {current} AS t"
         self.ctes.append((name, sql))
         return name
 
@@ -1003,3 +1043,10 @@ def _reads_table(src: Source) -> bool:
 
 def _list(cols: tuple | list) -> str:
     return ", ".join(f"t.c_{n}" for n, _ in cols) or "1 AS c_one"
+
+
+def _names(x: X) -> list[str]:
+    """The columns an expression reads."""
+    if x.op == "col":
+        return [x.args[0]]
+    return [n for a in x.args if isinstance(a, X) for n in _names(a)]

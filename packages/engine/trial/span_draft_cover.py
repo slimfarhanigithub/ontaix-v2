@@ -491,7 +491,8 @@ def taking_part(question: str, release: Release, over: str) -> str:
             rf"figure|amount|value)s?\s+of\s+(?:0|zero)\b",
             rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:still|also)\s+(?:takes?\s+part|taking\s+part|counts?|competes?|"
             rf"ranks?|is\s+ranked|are\s+ranked|is\s+included|are\s+included)\b",
-            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:takes?|taking)\s+part\s+(?:as|at|with)\s+(?:0|zero)\b",
+            rf"\b{g}\s+{_WITHOUT}{_CLAUSE}\b(?:takes?|taking)\s+part\s+(?:as|at|with)\s+"
+            rf"(?:(?:a|an|the)\s+)?(?:[\w-]+\s+){{0,2}}?(?:of\s+)?(?:0|zero)\b",
             rf"\b(?:including|even|also)\s+(?:any\s+|those\s+|the\s+|a\s+|an\s+|every\s+)?{_FEW}{g}\s+{_WITHOUT}",
             rf"\b(?:counting|count|counted|treating|treat|taking|take)\s+(?:a|an|any|each|every|the)\s+{g}\s+"
             rf"{_WITHOUT}{_CLAUSE}\bas\s+(?:0|zero)\b",
