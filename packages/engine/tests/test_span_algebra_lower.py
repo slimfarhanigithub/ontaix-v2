@@ -12,7 +12,7 @@ from tests.test_span_draft_plan import TEXTILE, TREATMENTS, one
 from tests.test_span_draft_wrong import cases, wrong_plans
 from tests.test_span_evidence_breadth import RELEASES
 from trial.span_algebra import check
-from trial.span_algebra_backend import BACKENDS
+from trial.span_algebra_backend import meanings
 from trial.span_algebra_lower import lower
 from trial.span_draft_catalog import catalog
 from trial.span_draft_plan import compile_plan
@@ -38,8 +38,8 @@ def same(plan: dict, release=TEXTILE, rows=TREATMENTS, parents=None) -> int:
     cat = catalog(release)
     route = execute(compile_plan(plan, cat).sql, release, rows, parents)
     checked = check(lower(plan, cat), cat)
-    found = {b.name: b.run(checked, release, rows, parents) for b in BACKENDS}
-    assert set(found.values()) == {route}, (route, found)
+    found = meanings(checked, release, rows, parents)
+    assert {"sqlite", "evaluator"} <= set(found) and set(found.values()) == {route}, (route, found)
     return route
 
 
@@ -115,7 +115,8 @@ def test_every_plan_of_the_wrong_plan_set_lowers_to_the_same_figures() -> None:
             checked = check(lower(plan[side], cat), cat)
             for details, parents in [rows for rows, _ in truth(case)]:
                 route = execute(sql, r, details, parents)
-                for b in BACKENDS:
-                    assert b.run(checked, r, details, parents) == route, (plan["key"], side, b.name)
+                found = meanings(checked, r, details, parents)
+                assert {"sqlite", "evaluator"} <= set(found), (plan["key"], side)
+                assert set(found.values()) == {route}, (plan["key"], side, found)
                 compared += 1
     assert compared == 103 * 2 * 12  # every plan on the 12 populations of its question

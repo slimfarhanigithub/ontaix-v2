@@ -258,7 +258,14 @@ def test_the_path_decides_as_the_measurement_counts(name: str, repair: bool) -> 
 
 def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
     # The module drafts under the present request, "algebra"; this question is drafted under it.
-    case = next(c for c in sets()["G2"] if c.key == "G2-2")
+    # The plan drafted for G2-2 keeps rows by a semi join on a column of the rows themselves, a
+    # join the Trino target's read policy admits in no form: the target refuses it by name.
+    refused = next(c for c in sets()["G2"] if c.key == "G2-2")
+    release = RELEASES[refused.release]
+    body = span_draft_path.request(refused.question, release)
+    held = span_draft_path._SAVED.outcome(refused.question, SAVED(body), release)
+    assert held.kind == "cannot" and "the target cannot evaluate op:join.semi" in held.reasons[0]
+    case = next(c for c in sets()["G2"] if c.key == "G2-1")
     release = RELEASES[case.release]
     assert span_draft_path.kind(case.question, release) == "draft"
     body = span_draft_path.request(case.question, release)
