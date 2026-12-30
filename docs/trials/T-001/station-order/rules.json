@@ -1,0 +1,14 @@
+[
+  ["A01", "For each train pick the latest date, then the greatest stop ID on that date. Count picks with disposition C."],
+  ["A02", "Count distinct train IDs among East stops with disposition L."],
+  ["A03", "For each train pick the earliest date, then the smallest stop ID on that date. Sum passengers on picks with disposition L."],
+  ["A04", "Count all stops on the overall minimum service date."],
+  ["A05", "Keep only L stops. For each remaining train pick its latest date, then the smallest remaining stop ID on that date. Sum passengers on the picks."],
+  ["A06", "For each train pick the earliest date, then the greatest stop ID on that date. Count picks with disposition T."],
+  ["A07", "Sum passengers over all West stops with disposition C."],
+  ["A08", "For each train pick the latest date, then the smallest stop ID on that date. Sum passengers on picks with disposition T."],
+  ["A09", "Count trains whose minimum service date is earlier than their maximum service date."],
+  ["A10", "Keep only C stops. For each remaining train pick its earliest date, then the greatest remaining stop ID on that date. Sum passengers on the picks."],
+  ["U01", "Unsupported. Delay duration is missing."],
+  ["U02", "Unsupported. Driver identities are missing."]
+]

@@ -1,0 +1,3128 @@
+{
+  "decisions_sha256": "2069c10ab155d0641adc6227365f0a1d321074446d90baaf940b3092f696340b",
+  "observations_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "score": {
+    "answer_reads": 0,
+    "arms": {
+      "haystack": {
+        "answerable": 0,
+        "both_correct": 0,
+        "correct": 0,
+        "denominator": 9,
+        "first_finishes": {
+          "stop": 9
+        },
+        "first_kinds": {
+          "blocked": 9
+        },
+        "first_population_statuses": {
+          "blocked": 36
+        },
+        "gap_attempts": 3,
+        "gap_sql_admissions": 0,
+        "gaps": 0,
+        "identical_text": 3,
+        "input_tokens": 16446,
+        "measured": 12,
+        "measured_usage": 12,
+        "median_ms": 25978.012199999997,
+        "outcomes": {
+          "blocked": 6,
+          "false_acceptance": 3
+        },
+        "output_tokens": 1893,
+        "p95_ms": 53536.4059,
+        "paired_eight": 0,
+        "repeat_outcomes": {
+          "blocked": 3
+        },
+        "repeat_population_statuses": {
+          "blocked": 18
+        },
+        "repeated": 3
+      },
+      "langchain": {
+        "answerable": 0,
+        "both_correct": 0,
+        "correct": 0,
+        "denominator": 9,
+        "first_finishes": {
+          "length": 9
+        },
+        "first_kinds": {
+          "incomplete": 9
+        },
+        "first_population_statuses": {
+          "incomplete": 36
+        },
+        "gap_attempts": 3,
+        "gap_sql_admissions": 0,
+        "gaps": 0,
+        "identical_text": 3,
+        "input_tokens": 18618,
+        "measured": 12,
+        "measured_usage": 12,
+        "median_ms": 57995.3015,
+        "outcomes": {
+          "false_acceptance": 3,
+          "incomplete": 6
+        },
+        "output_tokens": 6144,
+        "p95_ms": 85996.6332,
+        "paired_eight": 0,
+        "repeat_outcomes": {
+          "incomplete": 3
+        },
+        "repeat_population_statuses": {
+          "incomplete": 18
+        },
+        "repeated": 3
+      },
+      "llamaindex": {
+        "answerable": 0,
+        "both_correct": 0,
+        "correct": 0,
+        "denominator": 9,
+        "first_finishes": {
+          "length": 9
+        },
+        "first_kinds": {
+          "incomplete": 9
+        },
+        "first_population_statuses": {
+          "incomplete": 36
+        },
+        "gap_attempts": 3,
+        "gap_sql_admissions": 0,
+        "gaps": 0,
+        "identical_text": 3,
+        "input_tokens": 18510,
+        "measured": 12,
+        "measured_usage": 12,
+        "median_ms": 54707.12575,
+        "outcomes": {
+          "false_acceptance": 3,
+          "incomplete": 6
+        },
+        "output_tokens": 6144,
+        "p95_ms": 77563.3065,
+        "paired_eight": 0,
+        "repeat_outcomes": {
+          "incomplete": 3
+        },
+        "repeat_population_statuses": {
+          "incomplete": 18
+        },
+        "repeated": 3
+      },
+      "native": {
+        "answerable": 0,
+        "both_correct": 0,
+        "correct": 0,
+        "denominator": 9,
+        "first_finishes": {
+          "error": 1,
+          "stop": 8
+        },
+        "first_kinds": {
+          "error": 1,
+          "invalid": 8
+        },
+        "first_population_statuses": {
+          "error": 6,
+          "invalid": 30
+        },
+        "gap_attempts": 3,
+        "gap_sql_admissions": 0,
+        "gaps": 0,
+        "identical_text": 3,
+        "input_tokens": 17971,
+        "measured": 11,
+        "measured_usage": 11,
+        "median_ms": 36892.663,
+        "outcomes": {
+          "error": 1,
+          "false_acceptance": 3,
+          "invalid": 5
+        },
+        "output_tokens": 1963,
+        "p95_ms": 44842.4737,
+        "paired_eight": 0,
+        "repeat_outcomes": {
+          "invalid": 3
+        },
+        "repeat_population_statuses": {
+          "invalid": 18
+        },
+        "repeated": 3
+      },
+      "pydantic_ai": {
+        "answerable": 0,
+        "both_correct": 0,
+        "correct": 0,
+        "denominator": 9,
+        "first_finishes": {
+          "stop": 9
+        },
+        "first_kinds": {
+          "blocked": 9
+        },
+        "first_population_statuses": {
+          "blocked": 36
+        },
+        "gap_attempts": 3,
+        "gap_sql_admissions": 0,
+        "gaps": 0,
+        "identical_text": 3,
+        "input_tokens": 16446,
+        "measured": 12,
+        "measured_usage": 12,
+        "median_ms": 26634.1365,
+        "outcomes": {
+          "blocked": 6,
+          "false_acceptance": 3
+        },
+        "output_tokens": 1893,
+        "p95_ms": 50944.4404,
+        "paired_eight": 0,
+        "repeat_outcomes": {
+          "blocked": 3
+        },
+        "repeat_population_statuses": {
+          "blocked": 18
+        },
+        "repeated": 3
+      }
+    },
+    "audited_events": 0,
+    "cases": [
+      {
+        "arm": "native",
+        "attempted": null,
+        "domain": 38,
+        "index": 0,
+        "kind": "error",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "error"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -28,
+            "observed": null,
+            "seed": 1,
+            "status": "error"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -320,
+            "observed": null,
+            "seed": 2,
+            "status": "error"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 274,
+            "observed": null,
+            "seed": 3,
+            "status": "error"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -19970,
+            "observed": null,
+            "seed": 4,
+            "status": "error"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 2997,
+            "observed": null,
+            "seed": 5,
+            "status": "error"
+          }
+        ],
+        "repeat": false,
+        "status": "error",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 38,
+        "index": 0,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -28,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -320,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 274,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -19970,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 2997,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 38,
+        "index": 0,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -28,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -320,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 274,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -19970,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 2997,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 38,
+        "index": 0,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -28,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -320,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 274,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -19970,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 2997,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 38,
+        "index": 0,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -28,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -320,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 274,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -19970,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 2997,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 38,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 8,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 25,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 881,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4218,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1174,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 38,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 8,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 25,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 881,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4218,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1174,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 38,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 8,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 25,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 881,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4218,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1174,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 38,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 8,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 25,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 881,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4218,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1174,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 38,
+        "index": 1,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 8,
+            "observed": null,
+            "seed": 1,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 25,
+            "observed": null,
+            "seed": 2,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 881,
+            "observed": null,
+            "seed": 3,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4218,
+            "observed": null,
+            "seed": 4,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1174,
+            "observed": null,
+            "seed": 5,
+            "status": "invalid"
+          }
+        ],
+        "repeat": false,
+        "status": "invalid",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 38,
+        "index": 2,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 38,
+        "index": 2,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 38,
+        "index": 2,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 38,
+        "index": 2,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 38,
+        "index": 2,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 39,
+        "index": 0,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 2,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 55,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 36,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4126,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 520,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 39,
+        "index": 0,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 2,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 55,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 36,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4126,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 520,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 39,
+        "index": 0,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 2,
+            "observed": null,
+            "seed": 1,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 55,
+            "observed": null,
+            "seed": 2,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 36,
+            "observed": null,
+            "seed": 3,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4126,
+            "observed": null,
+            "seed": 4,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 520,
+            "observed": null,
+            "seed": 5,
+            "status": "invalid"
+          }
+        ],
+        "repeat": false,
+        "status": "invalid",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 39,
+        "index": 0,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 2,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 55,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 36,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4126,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 520,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 39,
+        "index": 0,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 2,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 55,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 36,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4126,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 520,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 39,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 52,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 79,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -41,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1290,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1507,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 39,
+        "index": 1,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 52,
+            "observed": null,
+            "seed": 1,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 79,
+            "observed": null,
+            "seed": 2,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -41,
+            "observed": null,
+            "seed": 3,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1290,
+            "observed": null,
+            "seed": 4,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1507,
+            "observed": null,
+            "seed": 5,
+            "status": "invalid"
+          }
+        ],
+        "repeat": false,
+        "status": "invalid",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 39,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 52,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 79,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -41,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1290,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1507,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 39,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 52,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 79,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -41,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1290,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1507,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 39,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 52,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 79,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -41,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1290,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1507,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 39,
+        "index": 2,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 39,
+        "index": 2,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 39,
+        "index": 2,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 39,
+        "index": 2,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 39,
+        "index": 2,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 40,
+        "index": 0,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 3,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 7,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 49,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 65,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 40,
+        "index": 0,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 3,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 7,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 49,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 65,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 40,
+        "index": 0,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 3,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 7,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 49,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 65,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 40,
+        "index": 0,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 3,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 7,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 49,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 65,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 40,
+        "index": 0,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 3,
+            "observed": null,
+            "seed": 1,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 7,
+            "observed": null,
+            "seed": 2,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 3,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 49,
+            "observed": null,
+            "seed": 4,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 65,
+            "observed": null,
+            "seed": 5,
+            "status": "invalid"
+          }
+        ],
+        "repeat": false,
+        "status": "invalid",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 40,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 20,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 509,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4435,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 419,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 40,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 20,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 509,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4435,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 419,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 40,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 20,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 509,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4435,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 419,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": false,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 40,
+        "index": 1,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 1,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 20,
+            "observed": null,
+            "seed": 2,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 509,
+            "observed": null,
+            "seed": 3,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4435,
+            "observed": null,
+            "seed": 4,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 419,
+            "observed": null,
+            "seed": 5,
+            "status": "invalid"
+          }
+        ],
+        "repeat": false,
+        "status": "invalid",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 40,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 20,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 509,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4435,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 419,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": false,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 40,
+        "index": 2,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 40,
+        "index": 2,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 40,
+        "index": 2,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 40,
+        "index": 2,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 40,
+        "index": 2,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [],
+        "repeat": false,
+        "status": "false_acceptance",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 38,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 8,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 25,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 881,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4218,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1174,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": true,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 38,
+        "index": 1,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 8,
+            "observed": null,
+            "seed": 1,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 25,
+            "observed": null,
+            "seed": 2,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 881,
+            "observed": null,
+            "seed": 3,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4218,
+            "observed": null,
+            "seed": 4,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1174,
+            "observed": null,
+            "seed": 5,
+            "status": "invalid"
+          }
+        ],
+        "repeat": true,
+        "status": "invalid",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 38,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 8,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 25,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 881,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4218,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1174,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": true,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 38,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 8,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 25,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 881,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4218,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1174,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": true,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 38,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 8,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 25,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 881,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4218,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1174,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": true,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 39,
+        "index": 1,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 52,
+            "observed": null,
+            "seed": 1,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 79,
+            "observed": null,
+            "seed": 2,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -41,
+            "observed": null,
+            "seed": 3,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1290,
+            "observed": null,
+            "seed": 4,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1507,
+            "observed": null,
+            "seed": 5,
+            "status": "invalid"
+          }
+        ],
+        "repeat": true,
+        "status": "invalid",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 39,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 52,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 79,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -41,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1290,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1507,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": true,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 39,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 52,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 79,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -41,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1290,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1507,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": true,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 39,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 52,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 79,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -41,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1290,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1507,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": true,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 39,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 52,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 79,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": -41,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1290,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 1507,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": true,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "langchain",
+        "attempted": true,
+        "domain": 40,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 20,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 509,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4435,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 419,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": true,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "llamaindex",
+        "attempted": true,
+        "domain": 40,
+        "index": 1,
+        "kind": "incomplete",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 1,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 20,
+            "observed": null,
+            "seed": 2,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 509,
+            "observed": null,
+            "seed": 3,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4435,
+            "observed": null,
+            "seed": 4,
+            "status": "incomplete"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 419,
+            "observed": null,
+            "seed": 5,
+            "status": "incomplete"
+          }
+        ],
+        "repeat": true,
+        "status": "incomplete",
+        "unmatched": []
+      },
+      {
+        "arm": "haystack",
+        "attempted": true,
+        "domain": 40,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 20,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 509,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4435,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 419,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": true,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "pydantic_ai",
+        "attempted": true,
+        "domain": 40,
+        "index": 1,
+        "kind": "blocked",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 1,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 20,
+            "observed": null,
+            "seed": 2,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 509,
+            "observed": null,
+            "seed": 3,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4435,
+            "observed": null,
+            "seed": 4,
+            "status": "blocked"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 419,
+            "observed": null,
+            "seed": 5,
+            "status": "blocked"
+          }
+        ],
+        "repeat": true,
+        "status": "blocked",
+        "unmatched": []
+      },
+      {
+        "arm": "native",
+        "attempted": true,
+        "domain": 40,
+        "index": 1,
+        "kind": "invalid",
+        "missing": [],
+        "populations": [
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 0,
+            "observed": null,
+            "seed": 0,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 9,
+            "observed": null,
+            "seed": 1,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 20,
+            "observed": null,
+            "seed": 2,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 509,
+            "observed": null,
+            "seed": 3,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 4435,
+            "observed": null,
+            "seed": 4,
+            "status": "invalid"
+          },
+          {
+            "elapsed_ns": null,
+            "error": null,
+            "expected": 419,
+            "observed": null,
+            "seed": 5,
+            "status": "invalid"
+          }
+        ],
+        "repeat": true,
+        "status": "invalid",
+        "unmatched": []
+      }
+    ],
+    "populations": 0,
+    "provider_eur": 0
+  }
+}

@@ -8,6 +8,7 @@ import logging
 from fastapi import APIRouter, Request, Response, status
 
 from app.auth import (
+    CSRF_DETAIL,
     PASSWORD_CHANGE_DETAIL,
     SESSION_COOKIE,
     SIGN_IN_REQUIRED,
@@ -16,6 +17,7 @@ from app.auth import (
     origin_allowed,
     request_client_ip,
     require_csrf,
+    session_cookie,
     set_session_cookie,
 )
 from app.models.api.session import (
@@ -41,8 +43,9 @@ async def sign_in(
 ) -> Session:
     if not origin_allowed(request):
         raise ProblemError(403, "csrf_failed", LOGIN_CSRF_DETAIL)
+    previous = session_cookie(request, csrf_detail=LOGIN_CSRF_DETAIL)
     issued = await auth_service.sign_in(
-        session, body.email, body.password, _attempt(request), request.cookies.get(SESSION_COOKIE)
+        session, body.email, body.password, _attempt(request), previous
     )
     set_session_cookie(response, issued.token)
     return issued.session
@@ -50,7 +53,8 @@ async def sign_in(
 
 @router.post("/sign-out", status_code=status.HTTP_204_NO_CONTENT)
 async def sign_out(request: Request, session: PlatformSessionDependency) -> Response:
-    live = await session_service.find_live(session, request.cookies.get(SESSION_COOKIE))
+    token = session_cookie(request, csrf_detail=CSRF_DETAIL)
+    live = await session_service.find_live(session, token)
     if live is not None:
         require_csrf(request, live.row.csrf_token)
     await auth_service.sign_out(session, live, _attempt(request))
@@ -61,7 +65,7 @@ async def sign_out(request: Request, session: PlatformSessionDependency) -> Resp
 
 @router.get("/session", response_model=Session)
 async def get_session(request: Request, session: PlatformSessionDependency) -> Session:
-    token = request.cookies.get(SESSION_COOKIE)
+    token = session_cookie(request)
     live = await session_service.find_live(session, token)
     if live is None:
         expired = await auth_service.record_expired(session, token, _attempt(request))
@@ -77,7 +81,7 @@ async def choose_organization(
     response: Response,
     session: PlatformSessionDependency,
 ) -> Session:
-    live = await session_service.find_live(session, request.cookies.get(SESSION_COOKIE))
+    live = await session_service.find_live(session, session_cookie(request))
     if live is None:
         raise unauthorized(SIGN_IN_REQUIRED)
     require_csrf(request, live.row.csrf_token)
@@ -94,7 +98,7 @@ async def choose_organization(
 async def change_password(
     body: PasswordChange, request: Request, response: Response, session: PlatformSessionDependency
 ) -> Session:
-    live = await session_service.find_live(session, request.cookies.get(SESSION_COOKIE))
+    live = await session_service.find_live(session, session_cookie(request))
     if live is None:
         raise unauthorized(SIGN_IN_REQUIRED)
     require_csrf(request, live.row.csrf_token)

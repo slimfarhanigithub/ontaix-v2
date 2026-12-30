@@ -1,0 +1,618 @@
+"""The algebra's Trino target under the read policy of the comparison: the admission screen of the
+drafting route (`trial.span_draft_admission.screen`: the shared screen of `trial.shape_policy`,
+which also admits a match with a step grouped on the matched columns). Every statement the target
+gives ends in one aggregate and passes the screen, or the target refuses the plan by name
+(`PolicyRefused`).
+
+The target writes a join along the release's approved relationship, or to a step grouped on the
+columns it matches, as a join or a test that a matching row exists; a join to a grouping of the
+same rows as the values of each row's group over a window; a left join from a list or periods as
+a lookup per column; a join to a step of one row on no columns as one value per column; a cross
+of written lists and periods as their written pairs; distinct rows as a grouping. It refuses by
+name what the screen admits in no form: a match with a step that is not grouped on the matched
+columns, a cross with a step of the data, a list of periods whose bound is read from a step, the
+rows two steps share or do not share, and a plan that reads no table of the release. Nothing here
+calls a model.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+from functools import cache
+
+import pytest
+
+from ontaix_engine.analytics.scoped_draft import Release
+from tests.span_draft_sets import RELEASES, sets, truth
+from tests.test_span_draft_plan import TEXTILE
+from trial import span_draft_prompt
+from trial.span_algebra import check
+from trial.span_algebra_backend import BACKENDS, figure, trino_statement
+from trial.span_algebra_route import text_fields
+from trial.span_algebra_sql import SQLITE, TRINO, PolicyRefused, compile_sql
+from trial.span_draft_admission import screen
+from trial.span_draft_catalog import catalog
+from trial.span_draft_model import Saved, text
+
+D = "treatment_day"
+N = "dye_cost_cents"
+
+
+def plan_of(steps: list, column: str = "n", empty: int = 0) -> dict:
+    return {"steps": steps, "answer": {"step": steps[-1]["name"], "column": column}, "empty": empty}
+
+
+def rows(*ops: dict) -> dict:
+    return {"name": "s", "from": "rows", "do": list(ops)}
+
+
+def one(e: list) -> dict:
+    return {"group": [], "agg": {"n": e}}
+
+
+def window(w: dict) -> dict:
+    return {"window": {"w": w}}
+
+
+BY_HOUSE = rows({"group": ["dye_house"], "agg": {"a": ["count"]}})
+ORDERED = [[D, "asc"], ["treatment_id", "asc"]]
+ADMITTED = {
+    "count": plan_of([rows(one(["count"]))]),
+    "all": plan_of(
+        [rows({"group": [], "agg": {"b": ["all", ["gt", N, 0]]}}, {"derive": {"n": ["if", "b", 1, 0]}})]
+    ),
+    "last": plan_of([rows(one(["last", N, ORDERED]))]),
+    "exact division": plan_of(
+        [
+            rows(
+                {"group": [], "agg": {"a": ["sum", N], "c": ["count"]}},
+                {"derive": {"n": ["round", ["div", "a", "c", "exact"], "floor"]}},
+            )
+        ]
+    ),
+    "percent": plan_of(
+        [
+            rows(
+                {"group": [], "agg": {"a": ["sum", N], "c": ["count"]}},
+                {"derive": {"n": ["percent", "a", "c", "trunc"]}},
+            )
+        ]
+    ),
+    "start of a year": plan_of(
+        [rows({"derive": {"p": ["period_start", D, "year"]}}, one(["count", ["eq", "p", "2025-01-01"]]))]
+    ),
+    "end of a quarter": plan_of(
+        [rows({"derive": {"p": ["period_end", D, "quarter"]}}, one(["count_distinct", "p"]))]
+    ),
+    "text": plan_of(
+        [
+            rows(
+                one(
+                    [
+                        "count",
+                        [
+                            "and",
+                            ["contains", "colour_note", ["text", "x"]],
+                            ["gt", ["length", ["trim", "colour_note"]], 3],
+                        ],
+                    ]
+                )
+            )
+        ]
+    ),
+    "average of a window": plan_of(
+        [rows(window({"fn": "avg", "of": N, "per": ["dye_house"]}), one(["count", ["gt", N, "w"]]))]
+    ),
+    "first of a window": plan_of(
+        [
+            rows(
+                window({"fn": "first", "of": N, "per": ["dye_house"], "order": ORDERED}),
+                one(["count", ["eq", N, "w"]]),
+            )
+        ]
+    ),
+    "rank": plan_of(
+        [
+            rows(
+                window({"fn": "dense_rank", "per": [], "order": [[N, "desc"]]}),
+                one(["count", ["eq", "w", 1]]),
+            )
+        ]
+    ),
+    "rows of a frame": plan_of(
+        [
+            rows(
+                window({"fn": "sum", "of": N, "per": ["dye_house"], "order": ORDERED, "frame": 3}),
+                one(["max", "w"]),
+            )
+        ]
+    ),
+    "first row": plan_of(
+        [
+            rows(
+                {"group": ["dye_house"], "agg": {"n": ["count"]}},
+                {"order": [["n", "desc"], ["dye_house", "asc"]], "take": 1},
+            )
+        ]
+    ),
+    "distinct": plan_of([rows({"distinct": ["dye_house"]}, one(["count"]))]),
+    "union": plan_of(
+        [
+            rows({"filter": ["eq", "dye_house", "Amber"]}, {"distinct": ["batch_id"]}),
+            {
+                "name": "t",
+                "from": "rows",
+                "do": [
+                    {"filter": ["eq", "dye_house", "Madder"]},
+                    {"distinct": ["batch_id"]},
+                    {"union": "s"},
+                    one(["count"]),
+                ],
+            },
+        ]
+    ),
+}
+
+
+def _grouped(kind: str, before: list, aggs: dict, after: list, mine: list, last: dict) -> dict:
+    """A step of the rows joined to a grouping of the same rows by dye house."""
+    join: dict = {"step": "s", "kind": kind, "on": [["dye_house", "dye_house"]]}
+    if kind == "mark":
+        join["as"] = "hit"
+    return plan_of(
+        [
+            rows(*before, {"group": ["dye_house"], "agg": aggs}, *after),
+            {"name": "t", "from": "rows", "do": [*mine, {"join": join}, last]},
+        ]
+    )
+
+
+BLEACHED = ["eq", "process_code", "B"]
+GROUPED = {
+    "rows of the groups kept by a count": _grouped(
+        "semi", [], {"a": ["count"]}, [{"filter": ["gt", "a", 1]}], [], one(["count"])
+    ),
+    "rows outside them, a group of filtered rows": _grouped(
+        "anti",
+        [{"filter": BLEACHED}],
+        {"a": ["sum", N]},
+        [{"filter": ["ge", "a", 800]}],
+        [{"filter": ["gt", N, 100]}],
+        one(["count"]),
+    ),
+    "each row with its group's values": _grouped(
+        "left",
+        [{"filter": ["ne", "batch_id", 9]}, {"derive": {"m": ["mul", N, 2]}}],
+        {
+            "total": ["sum", "m"],
+            "most": ["max", N],
+            "mean": ["avg", N],
+            "every": ["all", ["gt", N, 100]],
+            "some": ["any", BLEACHED],
+        },
+        [{"derive": {"share": ["if", "every", "total", 0]}}],
+        [{"derive": {"own": ["mul", N, 3]}}],
+        one(["sum", ["coalesce", ["add", ["add", "share", "most"], ["if", "some", 1, 0]], 0]]),
+    ),
+    "only rows with a group": _grouped(
+        "inner", [{"filter": BLEACHED}], {"k": ["count", ["gt", N, 400]]}, [], [], one(["sum", "k"])
+    ),
+    "a mark of the group": _grouped(
+        "mark", [], {"low": ["min", N]}, [{"filter": ["lt", "low", 400]}], [], one(["count", "hit"])
+    ),
+}
+GROUPED["rows of the top group"] = _grouped(
+    "semi",
+    [{"filter": BLEACHED}],
+    {"a": ["sum", N]},
+    [{"order": [["a", "desc"], ["dye_house", "asc"]], "take": 1}],
+    [],
+    one(["sum", N]),
+)
+GROUPED["rows of the second and third groups, read through a step"] = plan_of(
+    [
+        rows({"group": ["dye_house"], "agg": {"a": ["count", ["gt", N, 200]]}}, {"filter": ["gt", "a", 0]}),
+        {
+            "name": "top",
+            "from": "s",
+            "do": [{"order": [["a", "desc"], ["dye_house", "desc"]], "take": 2, "skip": 1}],
+        },
+        {
+            "name": "t",
+            "from": "rows",
+            "do": [
+                {"join": {"step": "top", "kind": "inner", "on": [["dye_house", "dye_house"]]}},
+                one(["sum", "a"]),
+            ],
+        },
+    ]
+)
+WRITTEN = {
+    "join on nothing": plan_of(
+        [
+            rows(one(["count"])),
+            {
+                "name": "t",
+                "from": "rows",
+                "do": [
+                    {"group": [], "agg": {"m": ["sum", N]}},
+                    {"join": {"step": "s", "kind": "inner", "on": []}},
+                    {"derive": {"x": ["sub", "m", "n"]}},
+                ],
+            },
+        ],
+        "x",
+    ),
+    "list joined to data": plan_of(
+        [
+            BY_HOUSE,
+            {
+                "name": "t",
+                "from": {"list": "places"},
+                "do": [
+                    {"join": {"step": "s", "kind": "left", "on": [["dye_house", "dye_house"]]}},
+                    {"derive": {"k": ["coalesce", "a", 0]}},
+                    one(["max", "k"]),
+                ],
+            },
+        ]
+    ),
+    "list kept by data": plan_of(
+        [
+            BY_HOUSE,
+            {
+                "name": "t",
+                "from": {"list": "places"},
+                "do": [
+                    {"join": {"step": "s", "kind": "anti", "on": [["dye_house", "dye_house"]]}},
+                    one(["count"]),
+                ],
+            },
+        ]
+    ),
+    "cross of two lists with data": plan_of(
+        [
+            BY_HOUSE,
+            {
+                "name": "p",
+                "from": {"cross": [{"list": "places"}, {"source": {"list": "places"}, "suffix": "_b"}]},
+                "do": [
+                    {"filter": ["lt", "dye_house", "dye_house_b"]},
+                    {"join": {"step": "s", "kind": "left", "on": [["dye_house", "dye_house"]]}},
+                    one(["count", ["is_undefined", "a"]]),
+                ],
+            },
+        ]
+    ),
+    "periods with data": plan_of(
+        [
+            rows({"derive": {"m": ["period_start", D, "month"]}}, {"group": ["m"], "agg": {"a": ["count"]}}),
+            {
+                "name": "t",
+                "from": {"periods": "month", "from": "2025-01-01", "to": "2025-12-31"},
+                "do": [
+                    {"join": {"step": "s", "kind": "left", "on": [["period", "m"]]}},
+                    one(["count", ["is_undefined", "a"]]),
+                ],
+            },
+        ]
+    ),
+}
+# Joins to a step grouped on the columns they match: a join or a test that a matching row exists.
+GROUPED_MATCH = {
+    "a left join of a grouping to a grouping": plan_of(
+        [
+            BY_HOUSE,
+            {
+                "name": "t",
+                "from": "rows",
+                "do": [
+                    {"group": ["dye_house"], "agg": {"b": ["sum", N]}},
+                    {"join": {"step": "s", "kind": "left", "on": [["dye_house", "dye_house"]]}},
+                    one(["count", ["gt", "b", "a"]]),
+                ],
+            },
+        ]
+    ),
+    "rows of a grouping kept by another grouping": plan_of(
+        [
+            rows({"group": ["dye_house"], "agg": {"a": ["count"]}}, {"filter": ["gt", "a", 1]}),
+            {
+                "name": "t",
+                "from": "rows",
+                "do": [
+                    {"group": ["dye_house", "batch_id"], "agg": {"k": ["count"]}},
+                    {"join": {"step": "s", "kind": "semi", "on": [["dye_house", "dye_house"]]}},
+                    one(["count"]),
+                ],
+            },
+        ]
+    ),
+    "rows outside the groups of a distinct count": plan_of(
+        [
+            rows(
+                {"group": ["dye_house"], "agg": {"a": ["count_distinct", "batch_id"]}},
+                {"filter": ["gt", "a", 1]},
+            ),
+            {
+                "name": "t",
+                "from": "rows",
+                "do": [
+                    {"join": {"step": "s", "kind": "anti", "on": [["dye_house", "dye_house"]]}},
+                    one(["count"]),
+                ],
+            },
+        ]
+    ),
+}
+REFUSED = {
+    # A match of a column of the rows with a step that is not grouped on it.
+    "op:join.semi": plan_of(
+        [
+            rows({"filter": BLEACHED}),
+            {
+                "name": "t",
+                "from": "rows",
+                "do": [
+                    {"join": {"step": "s", "kind": "semi", "on": [["batch_id", "batch_id"]]}},
+                    one(["count"]),
+                ],
+            },
+        ]
+    ),
+    "op:set.intersect": plan_of(
+        [
+            rows({"filter": ["eq", "dye_house", "Amber"]}, {"distinct": ["batch_id"]}),
+            {
+                "name": "t",
+                "from": "rows",
+                "do": [
+                    {"filter": ["eq", "dye_house", "Madder"]},
+                    {"distinct": ["batch_id"]},
+                    {"intersect": "s"},
+                    one(["count"]),
+                ],
+            },
+        ]
+    ),
+    "src:cross": plan_of(
+        [
+            rows({"distinct": ["batch_id", "dye_house"]}),
+            {"name": "p", "from": {"cross": ["s", {"source": "s", "suffix": "_b"}]}, "do": [one(["count"])]},
+        ]
+    ),
+    "src:periods.bound": plan_of(
+        [
+            rows({"group": [], "agg": {"first": ["min", D]}}),
+            {
+                "name": "p",
+                "from": {"periods": "day", "from": {"step": "s", "column": "first"}, "to": "2025-12-31"},
+                "do": [one(["count"])],
+            },
+        ]
+    ),
+    "a plan without a table": plan_of([{"name": "s", "from": {"list": "places"}, "do": [one(["count"])]}]),
+}
+
+
+def _row(batch: int, day: str, code: str, cents: int, area: str) -> dict:
+    return dict(entity=batch, day=day, status=code, units=10, cents=cents, note=None, area=area, flag=False)
+
+
+# No row at all; one group of one row; groups of several rows, one of them with no row a filter
+# keeps, and a listed house with no row; many rows of three houses with credits.
+POPULATIONS = (
+    [],
+    [_row(7, "2025-01-03", "B", 500, "Amber")],
+    [
+        _row(7, "2025-01-03", "B", 500, "Amber"),
+        _row(7, "2025-03-04", "D", 300, "Amber"),
+        _row(8, "2025-03-04", "B", 900, "Madder"),
+        _row(9, "2025-04-01", "B", 50, "Madder"),
+        _row(9, "2025-04-02", "D", 450, "Lichen"),
+    ],
+    [
+        _row(
+            n % 4,
+            f"2025-0{1 + n % 9}-1{n % 9}",
+            "BD"[n % 2],
+            (n * 137) % 1000 - 100,
+            ("Amber", "Madder", "Lichen")[n % 3],
+        )
+        for n in range(1, 40)
+    ],
+)
+
+
+def _trino(plan: dict, release=TEXTILE) -> str:
+    cat = catalog(release)
+    return compile_sql(check(plan, cat, text_fields(release)), cat, TRINO)
+
+
+@pytest.mark.parametrize("name", list(ADMITTED))
+def test_a_statement_without_a_join_passes_the_shared_screen(name: str) -> None:
+    assert screen(_trino(ADMITTED[name]), TEXTILE) is None
+
+
+@pytest.mark.parametrize("name", list(GROUPED))
+def test_a_join_to_a_grouping_of_the_same_rows_is_written_as_the_values_of_each_rows_group(name: str) -> None:
+    sql = _trino(GROUPED[name])
+    assert screen(sql, TEXTILE) is None and " JOIN " not in sql
+    assert "OVER (PARTITION BY t.c_dye_house)" in sql
+    cat = catalog(TEXTILE)
+    checked = check(GROUPED[name], cat, text_fields(TEXTILE))
+    for details in POPULATIONS:
+        found = {b.name: figure(checked, b, TEXTILE, details, None) for b in BACKENDS}
+        assert len(set(found.values())) == 1, (name, found)
+
+
+@pytest.mark.parametrize("name", list(GROUPED_MATCH))
+def test_a_join_to_a_step_grouped_on_its_columns_stays_a_join_the_screen_admits(name: str) -> None:
+    cat = catalog(TEXTILE)
+    checked = check(GROUPED_MATCH[name], cat, text_fields(TEXTILE))
+    sql = trino_statement(checked, TEXTILE)
+    assert screen(sql, TEXTILE) is None and (" JOIN " in sql or "EXISTS (" in sql)
+    for details in POPULATIONS:
+        found = {b.name: figure(checked, b, TEXTILE, details, None) for b in BACKENDS}
+        assert len(set(found.values())) == 1, (name, found)
+
+
+@pytest.mark.parametrize("name", list(WRITTEN))
+def test_a_join_without_an_approved_relationship_is_written_in_a_form_the_screen_admits(name: str) -> None:
+    sql = _trino(WRITTEN[name])
+    assert screen(sql, TEXTILE) is None
+    assert " JOIN " not in sql and "CROSS" not in sql
+
+
+@pytest.mark.parametrize("name", list(REFUSED))
+def test_a_plan_the_policy_admits_in_no_form_is_refused_by_name(name: str) -> None:
+    cat = catalog(TEXTILE)
+    with pytest.raises(PolicyRefused) as refused:
+        trino_statement(check(REFUSED[name], cat, text_fields(TEXTILE)), TEXTILE)
+    assert refused.value.capability == name
+    # The dialect without the policy still writes it.
+    compile_sql(check(REFUSED[name], cat, text_fields(TEXTILE)), cat, SQLITE)
+
+
+def test_the_written_forms_have_the_figure_of_the_plan_on_every_target() -> None:
+    def row(entity: int, day: str, cents: int, area: str) -> dict:
+        return dict(
+            entity=entity, day=day, status="B", units=10, cents=cents, note=None, area=area, flag=False
+        )
+
+    details = [
+        row(7, "2025-01-03", 500, "Amber"),
+        row(7, "2025-03-04", 300, "Amber"),
+        row(8, "2025-03-04", 900, "Madder"),
+    ]
+    cat = catalog(TEXTILE)
+    for name, plan in WRITTEN.items():
+        checked = check(plan, cat, text_fields(TEXTILE))
+        found = {b.name: figure(checked, b, TEXTILE, details, None) for b in BACKENDS}
+        assert len(set(found.values())) == 1, (name, found)
+
+
+def test_a_join_on_the_approved_relationship_stays_a_join_and_passes() -> None:
+    release = RELEASES["maintenance"]
+    joined = {
+        "steps": [
+            {"name": "ops", "from": "rows", "do": [{"group": ["work_order_id"], "agg": {"k": ["count"]}}]},
+            {
+                "name": "t",
+                "from": "parents",
+                "do": [
+                    {"join": {"step": "ops", "kind": "left", "on": [["work_order_id", "work_order_id"]]}},
+                    {"group": [], "agg": {"n": ["count", ["is_undefined", "k"]]}},
+                ],
+            },
+        ],
+        "answer": {"step": "t", "column": "n"},
+        "empty": 0,
+    }
+    sql = _trino(joined, release)
+    assert screen(sql, release) is None and " LEFT JOIN " in sql
+
+
+def test_the_final_statement_is_one_aggregate_with_the_figure_of_the_answer_step() -> None:
+    sql = _trino(ADMITTED["first row"])
+    assert sql.endswith("SELECT COALESCE(SUM(t.c_n), 0) AS answer FROM s_s AS t")
+    cat = catalog(TEXTILE)
+
+    def row(entity: int, day: str, cents: int, area: str) -> dict:
+        return dict(
+            entity=entity, day=day, status="B", units=10, cents=cents, note=None, area=area, flag=False
+        )
+
+    details = [
+        row(7, "2025-01-03", 500, "Amber"),
+        row(7, "2025-01-04", 300, "Amber"),
+        row(8, "2025-01-04", 900, "Madder"),
+    ]
+    cases = (
+        # The value of the answer step's one row; an undefined value; no row at all.
+        (ADMITTED["first row"], details, 2),
+        (plan_of([rows(one(["max", N]))], "n", 5), [], 5),
+        (
+            plan_of(
+                [
+                    rows(
+                        {"filter": ["eq", "dye_house", "Flax"]},
+                        {"order": [[N, "desc"], ["treatment_id", "asc"]], "take": 1},
+                    )
+                ],
+                N,
+                7,
+            ),
+            details,
+            7,
+        ),
+    )
+    for plan, found, want in cases:
+        checked = check(plan, cat, text_fields(TEXTILE))
+        assert {b.name: figure(checked, b, TEXTILE, found, None) for b in BACKENDS} == dict.fromkeys(
+            (b.name for b in BACKENDS), want
+        )
+
+
+CASES: dict = {}
+
+
+@cache
+def _drafted() -> list[tuple[str, Release, dict]]:
+    """The plan of the first saved reply under "algebra" of every question of the developer sets
+    and of sets G2 to G11 that checks against its release."""
+    saved, out = Saved(), []
+    cases = [c for found in sets().values() for c in found]
+    for g in range(2, 12):
+        cases += getattr(importlib.import_module(f"tests.test_span_draft_set_g{g}"), f"SET_G{g}")
+    for case in cases:
+        release = RELEASES[case.release]
+        reply = saved(span_draft_prompt.draft(case.question, release, naming="algebra"))
+        try:
+            plan = json.loads(text(reply) or "")["plan"] if reply is not None else None
+            check(plan, catalog(release), text_fields(release))
+        except (ValueError, KeyError, TypeError):
+            continue
+        out.append((case.key, release, plan))
+        CASES[case.key] = case
+    return out
+
+
+def test_every_saved_algebra_plan_is_admitted_by_the_screen_or_refused_by_name() -> None:
+    drafted = _drafted()
+    assert len(drafted) >= 100
+    verdicts: dict[str, int] = {}
+    for key, release, plan in drafted:
+        cat = catalog(release)
+        checked = check(plan, cat, text_fields(release))
+        try:
+            sql = trino_statement(checked, release)
+        except PolicyRefused as refused:
+            verdicts[refused.capability] = verdicts.get(refused.capability, 0) + 1
+            continue
+        # No statement the screen refuses leaves the target.
+        assert screen(sql, release) is None, key
+        verdicts["admitted"] = verdicts.get("admitted", 0) + 1
+    assert verdicts["admitted"] > len(drafted) // 2, verdicts
+
+
+def test_every_saved_algebra_plan_the_target_writes_has_the_figure_of_the_plan() -> None:
+    # The Trino statement, through the trial's adaptation to SQLite, against the row evaluator on
+    # every population of the plan's question.
+    compared = 0
+    for key, release, plan in _drafted():
+        checked = check(plan, catalog(release), text_fields(release))
+        try:
+            trino_statement(checked, release)
+        except PolicyRefused:
+            continue
+        if not CASES[key].reference:
+            continue
+        for details, parents in [found for found, _ in truth(CASES[key])]:
+            figures = {
+                b.name: figure(checked, b, release, details, parents) for b in (BACKENDS[0], BACKENDS[2])
+            }
+            assert len(set(figures.values())) == 1, (key, figures)
+        compared += 1
+    assert compared > 100

@@ -8,9 +8,11 @@ owner's choice between the three options with the advice of the team.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 TRIALS = Path(__file__).resolve().parents[3] / "docs" / "trials"
@@ -284,3 +286,120 @@ def test_join_verification_reports_all_catalog_pairs_and_generated_relations() -
         (a, b): "allowed" if a == b else "denied" for a in catalogs for b in catalogs
     }
     assert extra["generated_join_profiles"] == {case.name: case.expected.model_dump() for case in cases()}
+
+
+def test_join_evidence_matches_the_independent_counts_without_replacing_the_archived_replay() -> None:
+    report = _result("hybrid/target-checks.json")
+    original = _result("hybrid/replay.json")
+    comparison = _result("hybrid/property-checks.json")["archive"]
+    assert report["truth_data_sha256"] == original["truth_data_sha256"]
+    assert report["tables"] == original["tables"] and report["catalogs"] == original["catalogs"]
+    assert report["property_sources"] == comparison["origins"]
+    assert len(report["properties_for_review"]) == report["property_sources"]["review"]
+    assert report["event_review"]["alternatives"] == [] and original["event_review"]["alternatives"]
+    assert report["drafting"]["correct"] == original["drafting"]["correct"]
+    for row, old in zip(report["drafting"]["rows"], original["drafting"]["rows"], strict=True):
+        assert all(row[k] == v for k, v in old.items())
+        if row["figure"] is not None:
+            assert row["plan_validated"] is True
+
+    controls = report["additional_checks"]["reference"]
+    assert controls["plans_and_reads"] == 4
+    endpoints = {
+        "orphan_invoice_lines": ("fin", "dbo", "invoice", "invoice_id"),
+        "mismatched_join_types": ("erp", "purchasing", "po_header", "po_id"),
+    }
+    assert set(controls["checks"]) == endpoints.keys()
+    for name in ("hybrid", "native_verified", "nvidia_verified"):
+        scored = report[name]
+        assert scored["exact"] == sum(d["reported_with_exact_count"] for d in scored["defects"])
+        measurements = {d["defect"]: d for d in scored["defects"]}
+        for kind, ref in controls["checks"].items():
+            defect = measurements[kind]
+            assert defect["reported_with_exact_count"]
+            assert ref["total"] == ref["matched"] + ref["missing"]
+            expected = ref["missing"] if kind == "orphan_invoice_lines" else ref["total"]
+            assert defect["reported"] == [defect["planted_count"]] == [expected]
+            (target,) = defect["targets"]
+            table = target["table"]
+            assert (table["source"], table["schema_name"], table["table"], target["column"]) == endpoints[
+                kind
+            ]
+            assert target["matched"] == ref["matched"]
+            assert target["missing_targets"] == ref["missing_targets"]
+    prior = _result("hybrid/join-checks.json")
+    for field in ("catalog_access", "generated_join_profiles"):
+        assert report["additional_checks"][field] == prior["additional_checks"][field]
+    for key, count in report["statements"].items():
+        if key != "event_plans_and_reads":
+            assert count == prior["statements"][key]
+    assert report["statements"]["event_plans_and_reads"] == 0
+
+
+def test_frozen_join_comparison_preserves_each_control_and_draft() -> None:
+    report = _result("hybrid/shared-joins.json")
+    prior = _result("hybrid/target-checks.json")
+    for field in ("catalogs", "tables", "truth_data_sha256"):
+        assert report[field] == prior[field]
+    runs = report["runs"]
+    baseline, direct, frozen = runs["baseline"], runs["direct"], runs["frozen"]
+    assert baseline["statements"] == direct["statements"] == prior["statements"]
+    expected = [[r["id"], r["engine"], r["correct"], r["figure"]] for r in prior["drafting"]["rows"]]
+    assert len(expected) == 15
+    for run in (baseline, direct, frozen):
+        assert run["drafts"] == expected
+        assert run["join_count_sha256"] == baseline["join_count_sha256"]
+        assert run["verification_sha256"] == baseline["verification_sha256"]
+        assert len(run["verification_sha256"]) == 3
+        for key in ("metadata_and_profiles", "hybrid_plans_and_reads", "event_plans_and_reads"):
+            assert run["statements"][key] == prior["statements"][key]
+    for run, shared in ((direct, False), (frozen, True)):
+        assert run["join_probes"]["frozen"] is shared
+        for arm, field in (
+            ("hybrid", "hybrid_join_checks"),
+            ("native", "native_control"),
+            ("nvidia", "nvidia_control"),
+        ):
+            probe = run["join_probes"]["controls"][arm]
+            assert probe["requests"] == prior["statements"][field]
+            assert probe["submitted"] == run["statements"][field]
+            assert probe["reused"] + probe["submitted"] == probe["requests"]
+    assert sum(direct["statements"].values()) == 243
+    assert sum(frozen["statements"].values()) == 212
+
+
+def test_bounded_profile_measurements_match_the_trial_table() -> None:
+    _check_measurements("requests.csv", "#### Three database catalogs, experimental")
+    _check_measurements("selected.csv", "#### Selected configuration for two catalogs")
+
+
+def _check_measurements(filename: str, heading: str) -> None:
+    with (RESULTS / "profiling" / filename).open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    questions = [row["id"] for row in _result("drafting-native.json")["rows"]]
+    assert len(rows) == len(questions) * 2
+    for i, question in enumerate(questions):
+        pair = rows[2 * i : 2 * i + 2]
+        assert [r["question"] for r in pair] == [question, question]
+        assert [r["reader"] for r in pair] == (
+            ["baseline", "bounded"] if i % 2 == 0 else ["bounded", "baseline"]
+        )
+    grouped = [[row for row in rows if row["reader"] == name] for name in ("baseline", "bounded")]
+    measured = []
+    for group in grouped:
+        counts = [int(row["statements"]) for row in group]
+        assert len(set(counts)) == 1
+        measured.append(
+            [
+                str(counts[0]),
+                str(sum(counts)),
+                f"{median(float(r['profile_client_ms']) for r in group) / 1000:.3f} s",
+                f"{sum(int(r['trino_cpu_ms']) for r in group):,} ms",
+                f"{median(int(r['processed_rows']) for r in group):,}",
+                f"{median(int(r['physical_input_bytes']) for r in group):,} bytes",
+                f"{max(int(r['max_statement_memory_bytes']) for r in group):,} bytes",
+                f"{max(float(r['max_profile_client_seconds']) for r in group):.3f} s",
+            ]
+        )
+    section = _report().split(heading + "\n", 1)[1].split("\n##", 1)[0]
+    assert [row[1:] for row in _table(section)] == [list(values) for values in zip(*measured, strict=True)]

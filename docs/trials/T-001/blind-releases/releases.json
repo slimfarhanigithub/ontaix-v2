@@ -1,0 +1,130 @@
+[
+  {
+    "table": "collection_stops",
+    "item": "collection stop",
+    "entity": "bin",
+    "flag": "missing note",
+    "definition": "blank",
+    "columns": [
+      "stop_id",
+      "bin_id",
+      "stop_day",
+      "outcome",
+      "kilograms",
+      "fee_cents",
+      "note",
+      "district"
+    ],
+    "states": [
+      [
+        "Emptied",
+        "E"
+      ],
+      [
+        "Blocked",
+        "B"
+      ],
+      [
+        "Skipped",
+        "S"
+      ]
+    ],
+    "areas": [
+      "Orchard",
+      "Docks",
+      "Ridge"
+    ],
+    "questions": [
+      "How many collection stops are on record?",
+      "How many different bins had at least one blocked stop in Docks?",
+      "What was the total fee in cents for emptied stops in Orchard?",
+      "What is the total capacity in liters of the bins with stops in Ridge, counting each bin once?",
+      "How many skipped stops had a missing note (null, empty, or just spaces and tabs)?",
+      "How many kilograms were collected at emptied stops with a fee of zero cents?",
+      "On how many dates did each of the three districts record at least one emptied stop?",
+      "How many different truck IDs were used for stops in Orchard?",
+      "How many bins had at least one blocked stop but no emptied stops?",
+      "In Ridge, what are total blocked stop fees minus total skipped stop fees, in cents?",
+      "How many distinct bins had stops on three or more dates within a single calendar month and year?",
+      "How many bins were visited by more than one driver?",
+      "How many stops remain if we exclude one stop for each bin on each date it was visited?",
+      "How many bins were blocked at their latest stop, taking the highest stop ID per bin to break date ties?",
+      "What is the sum in cents of the highest daily fee total in each district with stops?",
+      "How many stops in Docks had a duration of more than 15 minutes?",
+      "How many bins had more blocked stops than emptied stops?",
+      "Per bin, by date then stop ID ascending, how many emptied stops immediately followed a blocked stop?",
+      "Count unordered pairs of distinct bins blocked in the same district on a date, once per pair per date.",
+      "What was the total fuel use in liters across all recorded stops?",
+      "How many bins had at least three skipped stops in a row in ascending date then stop ID order per bin?",
+      "Sum elapsed days from first to last emptied stop per bin, using zero for bins with no emptied stops.",
+      "How many stops had fees above the mean fee of all stops in their district, including the stop itself?",
+      "How many distinct route numbers included stops in both Orchard and Docks?",
+      "How many blocked stops had at least one emptied stop for the same bin 1 to 7 calendar days later?",
+      "For bins ever emptied, sum fees in cents before their first emptying, by date then stop ID ascending."
+    ]
+  },
+  {
+    "table": "imaging_attempts",
+    "item": "imaging attempt",
+    "entity": "manuscript",
+    "flag": "conservation hold",
+    "definition": "line",
+    "columns": [
+      "attempt_id",
+      "manuscript_id",
+      "scan_day",
+      "result",
+      "pages",
+      "charge_cents",
+      "note",
+      "studio"
+    ],
+    "states": [
+      [
+        "Accepted",
+        "A"
+      ],
+      [
+        "Retry",
+        "R"
+      ],
+      [
+        "Damaged",
+        "D"
+      ]
+    ],
+    "areas": [
+      "Amber",
+      "Silver",
+      "Jade"
+    ],
+    "questions": [
+      "How many pages did the Jade studio scan on accepted attempts?",
+      "How many manuscripts had a damaged attempt but no accepted attempt at any studio?",
+      "How many attempts were performed by an operator named Ellis?",
+      "What was the total charge in cents for retries with a missing note? Count an empty string as present.",
+      "How many accepted attempts had a conservation hold?",
+      "How many manuscripts had attempts at all three studios?",
+      "How many attempts were made for manuscripts in the Huxley collection?",
+      "On how many scan days did retries outnumber accepted attempts across all studios combined?",
+      "What was the largest total charge in cents for one manuscript on one day? Return 0 for no scans.",
+      "How many manuscripts had an accepted attempt on a strictly later day than a damaged attempt?",
+      "How many attempts used scanner number 12?",
+      "For each manuscript at each studio, count attempts beyond the first there. What is the sum of the counts?",
+      "How many attempts have a note containing the case-sensitive substring HOLD but no conservation hold?",
+      "What is the signed difference between Amber's page totals, accepted attempts minus retries?",
+      "How many pages were scanned for manuscripts whose original language is Latin?",
+      "How many manuscripts had at least two attempts, all with a conservation hold?",
+      "How many distinct manuscript and day pairs had a retry and an acceptance at the same studio?",
+      "What was the total charge in cents for all attempts on each manuscript's first scan day, including ties?",
+      "How many distinct manuscripts had a leather binding?",
+      "How many attempts cost more than the unrounded mean charge per attempt at their own studio?",
+      "How many manuscripts had attempts in different studios on consecutive calendar days?",
+      "How many attempts took place on a Saturday or Sunday?",
+      "How many attempts had the Marlow Trust as their sponsor?",
+      "How many manuscripts had exactly one accepted attempt, at least one retry and no damaged attempts?",
+      "How many calendar months (year and month) had scans at all three studios but no damaged attempts?",
+      "What is the total charge in cents for attempts whose manuscript had an accepted attempt on an earlier day?"
+    ]
+  }
+]

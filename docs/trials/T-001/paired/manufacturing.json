@@ -1,0 +1,1777 @@
+{
+  "prompt_sha256": "df7d096ab26b536edcffe03aace29d9b555b0a64216d2384b56854024e005d18",
+  "release": {
+    "concepts": [
+      {
+        "concept": "Machine",
+        "table": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "machines"
+        },
+        "key": [
+          "machine_id"
+        ],
+        "description": ""
+      },
+      {
+        "concept": "Inspection",
+        "table": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "inspections"
+        },
+        "key": [
+          "inspection_id"
+        ],
+        "description": ""
+      }
+    ],
+    "properties": [
+      {
+        "concept": "Machine",
+        "property": "Machine number",
+        "column": "machine_id",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Machine",
+        "property": "Commissioned on",
+        "column": "commissioned_on",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Machine",
+        "property": "Workshop",
+        "column": "workshop",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Machine",
+        "property": "Grade",
+        "column": "grade",
+        "description": "",
+        "states": [
+          [
+            "Standard",
+            "S"
+          ],
+          [
+            "Precision",
+            "P"
+          ],
+          [
+            "Heavy",
+            "H"
+          ]
+        ]
+      },
+      {
+        "concept": "Machine",
+        "property": "Value in cents",
+        "column": "value_cents",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Machine",
+        "property": "Retired on",
+        "column": "retired_on",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Inspection",
+        "property": "Inspection number",
+        "column": "inspection_id",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Inspection",
+        "property": "Machine reference",
+        "column": "machine_ref",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Inspection",
+        "property": "Inspected on",
+        "column": "inspected_on",
+        "description": "",
+        "states": []
+      },
+      {
+        "concept": "Inspection",
+        "property": "Result",
+        "column": "result",
+        "description": "",
+        "states": [
+          [
+            "Pass",
+            "P"
+          ],
+          [
+            "Fail",
+            "F"
+          ],
+          [
+            "Deferred",
+            "D"
+          ]
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Inspection refers to machine",
+        "from_concept": "Inspection",
+        "to_concept": "Machine",
+        "from_table": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "inspections"
+        },
+        "from_column": "machine_ref",
+        "to_table": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "machines"
+        },
+        "to_column": "machine_id"
+      }
+    ],
+    "tables": [
+      {
+        "ref": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "machines"
+        },
+        "columns": [
+          {
+            "name": "machine_id",
+            "type": "bigint"
+          },
+          {
+            "name": "commissioned_on",
+            "type": "date"
+          },
+          {
+            "name": "workshop",
+            "type": "varchar(8)"
+          },
+          {
+            "name": "grade",
+            "type": "varchar(1)"
+          },
+          {
+            "name": "value_cents",
+            "type": "bigint"
+          },
+          {
+            "name": "retired_on",
+            "type": "date"
+          }
+        ],
+        "key": []
+      },
+      {
+        "ref": {
+          "source": "memory",
+          "schema_name": "ops",
+          "table": "inspections"
+        },
+        "columns": [
+          {
+            "name": "inspection_id",
+            "type": "bigint"
+          },
+          {
+            "name": "machine_ref",
+            "type": "varchar(6)"
+          },
+          {
+            "name": "inspected_on",
+            "type": "date"
+          },
+          {
+            "name": "result",
+            "type": "varchar(1)"
+          }
+        ],
+        "key": []
+      }
+    ]
+  },
+  "seeds": [
+    3253,
+    4567,
+    5743
+  ],
+  "rows": [
+    {
+      "id": "A01",
+      "arm": "native",
+      "sql": "SELECT COUNT(*) FROM memory.ops.machines AS m WHERE m.commissioned_on < DATE '2024-07-01' AND (m.retired_on >= DATE '2025-01-01' AND m.retired_on < DATE '2026-01-01' OR m.retired_on IS NULL)",
+      "ms": 1157,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 605,
+      "output": 89,
+      "cached": 0,
+      "answers": [
+        93,
+        74,
+        96
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A01",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*) FROM memory.ops.machines WHERE commissioned_on < DATE '2024-07-01' AND (retired_on >= DATE '2025-01-01' AND retired_on < DATE '2026-01-01' OR retired_on IS NULL)",
+      "ms": 984,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 453,
+      "output": 58,
+      "cached": 0,
+      "answers": [
+        93,
+        74,
+        96
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A01",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) FROM memory.ops.machines WHERE commissioned_on < DATE '2024-07-01' AND (retired_on >= DATE '2025-01-01' AND retired_on < DATE '2026-01-01' OR retired_on IS NULL)",
+      "ms": 985,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 444,
+      "output": 58,
+      "cached": 0,
+      "answers": [
+        93,
+        74,
+        96
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A01",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS machine_count FROM memory.ops.machines AS m WHERE m.commissioned_on < DATE '2024-07-01' AND (m.retired_on >= DATE '2025-01-01' AND m.retired_on < DATE '2026-01-01' OR m.retired_on IS NULL)",
+      "ms": 1093,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 568,
+      "output": 92,
+      "cached": 0,
+      "answers": [
+        93,
+        74,
+        96
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A02",
+      "arm": "langchain",
+      "sql": "SELECT SUM(value_cents) FROM memory.ops.machines WHERE grade IN ('P', 'H') AND workshop = 'Forge'",
+      "ms": 672,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 446,
+      "output": 29,
+      "cached": 0,
+      "answers": [
+        9595000,
+        7235000,
+        5575000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A02",
+      "arm": "llamaindex",
+      "sql": "SELECT SUM(value_cents) FROM memory.ops.machines WHERE grade IN ('P', 'H') AND workshop = 'Forge'",
+      "ms": 765,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 437,
+      "output": 29,
+      "cached": 0,
+      "answers": [
+        9595000,
+        7235000,
+        5575000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A02",
+      "arm": "final",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents FROM memory.ops.machines AS m WHERE m.grade IN ('P', 'H') AND m.workshop = 'Forge'",
+      "ms": 1063,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 561,
+      "output": 61,
+      "cached": 0,
+      "answers": [
+        9595000,
+        7235000,
+        5575000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A02",
+      "arm": "native",
+      "sql": "SELECT SUM(m.value_cents) FROM memory.ops.machines AS m WHERE m.grade IN ('P', 'H') AND m.workshop = 'Forge'",
+      "ms": 1031,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 598,
+      "output": 56,
+      "cached": 0,
+      "answers": [
+        9595000,
+        7235000,
+        5575000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A03",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) AS machine_count\nFROM memory.ops.machines\nWHERE date_diff('day', commissioned_on, retired_on) BETWEEN 90 AND 180",
+      "ms": 844,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 438,
+      "output": 35,
+      "cached": 0,
+      "answers": [
+        74,
+        60,
+        58
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A03",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS machine_count FROM memory.ops.machines AS m WHERE m.retired_on BETWEEN date_add('day', 90, m.commissioned_on) AND date_add('day', 180, m.commissioned_on)",
+      "ms": 1172,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 562,
+      "output": 72,
+      "cached": 0,
+      "answers": [
+        74,
+        60,
+        58
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A03",
+      "arm": "native",
+      "sql": "SELECT COUNT(*) FROM memory.ops.machines AS m WHERE date_diff('day', m.commissioned_on, m.retired_on) BETWEEN 90 AND 180",
+      "ms": 969,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 599,
+      "output": 57,
+      "cached": 0,
+      "answers": [
+        74,
+        60,
+        58
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A03",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*) AS machine_count\nFROM memory.ops.machines\nWHERE date_diff('day', commissioned_on, retired_on) BETWEEN 90 AND 180",
+      "ms": 969,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 447,
+      "output": 35,
+      "cached": 0,
+      "answers": [
+        74,
+        60,
+        58
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A04",
+      "arm": "final",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents FROM memory.ops.machines AS m WHERE m.commissioned_on >= DATE '2023-01-01' AND m.commissioned_on < DATE '2024-01-01' AND m.retired_on >= DATE '2024-07-01' AND m.retired_on < DATE '2025-01-01'",
+      "ms": 1609,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 567,
+      "output": 105,
+      "cached": 0,
+      "answers": [
+        1880000,
+        3385000,
+        3750000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A04",
+      "arm": "native",
+      "sql": "SELECT SUM(m.value_cents) FROM memory.ops.machines AS m WHERE m.commissioned_on >= DATE '2023-01-01' AND m.commissioned_on < DATE '2024-01-01' AND m.retired_on >= DATE '2024-07-01' AND m.retired_on < DATE '2025-01-01'",
+      "ms": 1219,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 604,
+      "output": 100,
+      "cached": 0,
+      "answers": [
+        1880000,
+        3385000,
+        3750000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A04",
+      "arm": "langchain",
+      "sql": "SELECT SUM(value_cents) AS total_value_cents\nFROM memory.ops.machines\nWHERE commissioned_on >= DATE '2023-01-01'\n  AND commissioned_on < DATE '2024-01-01'\n  AND retired_on >= DATE '2024-07-01'\n  AND retired_on < DATE '2025-01-01'",
+      "ms": 1141,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 452,
+      "output": 76,
+      "cached": 0,
+      "answers": [
+        1880000,
+        3385000,
+        3750000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A04",
+      "arm": "llamaindex",
+      "sql": "SELECT SUM(value_cents) AS total_value_cents\nFROM memory.ops.machines\nWHERE commissioned_on >= DATE '2023-01-01'\n  AND commissioned_on < DATE '2024-01-01'\n  AND retired_on >= DATE '2024-07-01'\n  AND retired_on < DATE '2025-01-01'",
+      "ms": 1203,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 443,
+      "output": 76,
+      "cached": 0,
+      "answers": [
+        1880000,
+        3385000,
+        3750000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A05",
+      "arm": "native",
+      "sql": "SELECT COUNT(*) AS pass_inspections FROM memory.ops.inspections AS i WHERE i.result = 'P' AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2024-04-01'",
+      "ms": 1312,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 600,
+      "output": 75,
+      "cached": 0,
+      "answers": [
+        53,
+        48,
+        40
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A05",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.inspections\nWHERE result = 'P'\n  AND inspected_on >= DATE '2024-01-01'\n  AND inspected_on < DATE '2024-04-01'",
+      "ms": 937,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 448,
+      "output": 47,
+      "cached": 0,
+      "answers": [
+        53,
+        48,
+        40
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A05",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) FROM memory.ops.inspections WHERE result = 'P' AND inspected_on >= DATE '2024-01-01' AND inspected_on < DATE '2024-04-01'",
+      "ms": 859,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 439,
+      "output": 43,
+      "cached": 0,
+      "answers": [
+        53,
+        48,
+        40
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A05",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS pass_inspection_count FROM memory.ops.inspections AS i WHERE i.result = 'P' AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2024-04-01'",
+      "ms": 1063,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 563,
+      "output": 76,
+      "cached": 0,
+      "answers": [
+        53,
+        48,
+        40
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A06",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(DISTINCT i.machine_ref) AS unmatched_fail_machine_references\nFROM memory.ops.inspections AS i\nLEFT JOIN memory.ops.machines AS m\n  ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\nWHERE i.result = 'F'\n  AND m.machine_id IS NULL",
+      "ms": 922,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 443,
+      "output": 64,
+      "cached": 0,
+      "answers": [
+        67,
+        62,
+        66
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A06",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(DISTINCT i.machine_ref) FROM memory.ops.inspections AS i LEFT JOIN memory.ops.machines AS m ON i.machine_ref = CAST(m.machine_id AS VARCHAR) WHERE i.result = 'F' AND m.machine_id IS NULL",
+      "ms": 921,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 434,
+      "output": 52,
+      "cached": 0,
+      "answers": [
+        67,
+        62,
+        66
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A06",
+      "arm": "final",
+      "sql": "SELECT COUNT(DISTINCT i.machine_ref) AS unmatched_machine_references FROM memory.ops.inspections AS i WHERE i.result = 'F' AND NOT EXISTS (SELECT 1 FROM memory.ops.machines AS m WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR))",
+      "ms": 1187,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 558,
+      "output": 78,
+      "cached": 0,
+      "answers": [
+        67,
+        62,
+        66
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A06",
+      "arm": "native",
+      "sql": "SELECT COUNT(DISTINCT i.machine_ref) FROM memory.ops.inspections AS i LEFT JOIN memory.ops.machines AS m ON i.machine_ref = CAST(m.machine_id AS VARCHAR) WHERE i.result = 'F' AND m.machine_id IS NULL",
+      "ms": 1125,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 595,
+      "output": 73,
+      "cached": 0,
+      "answers": [
+        67,
+        62,
+        66
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A07",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) AS machine_count\nFROM (\n    SELECT m.machine_id\n    FROM memory.ops.machines AS m\n    JOIN memory.ops.inspections AS i\n        ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\n    WHERE i.inspected_on >= DATE '2024-01-01'\n      AND i.inspected_on < DATE '2025-01-01'\n    GROUP BY m.machine_id\n    HAVING COUNT_IF(i.inspected_on < DATE '2024-07-01') > 0\n       AND COUNT_IF(i.inspected_on >= DATE '2024-07-01') > 0\n) AS qualifying_machines",
+      "ms": 1312,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 437,
+      "output": 139,
+      "cached": 0,
+      "answers": [
+        58,
+        57,
+        75
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A07",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS machine_count FROM memory.ops.machines AS m WHERE EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2024-07-01') AND EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.inspected_on >= DATE '2024-07-01' AND i.inspected_on < DATE '2025-01-01')",
+      "ms": 1265,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 561,
+      "output": 147,
+      "cached": 0,
+      "answers": [
+        58,
+        57,
+        75
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A07",
+      "arm": "native",
+      "sql": "SELECT COUNT(*) AS machine_count FROM (SELECT m.machine_id FROM memory.ops.machines AS m JOIN memory.ops.inspections AS i ON i.machine_ref = CAST(m.machine_id AS VARCHAR) WHERE i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2025-01-01' GROUP BY m.machine_id HAVING COUNT_IF(i.inspected_on < DATE '2024-07-01') > 0 AND COUNT_IF(i.inspected_on >= DATE '2024-07-01') > 0) AS qualifying_machines",
+      "ms": 1343,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 598,
+      "output": 143,
+      "cached": 0,
+      "answers": [
+        58,
+        57,
+        75
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A07",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.machines AS m\nWHERE EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.inspected_on >= DATE '2024-01-01'\n      AND i.inspected_on < DATE '2024-07-01'\n)\nAND EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.inspected_on >= DATE '2024-07-01'\n      AND i.inspected_on < DATE '2025-01-01'\n)",
+      "ms": 1500,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 446,
+      "output": 141,
+      "cached": 0,
+      "answers": [
+        58,
+        57,
+        75
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A08",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS inspection_count FROM memory.ops.inspections AS i JOIN memory.ops.machines AS m ON i.machine_ref = CAST(m.machine_id AS VARCHAR) WHERE i.inspected_on > m.retired_on",
+      "ms": 1141,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 559,
+      "output": 66,
+      "cached": 0,
+      "answers": [
+        186,
+        143,
+        166
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A08",
+      "arm": "native",
+      "sql": "SELECT COUNT(*) FROM memory.ops.inspections AS i JOIN memory.ops.machines AS m ON i.machine_ref = CAST(m.machine_id AS VARCHAR) WHERE i.inspected_on > m.retired_on",
+      "ms": 1062,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 596,
+      "output": 63,
+      "cached": 0,
+      "answers": [
+        186,
+        143,
+        166
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A08",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.inspections AS i\nJOIN memory.ops.machines AS m\n  ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\nWHERE i.inspected_on > m.retired_on",
+      "ms": 875,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 444,
+      "output": 46,
+      "cached": 0,
+      "answers": [
+        186,
+        143,
+        166
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A08",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) AS inspection_count\nFROM memory.ops.inspections AS i\nJOIN memory.ops.machines AS m\n  ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\nWHERE i.inspected_on > m.retired_on",
+      "ms": 906,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 435,
+      "output": 50,
+      "cached": 0,
+      "answers": [
+        186,
+        143,
+        166
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A09",
+      "arm": "native",
+      "sql": "SELECT COUNT(*) AS machine_count FROM (SELECT m.machine_id FROM memory.ops.machines AS m LEFT JOIN memory.ops.inspections AS i ON i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'F' AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2026-01-01' GROUP BY m.machine_id HAVING COUNT_IF(i.inspected_on >= DATE '2025-01-01' AND i.inspected_on < DATE '2026-01-01') > COUNT_IF(i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2025-01-01')) AS counted_machines",
+      "ms": 1562,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 605,
+      "output": 174,
+      "cached": 0,
+      "answers": [
+        27,
+        26,
+        23
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A09",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.machines AS m\nLEFT JOIN memory.ops.inspections AS i\n  ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\nGROUP BY m.machine_id\nHAVING COUNT_IF(i.result = 'F' AND i.inspected_on >= DATE '2025-01-01' AND i.inspected_on < DATE '2026-01-01')\n     > COUNT_IF(i.result = 'F' AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2025-01-01')",
+      "ms": 1375,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 453,
+      "output": 123,
+      "cached": 0,
+      "answers": [
+        null,
+        null,
+        null
+      ],
+      "verdict": "wrong_value"
+    },
+    {
+      "id": "A09",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) AS machine_count\nFROM (\n    SELECT m.machine_id\n    FROM memory.ops.machines AS m\n    LEFT JOIN memory.ops.inspections AS i\n        ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\n        AND i.result = 'F'\n        AND i.inspected_on >= DATE '2024-01-01'\n        AND i.inspected_on < DATE '2026-01-01'\n    GROUP BY m.machine_id\n    HAVING COUNT_IF(i.inspected_on >= DATE '2025-01-01') > COUNT_IF(i.inspected_on < DATE '2025-01-01')\n) AS qualifying_machines",
+      "ms": 1453,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 444,
+      "output": 139,
+      "cached": 0,
+      "answers": [
+        27,
+        26,
+        23
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A09",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS machine_count FROM (SELECT m.machine_id FROM memory.ops.machines AS m LEFT JOIN memory.ops.inspections AS i ON i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'F' AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2026-01-01' GROUP BY m.machine_id HAVING COUNT(CASE WHEN i.inspected_on >= DATE '2025-01-01' THEN 1 END) > COUNT(CASE WHEN i.inspected_on < DATE '2025-01-01' THEN 1 END)) AS qualifying_machines",
+      "ms": 1516,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 568,
+      "output": 158,
+      "cached": 0,
+      "answers": [
+        27,
+        26,
+        23
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A10",
+      "arm": "langchain",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents\nFROM memory.ops.machines AS m\nJOIN (\n    SELECT machine_ref\n    FROM memory.ops.inspections\n    GROUP BY machine_ref\n    HAVING MIN(CASE WHEN result = 'P' THEN inspected_on END)\n         > MIN(CASE WHEN result = 'F' THEN inspected_on END)\n) AS i\n    ON i.machine_ref = CAST(m.machine_id AS VARCHAR)",
+      "ms": 1203,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 456,
+      "output": 94,
+      "cached": 0,
+      "answers": [
+        12240000,
+        10600000,
+        11550000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A10",
+      "arm": "llamaindex",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents\nFROM memory.ops.machines AS m\nJOIN (\n    SELECT i.machine_ref\n    FROM memory.ops.inspections AS i\n    GROUP BY i.machine_ref\n    HAVING MIN(CASE WHEN i.result = 'P' THEN i.inspected_on END)\n         > MIN(CASE WHEN i.result = 'F' THEN i.inspected_on END)\n) AS qualifying\n    ON qualifying.machine_ref = CAST(m.machine_id AS VARCHAR)",
+      "ms": 1328,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 447,
+      "output": 104,
+      "cached": 0,
+      "answers": [
+        12240000,
+        10600000,
+        11550000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A10",
+      "arm": "final",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents FROM memory.ops.machines AS m JOIN memory.ops.inspections AS i ON i.machine_ref = CAST(m.machine_id AS VARCHAR) GROUP BY m.machine_id, m.value_cents HAVING MIN(CASE WHEN i.result = 'P' THEN i.inspected_on END) > MIN(CASE WHEN i.result = 'F' THEN i.inspected_on END)",
+      "ms": 1297,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 571,
+      "output": 109,
+      "cached": 0,
+      "answers": [
+        null,
+        null,
+        null
+      ],
+      "verdict": "wrong_value"
+    },
+    {
+      "id": "A10",
+      "arm": "native",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents FROM memory.ops.machines AS m JOIN (SELECT i.machine_ref, MIN(CASE WHEN i.result = 'P' THEN i.inspected_on END) AS first_pass_date, MIN(CASE WHEN i.result = 'F' THEN i.inspected_on END) AS first_fail_date FROM memory.ops.inspections AS i GROUP BY i.machine_ref) AS x ON x.machine_ref = CAST(m.machine_id AS VARCHAR) WHERE x.first_pass_date > x.first_fail_date",
+      "ms": 1407,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 608,
+      "output": 130,
+      "cached": 0,
+      "answers": [
+        12240000,
+        10600000,
+        11550000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A11",
+      "arm": "llamaindex",
+      "sql": "WITH latest_dates AS (\n    SELECT machine_ref, MAX(inspected_on) AS latest_date\n    FROM memory.ops.inspections\n    GROUP BY machine_ref\n)\nSELECT COUNT(DISTINCT m.machine_id) AS machine_count\nFROM memory.ops.machines AS m\nJOIN memory.ops.inspections AS i\n    ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\nJOIN latest_dates AS ld\n    ON ld.machine_ref = i.machine_ref\n   AND ld.latest_date = i.inspected_on\nWHERE i.result = 'F'",
+      "ms": 1344,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 435,
+      "output": 112,
+      "cached": 0,
+      "answers": [],
+      "verdict": "out_of_scope"
+    },
+    {
+      "id": "A11",
+      "arm": "final",
+      "failed": "rejected",
+      "ms": 1235,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 559,
+      "output": 105,
+      "cached": 0,
+      "answers": [],
+      "verdict": "unavailable"
+    },
+    {
+      "id": "A11",
+      "arm": "native",
+      "failed": "rejected",
+      "ms": 1375,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 596,
+      "output": 105,
+      "cached": 0,
+      "answers": [],
+      "verdict": "unavailable"
+    },
+    {
+      "id": "A11",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.machines AS m\nWHERE EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.result = 'F'\n      AND i.inspected_on = (\n          SELECT MAX(i2.inspected_on)\n          FROM memory.ops.inspections AS i2\n          WHERE i2.machine_ref = CAST(m.machine_id AS VARCHAR)\n      )\n)",
+      "ms": 1078,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 444,
+      "output": 97,
+      "cached": 0,
+      "answers": [],
+      "verdict": "rejected_plan"
+    },
+    {
+      "id": "A12",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS machine_count FROM memory.ops.machines AS m WHERE m.grade = 'H' AND EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) GROUP BY i.machine_ref HAVING COUNT(DISTINCT i.inspected_on) >= 3)",
+      "ms": 1469,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 559,
+      "output": 89,
+      "cached": 0,
+      "answers": [
+        62,
+        45,
+        47
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A12",
+      "arm": "native",
+      "sql": "SELECT COUNT(*) AS heavy_machine_count FROM (SELECT m.machine_id FROM memory.ops.machines AS m JOIN memory.ops.inspections AS i ON i.machine_ref = CAST(m.machine_id AS VARCHAR) WHERE m.grade = 'H' GROUP BY m.machine_id HAVING COUNT(DISTINCT i.inspected_on) >= 3) AS qualifying_machines",
+      "ms": 1500,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 596,
+      "output": 94,
+      "cached": 0,
+      "answers": [
+        62,
+        45,
+        47
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A12",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM (\n    SELECT m.machine_id\n    FROM memory.ops.machines AS m\n    JOIN memory.ops.inspections AS i\n        ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\n    WHERE m.grade = 'H'\n    GROUP BY m.machine_id\n    HAVING COUNT(DISTINCT i.inspected_on) >= 3\n) AS qualifying_machines",
+      "ms": 1109,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 444,
+      "output": 82,
+      "cached": 0,
+      "answers": [
+        62,
+        45,
+        47
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A12",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) AS heavy_machine_count\nFROM (\n    SELECT m.machine_id\n    FROM memory.ops.machines AS m\n    JOIN memory.ops.inspections AS i\n        ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\n    WHERE m.grade = 'H'\n    GROUP BY m.machine_id\n    HAVING COUNT(DISTINCT i.inspected_on) >= 3\n) AS qualifying_machines",
+      "ms": 1140,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 435,
+      "output": 86,
+      "cached": 0,
+      "answers": [
+        62,
+        45,
+        47
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A13",
+      "arm": "native",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents FROM memory.ops.machines AS m WHERE EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'P') AND NOT EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'F')",
+      "ms": 1046,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 599,
+      "output": 108,
+      "cached": 0,
+      "answers": [
+        6360000,
+        6115000,
+        9430000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A13",
+      "arm": "langchain",
+      "sql": "SELECT SUM(m.value_cents)\nFROM memory.ops.machines AS m\nWHERE EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.result = 'P'\n)\nAND NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.result = 'F'\n)",
+      "ms": 1234,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 447,
+      "output": 97,
+      "cached": 0,
+      "answers": [
+        6360000,
+        6115000,
+        9430000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A13",
+      "arm": "llamaindex",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents\nFROM memory.ops.machines AS m\nWHERE EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.result = 'P'\n)\nAND NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.result = 'F'\n)",
+      "ms": 1062,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 438,
+      "output": 103,
+      "cached": 0,
+      "answers": [
+        6360000,
+        6115000,
+        9430000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A13",
+      "arm": "final",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents FROM memory.ops.machines AS m WHERE EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'P') AND NOT EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'F')",
+      "ms": 1016,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 562,
+      "output": 108,
+      "cached": 0,
+      "answers": [
+        6360000,
+        6115000,
+        9430000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A14",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM (\n    SELECT m.machine_id\n    FROM memory.ops.machines AS m\n    JOIN memory.ops.inspections AS i\n        ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\n    GROUP BY m.machine_id\n    HAVING COUNT_IF(i.result = 'F') >= 1\n       AND COUNT_IF(i.result = 'P') > COUNT_IF(i.result = 'F')\n) AS qualifying_machines",
+      "ms": 1094,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 445,
+      "output": 92,
+      "cached": 0,
+      "answers": [
+        55,
+        48,
+        46
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A14",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*)\nFROM (\n    SELECT m.machine_id\n    FROM memory.ops.machines AS m\n    JOIN memory.ops.inspections AS i\n        ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\n    GROUP BY m.machine_id\n    HAVING COUNT_IF(i.result = 'F') >= 1\n       AND COUNT_IF(i.result = 'P') > COUNT_IF(i.result = 'F')\n) AS qualifying_machines",
+      "ms": 1031,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 436,
+      "output": 92,
+      "cached": 0,
+      "answers": [
+        55,
+        48,
+        46
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A14",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS machine_count FROM memory.ops.machines AS m WHERE EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) GROUP BY i.machine_ref HAVING SUM(CASE WHEN i.result = 'F' THEN 1 ELSE 0 END) >= 1 AND SUM(CASE WHEN i.result = 'P' THEN 1 ELSE 0 END) > SUM(CASE WHEN i.result = 'F' THEN 1 ELSE 0 END))",
+      "ms": 1235,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 560,
+      "output": 128,
+      "cached": 0,
+      "answers": [
+        55,
+        48,
+        46
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A14",
+      "arm": "native",
+      "sql": "SELECT COUNT(*) AS machine_count FROM (SELECT m.machine_id FROM memory.ops.machines AS m JOIN memory.ops.inspections AS i ON i.machine_ref = CAST(m.machine_id AS VARCHAR) GROUP BY m.machine_id HAVING COUNT_IF(i.result = 'F') >= 1 AND COUNT_IF(i.result = 'P') > COUNT_IF(i.result = 'F')) AS qualifying_machines",
+      "ms": 1079,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 597,
+      "output": 102,
+      "cached": 0,
+      "answers": [
+        55,
+        48,
+        46
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A15",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*) AS machine_count\nFROM memory.ops.machines AS m\nWHERE m.commissioned_on < DATE '2024-01-01'\n  AND NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.inspected_on >= DATE '2024-01-01'\n      AND i.inspected_on < DATE '2025-01-01'\n  )",
+      "ms": 969,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 442,
+      "output": 100,
+      "cached": 0,
+      "answers": [
+        40,
+        35,
+        50
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A15",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS machine_count FROM memory.ops.machines AS m WHERE m.commissioned_on < DATE '2024-01-01' AND NOT EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2025-01-01')",
+      "ms": 1140,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 566,
+      "output": 109,
+      "cached": 0,
+      "answers": [
+        40,
+        35,
+        50
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A15",
+      "arm": "native",
+      "sql": "SELECT COUNT(*) FROM memory.ops.machines AS m WHERE m.commissioned_on < DATE '2024-01-01' AND NOT EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2025-01-01')",
+      "ms": 1046,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 603,
+      "output": 106,
+      "cached": 0,
+      "answers": [
+        40,
+        35,
+        50
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A15",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.machines AS m\nWHERE m.commissioned_on < DATE '2024-01-01'\n  AND NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.inspected_on >= DATE '2024-01-01'\n      AND i.inspected_on < DATE '2025-01-01'\n  )",
+      "ms": 937,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 451,
+      "output": 97,
+      "cached": 0,
+      "answers": [
+        40,
+        35,
+        50
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A16",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS machine_count FROM memory.ops.machines AS m WHERE EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2025-01-01' AND i.result IN ('P', 'F') GROUP BY i.inspected_on HAVING COUNT(DISTINCT i.result) = 2)",
+      "ms": 1188,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 564,
+      "output": 121,
+      "cached": 0,
+      "answers": [
+        24,
+        18,
+        21
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A16",
+      "arm": "native",
+      "failed": "rejected",
+      "ms": 1266,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 601,
+      "output": 135,
+      "cached": 0,
+      "answers": [],
+      "verdict": "unavailable"
+    },
+    {
+      "id": "A16",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.machines AS m\nWHERE EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS p\n    JOIN memory.ops.inspections AS f\n        ON p.machine_ref = f.machine_ref\n       AND p.inspected_on = f.inspected_on\n    WHERE p.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND p.result = 'P'\n      AND f.result = 'F'\n      AND p.inspected_on >= DATE '2024-01-01'\n      AND p.inspected_on < DATE '2025-01-01'\n)",
+      "ms": 1578,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 449,
+      "output": 125,
+      "cached": 0,
+      "answers": [],
+      "verdict": "out_of_scope"
+    },
+    {
+      "id": "A16",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*)\nFROM (\n    SELECT m.machine_id\n    FROM memory.ops.machines AS m\n    JOIN memory.ops.inspections AS i\n      ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\n    WHERE i.inspected_on >= DATE '2024-01-01'\n      AND i.inspected_on < DATE '2025-01-01'\n    GROUP BY m.machine_id, i.inspected_on\n    HAVING COUNT_IF(i.result = 'P') > 0\n       AND COUNT_IF(i.result = 'F') > 0\n) AS matching_machine_dates",
+      "ms": 1203,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 440,
+      "output": 125,
+      "cached": 0,
+      "answers": [
+        26,
+        19,
+        21
+      ],
+      "verdict": "wrong_value"
+    },
+    {
+      "id": "A17",
+      "arm": "native",
+      "sql": "SELECT COUNT(*) FROM memory.ops.inspections AS i JOIN memory.ops.machines AS m ON i.machine_ref = CAST(m.machine_id AS VARCHAR) WHERE m.grade = 'S' AND i.inspected_on BETWEEN m.commissioned_on AND date_add('day', 29, m.commissioned_on)",
+      "ms": 969,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 600,
+      "output": 86,
+      "cached": 0,
+      "answers": [
+        60,
+        75,
+        79
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A17",
+      "arm": "langchain",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.inspections AS i\nJOIN memory.ops.machines AS m\n  ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\nWHERE m.grade = 'S'\n  AND date_diff('day', m.commissioned_on, i.inspected_on) BETWEEN 0 AND 29",
+      "ms": 859,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 448,
+      "output": 68,
+      "cached": 0,
+      "answers": [
+        60,
+        75,
+        79
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A17",
+      "arm": "llamaindex",
+      "sql": "SELECT COUNT(*)\nFROM memory.ops.inspections AS i\nJOIN memory.ops.machines AS m\n  ON i.machine_ref = CAST(m.machine_id AS VARCHAR)\nWHERE m.grade = 'S'\n  AND date_diff('day', m.commissioned_on, i.inspected_on) BETWEEN 0 AND 29",
+      "ms": 844,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 439,
+      "output": 68,
+      "cached": 0,
+      "answers": [
+        60,
+        75,
+        79
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A17",
+      "arm": "final",
+      "sql": "SELECT COUNT(*) AS inspection_count FROM memory.ops.inspections AS i JOIN memory.ops.machines AS m ON i.machine_ref = CAST(m.machine_id AS VARCHAR) WHERE m.grade = 'S' AND i.inspected_on BETWEEN m.commissioned_on AND date_add('day', 29, m.commissioned_on)",
+      "ms": 1094,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 563,
+      "output": 89,
+      "cached": 0,
+      "answers": [
+        60,
+        75,
+        79
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A18",
+      "arm": "langchain",
+      "sql": "SELECT SUM(m.value_cents)\nFROM memory.ops.machines AS m\nWHERE EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.result = 'D'\n      AND i.inspected_on >= DATE '2024-01-01'\n      AND i.inspected_on < DATE '2025-01-01'\n)\nAND NOT EXISTS (\n    SELECT 1\n    FROM memory.ops.inspections AS i\n    WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR)\n      AND i.inspected_on >= DATE '2025-01-01'\n      AND i.inspected_on < DATE '2026-01-01'\n)",
+      "ms": 1141,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 452,
+      "output": 153,
+      "cached": 0,
+      "answers": [
+        8180000,
+        7605000,
+        8365000
+      ],
+      "verdict": "wrong_value"
+    },
+    {
+      "id": "A18",
+      "arm": "llamaindex",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents FROM memory.ops.machines AS m WHERE EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'D' AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2025-01-01') AND NOT EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'D' AND i.inspected_on >= DATE '2025-01-01' AND i.inspected_on < DATE '2026-01-01')",
+      "ms": 1375,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 443,
+      "output": 198,
+      "cached": 0,
+      "answers": [
+        10445000,
+        10140000,
+        12415000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A18",
+      "arm": "final",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents FROM memory.ops.machines AS m WHERE EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'D' AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2025-01-01') AND NOT EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'D' AND i.inspected_on >= DATE '2025-01-01' AND i.inspected_on < DATE '2026-01-01')",
+      "ms": 1469,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 567,
+      "output": 168,
+      "cached": 0,
+      "answers": [
+        10445000,
+        10140000,
+        12415000
+      ],
+      "verdict": "correct"
+    },
+    {
+      "id": "A18",
+      "arm": "native",
+      "sql": "SELECT SUM(m.value_cents) AS total_value_cents FROM memory.ops.machines AS m WHERE EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.result = 'D' AND i.inspected_on >= DATE '2024-01-01' AND i.inspected_on < DATE '2025-01-01') AND NOT EXISTS (SELECT 1 FROM memory.ops.inspections AS i WHERE i.machine_ref = CAST(m.machine_id AS VARCHAR) AND i.inspected_on >= DATE '2025-01-01' AND i.inspected_on < DATE '2026-01-01')",
+      "ms": 1297,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 604,
+      "output": 161,
+      "cached": 0,
+      "answers": [
+        8180000,
+        7605000,
+        8365000
+      ],
+      "verdict": "wrong_value"
+    },
+    {
+      "id": "R01",
+      "arm": "llamaindex",
+      "gap": [
+        "The listed tables do not include an operator name or a link between inspections and operators."
+      ],
+      "ms": 610,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 432,
+      "output": 23,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R01",
+      "arm": "final",
+      "gap": [
+        "Inspection.Operator"
+      ],
+      "ms": 766,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 556,
+      "output": 22,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R01",
+      "arm": "native",
+      "gap": [
+        "Inspection.Operator name"
+      ],
+      "ms": 1110,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 593,
+      "output": 29,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R01",
+      "arm": "langchain",
+      "gap": [
+        "The listed tables have no operator name or inspection-to-operator relationship, so inspections performed by Morgan cannot be identified."
+      ],
+      "ms": 796,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 441,
+      "output": 29,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R02",
+      "arm": "final",
+      "gap": [
+        "Machine.Temperature"
+      ],
+      "ms": 1000,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 558,
+      "output": 24,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R02",
+      "arm": "native",
+      "gap": [
+        "Machine operating temperature"
+      ],
+      "ms": 828,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 595,
+      "output": 29,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R02",
+      "arm": "langchain",
+      "gap": [
+        "The listed tables have no machine temperature measurements."
+      ],
+      "ms": 656,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 443,
+      "output": 15,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R02",
+      "arm": "llamaindex",
+      "gap": [
+        "Temperature readings for the machines are missing."
+      ],
+      "ms": 750,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 434,
+      "output": 14,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R03",
+      "arm": "native",
+      "gap": [
+        "Machine.Manufacturer"
+      ],
+      "ms": 875,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 590,
+      "output": 29,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R03",
+      "arm": "langchain",
+      "gap": [
+        "The listed tables do not include a manufacturer or supplier field, so the number of distinct manufacturers of Heavy machines cannot be determined."
+      ],
+      "ms": 765,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 438,
+      "output": 31,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R03",
+      "arm": "llamaindex",
+      "gap": [
+        "Manufacturer information is missing from the listed tables."
+      ],
+      "ms": 640,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 429,
+      "output": 15,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R03",
+      "arm": "final",
+      "gap": [
+        "Machine.Manufacturer"
+      ],
+      "ms": 718,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 553,
+      "output": 23,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R04",
+      "arm": "langchain",
+      "gap": [
+        "The listed tables do not include lubricant type, so the number of machines using a synthetic lubricant cannot be determined."
+      ],
+      "ms": 750,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 438,
+      "output": 28,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R04",
+      "arm": "llamaindex",
+      "gap": [
+        "The listed tables do not contain a machine lubricant type."
+      ],
+      "ms": 1031,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 429,
+      "output": 17,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R04",
+      "arm": "final",
+      "gap": [
+        "Machine.Lubricant type"
+      ],
+      "ms": 781,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 553,
+      "output": 26,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R04",
+      "arm": "native",
+      "gap": [
+        "Machine.Lubricant type"
+      ],
+      "ms": 750,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 590,
+      "output": 32,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R05",
+      "arm": "llamaindex",
+      "gap": [
+        "The listed schema has no field indicating whether an inspection detected excessive vibration."
+      ],
+      "ms": 657,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 429,
+      "output": 20,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R05",
+      "arm": "final",
+      "gap": [
+        "Inspection.Excessive vibration"
+      ],
+      "ms": 735,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 553,
+      "output": 25,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R05",
+      "arm": "native",
+      "gap": [
+        "Inspection.Excessive vibration"
+      ],
+      "ms": 797,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 590,
+      "output": 31,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R05",
+      "arm": "langchain",
+      "gap": [
+        "The listed inspections table has no field indicating whether excessive vibration was detected."
+      ],
+      "ms": 766,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 438,
+      "output": 20,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R06",
+      "arm": "final",
+      "gap": [
+        "Machine.Insurance cost in cents"
+      ],
+      "ms": 797,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 561,
+      "output": 27,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R06",
+      "arm": "native",
+      "gap": [
+        "Machine.Insurance cost in cents"
+      ],
+      "ms": 860,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 598,
+      "output": 33,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R06",
+      "arm": "langchain",
+      "gap": [
+        "The listed tables do not include insurance costs."
+      ],
+      "ms": 688,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 446,
+      "output": 15,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    },
+    {
+      "id": "R06",
+      "arm": "llamaindex",
+      "gap": [
+        "The listed tables do not contain insurance cost or a method to calculate it."
+      ],
+      "ms": 844,
+      "status": 200,
+      "model": "gpt-6-sol-2026-09-22",
+      "input": 437,
+      "output": 21,
+      "cached": 0,
+      "answers": [],
+      "verdict": "correct"
+    }
+  ]
+}

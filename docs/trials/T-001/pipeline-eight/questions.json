@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 54,
+    "index": 0,
+    "question": "Looking at the Queenless inspections in the Clover and Linden apiaries that counted at least 6 frames, what is the gap in cents between the most expensive and the cheapest treatment cost among them? Take treatment amounts as written, so a negative correction can be the cheapest. If only one such inspection exists, or none, the answer is 0."
+  },
+  {
+    "domain": 54,
+    "index": 1,
+    "question": "Among the hives that were inspected in both the Clover and the Heather apiaries, how many have a strictly higher average frame count over their Clover inspections than over their Heather inspections? Use exact averages without rounding, take negative frame counts as written, do not count a hive whose two averages are equal, and answer 0 if no hive was inspected in both apiaries."
+  },
+  {
+    "domain": 54,
+    "index": 2,
+    "question": "For every hive, take the number of days from its first inspection day to its last inspection day across all apiaries, which is 0 for a hive inspected on only one day. What is the sum of these spans over all hives, in days?"
+  },
+  {
+    "domain": 54,
+    "index": 3,
+    "question": "First work out the average frame count per inspection in the Sage apiary, as an exact average without rounding and with negative frame counts taken as written. Then, how many Sage inspections recorded a frame count strictly above that average? If Sage has no inspections, the answer is 0."
+  },
+  {
+    "domain": 54,
+    "index": 4,
+    "question": "How many kilograms of honey did we harvest from the Linden hives in total?"
+  },
+  {
+    "domain": 55,
+    "index": 0,
+    "question": "Take each booking and add up the guests of its Served catering services across all kitchens, counting guest numbers as written including negative corrections. For the bookings whose combined Served guests reach at least 100 (exactly 100 counts), what is the total of their deposits in cents? Count each booking's deposit once, however many services it has, add deposits as written including negative ones, and give 0 if no booking qualifies."
+  },
+  {
+    "domain": 55,
+    "index": 1,
+    "question": "Across all our bookings, work out the average deposit per booking in cents, using deposits as written including negative corrections. How many of the four client districts, North Bank, Old Town, Riverside and Harbour, have their own average deposit per booking strictly above that overall average? Compare exact averages without rounding; a district equal to the overall average does not count, and a district with no booking does not count."
+  },
+  {
+    "domain": 55,
+    "index": 2,
+    "question": "How many catering services, in any status except Voided and in any kitchen, took place in the same calendar month of the same year as the day their booking was made? For example, a booking made on 3 March 2026 with a service on 28 March 2026 counts, but a service on 2 April 2026 or on 15 March 2027 does not. Count each service once and give 0 if none qualifies."
+  },
+  {
+    "domain": 55,
+    "index": 3,
+    "question": "First work out the average invoice, in cents, of the Served catering services at the Saffron kitchen, using invoices as written including negative corrections. Then, across all three kitchens, how many Served services belonging to bookings from clients in the Harbour district have an invoice strictly above that Saffron average? Compare against the exact average without rounding; a service equal to it does not count. If Saffron has no Served service, the answer is 0."
+  },
+  {
+    "domain": 55,
+    "index": 4,
+    "question": "Split the invoices of our Served catering services by type of event, weddings, corporate events, birthdays and so on: which type of event brought in the most, in cents, at the Saffron kitchen?"
+  },
+  {
+    "domain": 56,
+    "index": 0,
+    "question": "Among crossings out of Shingle that were not Cancelled and carried between 5 and 40 vehicles, both 5 and 40 included, what is the highest fare taken on a single crossing, in cents? Fares are taken as written, so the highest may be negative if every qualifying fare is a correction, and if no crossing qualifies the answer is 0."
+  },
+  {
+    "domain": 56,
+    "index": 1,
+    "question": "Add up the fares, in cents, of each vessel over all of its crossings, every status and terminal included and negative fares counted as written. Then take the average of these vessel totals across all vessels. How many vessels have a total strictly above that average? A vessel exactly at the average does not count, and with no crossing at all the answer is 0."
+  },
+  {
+    "domain": 56,
+    "index": 2,
+    "question": "Take the latest crossing day found anywhere in our records. Over the 30 days ending on that day, that day itself and the 29 days before it included, what do the fares of Saltmarsh crossings add up to, in cents, leaving out Cancelled crossings? Negative fares count as written, and if nothing qualifies the answer is 0."
+  },
+  {
+    "domain": 56,
+    "index": 3,
+    "question": "First work out the average fare per crossing, in cents, over all Delayed crossings, using the exact average without rounding. Then tell me how many crossings of any status, at any terminal, have a fare strictly above that average. If there is no Delayed crossing at all, the answer is 0."
+  },
+  {
+    "domain": 56,
+    "index": 4,
+    "question": "On average, how many minutes did our On time crossings out of Kestrel take from departure to arrival?"
+  }
+]
