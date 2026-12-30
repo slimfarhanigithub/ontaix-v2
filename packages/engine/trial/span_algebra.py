@@ -642,7 +642,9 @@ class _Checker:
             joined = {t for _, t in pairs}
             _need(
                 any(set(k) <= joined for k in other.keys),
-                "an inner or left join needs a step unique on its columns",
+                "an inner or left join needs a step unique on its columns; for pairs of rows that share "
+                'a value, cross the step with itself ({"cross": [S, {"source": S, "suffix": "_b"}]}) and '
+                "keep the pairs that share it with a filter",
             )
             added = tuple((n, k) for n, k in other.out if n not in joined)
             for n, _ in added:

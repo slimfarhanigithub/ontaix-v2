@@ -213,10 +213,12 @@ def test_a_target_that_refuses_ends_the_position_with_its_own_text() -> None:
 
 
 def test_the_algebra_request_and_the_earlier_ones() -> None:
-    # The module's route drafts under "algebra"; a path built without a request under "periods".
+    # The module's route and a path built without a request draft under "algebra"; "periods" is
+    # chosen by name.
     assert span_draft_path._SAVED.naming == "algebra"
     assert span_draft_path._SAVED.repair and span_draft_path._SAVED.compiler is compile_algebra
-    assert Path(span_draft_path._SAVED.model).naming == "periods"
+    assert Path(span_draft_path._SAVED.model).naming == "algebra"
+    assert Path(span_draft_path._SAVED.model, naming="periods").compiler is not compile_algebra
     question = "How many treatments are there?"
     algebra = span_draft_prompt.draft(question, TEXTILE, "none", "algebra")
     system, user = (m["content"] for m in algebra["messages"])
@@ -228,7 +230,7 @@ def test_the_algebra_request_and_the_earlier_ones() -> None:
         and "colour_note: free text" not in periods["messages"][1]["content"]
     )
     assert len(system) < len(periods["messages"][0]["content"])
-    assert Path(lambda body: None).naming == "periods"
+    assert Path(lambda body: None).naming == "algebra"
 
 
 def test_a_condition_inside_an_aggregate_gives_every_member_a_value() -> None:

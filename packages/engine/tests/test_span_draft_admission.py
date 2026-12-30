@@ -61,7 +61,7 @@ def test_the_screen_admits_every_statement_that_matches_no_step_with_another() -
         ("development", "admitted"): 535,
         ("development", "refused"): 21,
         ("fresh", "admitted"): 41,
-        ("repair", "admitted"): 15,
+        ("repair", "admitted"): 14,
         ("repair", "refused"): 1,
         ("form", "aggregate"): 443,
         ("form", "one row"): 133,

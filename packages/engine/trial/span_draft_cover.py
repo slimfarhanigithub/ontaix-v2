@@ -300,6 +300,9 @@ def uncovered(question: str, release: Release, features: Features) -> tuple[str,
         if not calendar and not any(_inside(d, first, last) for d in plan_days):
             out.append(f"day: the period {first} to {last} is named and not used")
     for d in plan_days:
+        # 1 January and 31 December of a year the question names are that year written as a day.
+        if d[5:] in ("01-01", "12-31") and int(d[:4]) in numbers:
+            continue
         if not any(_near(d, day) for day in days) and not any(_inside(d, a, b) for a, b in windows):
             out.append(
                 f"dated: the plan writes the day {d}, which the question does not give; a day counted "

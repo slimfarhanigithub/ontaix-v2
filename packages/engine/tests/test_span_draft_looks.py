@@ -79,7 +79,7 @@ class Calls:
 def test_the_second_look_of_the_default_request_asks_for_the_words_that_differ() -> None:
     assert LOOKS == ("algebra", "periods", "looks")
     model = Calls(TOP, TIE, '{"same": true}')
-    assert Path(model, CHOSEN).decide(COSTLIEST, payload(_plan(TOP)), TEXTILE).kind == "sql"
+    assert Path(model, CHOSEN, naming="periods").decide(COSTLIEST, payload(_plan(TOP)), TEXTILE).kind == "sql"
     first, again = model.bodies
     assert again == span_draft_prompt.recheck_clause(first, TIE)
     assert again["messages"][:3] == span_draft_prompt.recheck(first, TIE)["messages"][:3]
@@ -103,7 +103,9 @@ def test_the_draft_and_the_comparison_of_looks_are_those_of_spans() -> None:
 
 def test_a_tie_rule_the_question_does_not_address_is_no_difference() -> None:
     again = '{"same": false, "clause": "then treatment_id ascending", "difference": "a tie rule"}'
-    found = Path(Calls(TOP, TIE, again), CHOSEN).outcome(COSTLIEST, payload(_plan(TOP)), TEXTILE)
+    found = Path(Calls(TOP, TIE, again), CHOSEN, naming="periods").outcome(
+        COSTLIEST, payload(_plan(TOP)), TEXTILE
+    )
     assert found.kind == "sql" and found.reasons == ()
     # Under "spans" the same reply keeps the refusal.
     spans = Path(Calls(TOP, TIE, again), CHOSEN, naming="spans")
@@ -115,7 +117,10 @@ def test_a_tie_rule_the_question_does_not_address_is_no_difference() -> None:
         COSTLIEST + " Ties go to the first identifier.",
     ):
         model = Calls(TOP, TIE, again)
-        assert Path(model, CHOSEN).decide(asked, payload(_plan(TOP)), TEXTILE).kind == "blocked", asked
+        assert (
+            Path(model, CHOSEN, naming="periods").decide(asked, payload(_plan(TOP)), TEXTILE).kind
+            == "blocked"
+        ), asked
 
 
 def test_the_0_of_a_day_count_the_question_does_not_address_is_no_difference() -> None:
@@ -125,13 +130,18 @@ def test_the_0_of_a_day_count_the_question_does_not_address_is_no_difference() -
         "0 when the second day is before the first",
     ):
         again = json.dumps({"same": False, "clause": clause, "difference": "a floor at 0"})
-        found = Path(Calls(DAYS, FLOOR, again), CHOSEN).decide(LONGEST, payload(_plan(DAYS)), TEXTILE)
+        found = Path(Calls(DAYS, FLOOR, again), CHOSEN, naming="periods").decide(
+            LONGEST, payload(_plan(DAYS)), TEXTILE
+        )
         assert found.kind == "sql", clause
     # A question that speaks of a day before another addresses it.
     again = '{"same": false, "clause": "(0 when the second day is before the first)", "difference": "x"}'
     asked = LONGEST + " A last day before the first counts as a negative span."
     assert (
-        Path(Calls(DAYS, FLOOR, again), CHOSEN).decide(asked, payload(_plan(DAYS)), TEXTILE).kind == "blocked"
+        Path(Calls(DAYS, FLOOR, again), CHOSEN, naming="periods")
+        .decide(asked, payload(_plan(DAYS)), TEXTILE)
+        .kind
+        == "blocked"
     )
 
 
@@ -151,7 +161,7 @@ def test_any_other_difference_keeps_the_refusal() -> None:
         None,
     ):
         model = Calls(TOP, TIE, again)
-        held = Path(model, CHOSEN).decide(COSTLIEST, payload(_plan(TOP)), TEXTILE)
+        held = Path(model, CHOSEN, naming="periods").decide(COSTLIEST, payload(_plan(TOP)), TEXTILE)
         assert held.kind == "blocked" and len(model.bodies) == 2, again
 
 
@@ -161,7 +171,7 @@ def test_no_more_calls_under_looks() -> None:
     model = Calls(TOP, TIE, again)
     nested = '{"plan": {"steps": []}, "answer": ["from", "rows", ["count"]], "empty": 0}'
     # Draft, repair turn and comparison: no call is left for the second look.
-    Path(model, CHOSEN, repair=True).decide(COSTLIEST, payload(nested), TEXTILE)
+    Path(model, CHOSEN, repair=True, naming="periods").decide(COSTLIEST, payload(nested), TEXTILE)
     compared = [b for b in model.bodies if b["max_completion_tokens"] == span_draft_prompt.SAME_TOKENS]
     assert len(model.bodies) == 2 and len(compared) == 1
 
@@ -215,7 +225,7 @@ def test_a_number_of_days_from_the_later_day_to_the_earlier_one_is_refused_under
         for how in ("gap", "both"):
             compiled = compile_plan(_lagged(fn, direction, ends, how), catalog(TEXTILE))
             assert compiled.features.backward, (fn, direction, ends, how)
-            found = Path(Calls(TOP, TIE, None), CHOSEN).refusals(LAGGED, TEXTILE, compiled)
+            found = Path(Calls(TOP, TIE, None), CHOSEN, naming="periods").refusals(LAGGED, TEXTILE, compiled)
             assert [w for w in found if w.startswith("backward:")], (fn, direction, ends)
             # Earlier requests keep their rules.
             spans = Path(Calls(TOP, '{"same": true}', None), CHOSEN, naming="spans")
@@ -234,5 +244,7 @@ def test_a_number_of_days_from_the_earlier_day_to_the_later_one_stands() -> None
     # A question that speaks of a day before another may ask for a number below 0.
     compiled = compile_plan(_lagged("lag", "desc", ["other_day", "treatment_day"]), catalog(TEXTILE))
     asked = "Counting a day before the next one as negative, " + LAGGED[0].lower() + LAGGED[1:]
-    found = Path(Calls(TOP, '{"same": true}', None), CHOSEN).refusals(asked, TEXTILE, compiled)
+    found = Path(Calls(TOP, '{"same": true}', None), CHOSEN, naming="periods").refusals(
+        asked, TEXTILE, compiled
+    )
     assert not [w for w in found if w.startswith("backward:")]

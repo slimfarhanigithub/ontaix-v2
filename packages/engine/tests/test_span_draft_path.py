@@ -62,7 +62,7 @@ ONE = {
     "Y": (42, 41, 0, 1, 0, 0, 0, 0, 0),
     "F2": (36, 34, 0, 2, 0, 0, 0, 0, 0),
     "Q": (30, 26, 0, 4, 0, 4, 4, 0, 0),
-    "R": (42, 40, 0, 2, 0, 8, 8, 0, 0),
+    "R": (42, 41, 0, 1, 0, 8, 8, 0, 0),
 }
 ONE_MENDED = {
     **ONE,
@@ -85,7 +85,7 @@ GUARDED = {
     "F2": (36, 31, 0, 5, 0, 0, 0, 0, 0),
     "P": (44, 43, 0, 1, 0, 8, 8, 0, 0),
     "Q": (30, 24, 0, 6, 0, 4, 4, 0, 0),
-    "R": (42, 40, 0, 2, 0, 8, 8, 0, 0),
+    "R": (42, 41, 0, 1, 0, 8, 8, 0, 0),
     "S": (42, 40, 0, 2, 0, 8, 8, 0, 0),
     "T": (28, 24, 0, 4, 0, 0, 0, 0, 0),
     "L": (7, 7, 0, 0, 0, 3, 3, 0, 0),
@@ -125,7 +125,7 @@ COMPARISON_REFUSES = ("S1-20",)
 # Every question whose first reply went back to the model once, with what the reply to that turn
 # is.
 INVALID = ("F53b-1", "H53a-2", "K51a-4", "F2c-6", "P1-4", "R2-25", "S2-11", "T-10")
-REFUSED_BY_A_RULE = ("E93-5", "F52b-4", "Y52-14", "F2c-9", "Q-7", "Q-9", "Q-11", "Q-16", "R2-14")
+REFUSED_BY_A_RULE = ("E93-5", "F52b-4", "Y52-14", "F2c-9", "Q-7", "Q-9", "Q-11", "Q-16")
 REPAIRED = {
     "E93-5": "plan",
     "F52b-4": "exact",
@@ -140,7 +140,6 @@ REPAIRED = {
     "Q-9": "exact",
     "Q-11": "exact",
     "Q-16": "exact",
-    "R2-14": "exact",
     "R2-25": "exact",
     "S2-11": "exact",
     "T-10": "invalid",
@@ -218,10 +217,10 @@ def test_no_calculation_of_any_set_is_answered_with_a_missing_fact() -> None:
     compared = [name for name in COMPARED if name != "S"]
     for table, names, figures in (
         (UNGUARDED, development, (562, 550, 4, 8, 0, 223, 221, 0, 2)),
-        (ONE, development, (562, 545, 1, 16, 0, 223, 221, 1, 1)),
+        (ONE, development, (562, 546, 1, 15, 0, 223, 221, 1, 1)),
         (ONE_MENDED, development, (562, 559, 1, 2, 0, 223, 221, 1, 1)),
         (ONE_MENDED, compared, (288, 285, 1, 2, 0, 62, 61, 1, 0)),
-        (GUARDED, compared, (288, 265, 1, 22, 0, 62, 61, 1, 0)),
+        (GUARDED, compared, (288, 266, 1, 21, 0, 62, 61, 1, 0)),
         (MENDED, compared, (288, 277, 1, 10, 0, 62, 61, 1, 0)),
     ):
         assert tuple(sum(table[name][i] for name in names) for i in range(9)) == figures
@@ -294,8 +293,8 @@ def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
     mended = next(c for c in sets()["O2"] if c.key == "O2-12")
     release = RELEASES[mended.release]
     first = SAVED(span_draft_prompt.draft(mended.question, release, naming="records"))
-    assert Path(SAVED, CHOSEN).decide(mended.question, first, release).kind == "invalid"
-    decision = Path(SAVED, CHOSEN, repair=True).decide(mended.question, first, release)
+    assert Path(SAVED, CHOSEN, naming="periods").decide(mended.question, first, release).kind == "invalid"
+    decision = Path(SAVED, CHOSEN, repair=True, naming="periods").decide(mended.question, first, release)
     assert decision.kind == "sql" and judge(decision.sql or "", mended) == "exact"
 
 
@@ -317,13 +316,15 @@ def test_the_module_runs_the_chosen_checks_on_the_saved_replies() -> None:
 def test_a_reply_that_is_not_exactly_one_form_is_cannot_answer_and_is_never_repaired(raw: str) -> None:
     release = RELEASES["textile"]
     assert read(raw, release).kind == "invalid"
-    decision = Path(SAVED, Checks()).decide("How many treatments are there?", payload(raw), release)
+    decision = Path(SAVED, Checks(), naming="periods").decide(
+        "How many treatments are there?", payload(raw), release
+    )
     assert decision.kind == "invalid" and decision.sql is None and not decision.missing
 
 
 def test_a_reply_cut_short_or_of_another_shape_is_incomplete() -> None:
     release = RELEASES["textile"]
-    path = Path(SAVED, Checks())
+    path = Path(SAVED, Checks(), naming="periods")
     cut = payload('{"plan": {"steps": [], "answer": ["from", "rows", ["count"]], "empty": 0}}')
     cut["choices"][0]["finish_reason"] = "length"
     for response in (None, {}, {"choices": []}, cut, "text"):
@@ -334,10 +335,13 @@ def test_a_check_without_a_saved_reply_refuses() -> None:
     release = RELEASES["textile"]
     question = "How many treatments are there, counted for this test only?"
     reply = payload('{"plan": {"steps": [], "answer": ["from", "rows", ["count"]], "empty": 0}}')
-    assert Path(SAVED, Checks()).decide(question, reply, release).kind == "sql"
-    held = Path(SAVED, CHOSEN).decide(question, reply, release)
+    assert Path(SAVED, Checks(), naming="periods").decide(question, reply, release).kind == "sql"
+    held = Path(SAVED, CHOSEN, naming="periods").decide(question, reply, release)
     assert held.kind == "blocked" and held.attempted and held.sql is None
-    assert Path(lambda body: None, Checks(second=True)).decide(question, reply, release).kind == "blocked"
+    assert (
+        Path(lambda body: None, Checks(second=True), naming="periods").decide(question, reply, release).kind
+        == "blocked"
+    )
 
 
 def test_the_checks_use_the_model_call_they_are_given() -> None:
@@ -354,13 +358,18 @@ def test_the_checks_use_the_model_call_they_are_given() -> None:
         return model
 
     only_same = Checks(same=True)
-    assert Path(says('{"same": true}'), only_same).decide(question, reply, release).kind == "sql"
+    assert (
+        Path(says('{"same": true}'), only_same, naming="periods").decide(question, reply, release).kind
+        == "sql"
+    )
     assert "portable_" not in seen[0] and "the number of rows" in seen[0] and question in seen[0]
     differs = '{"same": false, "difference": "it counts rows of every process"}'
-    assert Path(says(differs), only_same).decide(question, reply, release).kind == "blocked"
-    assert Path(says("yes"), only_same).decide(question, reply, release).kind == "blocked"
+    assert Path(says(differs), only_same, naming="periods").decide(question, reply, release).kind == "blocked"
+    assert Path(says("yes"), only_same, naming="periods").decide(question, reply, release).kind == "blocked"
     assert (
-        Path(says('{"same": true, "note": "x"}'), only_same).decide(question, reply, release).kind
+        Path(says('{"same": true, "note": "x"}'), only_same, naming="periods")
+        .decide(question, reply, release)
+        .kind
         == "blocked"
     )
 
@@ -375,7 +384,7 @@ def test_the_checks_the_platform_computes_itself_call_no_model() -> None:
     def never(body: dict) -> dict:
         raise AssertionError("a model call")
 
-    path = Path(never, ONE_CALL)
+    path = Path(never, ONE_CALL, naming="periods")
     question = "How many treatments are there?"
     assert path.decide(question, payload(VALID), release).kind == "sql"
     assert path.decide(question, payload(NESTED), release).kind == "invalid"
@@ -396,24 +405,31 @@ def test_a_reply_the_platform_cannot_use_goes_back_once_and_is_read_as_strictly(
 
         return model
 
-    assert Path(answers(VALID), Checks()).decide(question, payload(NESTED), release).kind == "invalid"
+    assert (
+        Path(answers(VALID), Checks(), naming="periods").decide(question, payload(NESTED), release).kind
+        == "invalid"
+    )
     assert not seen
-    mended = Path(answers(VALID), Checks(), repair=True).decide(question, payload(NESTED), release)
+    mended = Path(answers(VALID), Checks(), repair=True, naming="periods").decide(
+        question, payload(NESTED), release
+    )
     assert mended.kind == "sql" and len(seen) == 1
     turn = seen[0]["messages"]
-    assert turn[:2] == Path(answers(VALID), Checks()).request(question, release)["messages"]
+    assert turn[:2] == Path(answers(VALID), Checks(), naming="periods").request(question, release)["messages"]
     assert turn[2] == dict(role="assistant", content=NESTED)
     assert turn[3]["role"] == "user" and "not one of the three forms" in turn[3]["content"]
     assert "(found: answer, empty, plan)" in turn[3]["content"]
     # The reply to the turn is read exactly as a first one, and there is no second turn.
     for again in (NESTED, "SELECT 1", '{"plan": {"steps": [], "answer": 1.5}}'):
         seen.clear()
-        held = Path(answers(again), Checks(), repair=True).decide(question, payload(NESTED), release)
+        held = Path(answers(again), Checks(), repair=True, naming="periods").decide(
+            question, payload(NESTED), release
+        )
         assert held.kind == "invalid" and held.sql is None and len(seen) == 1
-    assert Path(answers(None), Checks(), repair=True).decide(question, payload(NESTED), release).kind == (
-        "invalid"
-    )
-    named = Path(answers('{"missing": "the shift"}'), Checks(), repair=True).decide(
+    assert Path(answers(None), Checks(), repair=True, naming="periods").decide(
+        question, payload(NESTED), release
+    ).kind == ("invalid")
+    named = Path(answers('{"missing": "the shift"}'), Checks(), repair=True, naming="periods").decide(
         question, payload(NESTED), release
     )
     # Under "facts" the name is trimmed of its leading determiner.
@@ -421,7 +437,10 @@ def test_a_reply_the_platform_cannot_use_goes_back_once_and_is_read_as_strictly(
     # A reply the platform can use is never sent back.
     seen.clear()
     assert (
-        Path(answers(NESTED), Checks(), repair=True).decide(question, payload(VALID), release).kind == "sql"
+        Path(answers(NESTED), Checks(), repair=True, naming="periods")
+        .decide(question, payload(VALID), release)
+        .kind
+        == "sql"
     )
     assert not seen
 
@@ -438,16 +457,18 @@ def test_a_plan_a_rule_refuses_goes_back_once_with_what_the_rule_found() -> None
         seen.append(body["messages"][-1]["content"])
         return payload(moved)
 
-    assert Path(model, ONE_CALL).decide(question, payload(written), release).kind == "blocked"
+    assert (
+        Path(model, ONE_CALL, naming="periods").decide(question, payload(written), release).kind == "blocked"
+    )
     assert not seen
-    mended = Path(model, ONE_CALL, repair=True).decide(question, payload(written), release)
+    mended = Path(model, ONE_CALL, repair=True, naming="periods").decide(question, payload(written), release)
     assert mended.kind == "sql" and "DATE_ADD('day', (0 - 29), CAST('2025-06-30' AS DATE))" in (
         mended.sql or ""
     )
     assert len(seen) == 1 and "the plan writes the day 2025-06-01" in seen[0]
     # A plan that a rule still refuses after the turn stays refused.
     seen.clear()
-    held = Path(lambda body: payload(written), ONE_CALL, repair=True).decide(
+    held = Path(lambda body: payload(written), ONE_CALL, repair=True, naming="periods").decide(
         question, payload(written), release
     )
     assert held.kind == "blocked" and held.sql is None

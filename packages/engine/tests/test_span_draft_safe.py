@@ -199,8 +199,10 @@ def test_the_request_safe_drafts_and_compares_as_near() -> None:
         )
     compiled = compile_plan(AVERAGE, catalog(TEXTILE))
     assert span_draft_prompt.rendering(compiled, "safe") == span_draft_prompt.rendering(compiled, "near")
-    assert Path(Calls(AVERAGE)).naming == "periods"
-    assert "negative" in Path(Calls(AVERAGE), CHOSEN).cover and "negative" not in CHOSEN.cover
+    assert Path(Calls(AVERAGE)).naming == "algebra"
+    assert (
+        "negative" in Path(Calls(AVERAGE), CHOSEN, naming="periods").cover and "negative" not in CHOSEN.cover
+    )
 
 
 def test_a_gap_from_the_day_before_and_a_written_negative_example_are_read() -> None:

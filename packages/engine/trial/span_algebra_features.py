@@ -83,6 +83,8 @@ class _Reader:
         # first position is kept; and the picks taken back.
         self.pending: dict[tuple[str, str], list[int]] = {}
         self.dropped: set[int] = set()
+        # The shifts by whole years whose day is read only through its year.
+        self.yearly_shifts: set[int] = set()
 
     def read(self) -> Features:
         for step in self.plan.steps:
@@ -588,6 +590,10 @@ class _Reader:
         if op == "their":
             return
         self.f.ops.add({"is_undefined": "null"}.get(op, op))
+        if op == "year" or (op == "period_start" and x.param[0] == "year"):
+            inner = x.args[0]
+            if inner.op == "add_months" and _whole_years(inner.args[1]):
+                self.yearly_shifts.add(id(inner))
         quiet = op in ("eq", "ne", "lt", "le", "gt", "ge", "in", "between") and any(
             a.op in _PARTS for a in x.args
         )
@@ -616,7 +622,9 @@ class _Reader:
                 self.f.ends.add("both")
         if op == "months_between":
             self.f.months.add(str({"end": "clamped"}.get(x.param[0], x.param[0])))
-        if op == "add_months":
+        if op == "add_months" and id(x) not in self.yearly_shifts and not _first_of_month(x.args[0]):
+            # A day 1 of a month exists in every month, and a shift by whole years read only
+            # through its year is the same year whichever day the month reached lacks.
             self.f.shifts.add(str({"end": "clamped"}.get(x.param[0], x.param[0])))
         if op in ("div", "percent") and x.param[0] != "exact" and not self.never_negative(x, s):
             self.f.rounded.append(f"({op} of {', '.join(_names(x)) or 'written numbers'}, {x.param[0]})")
@@ -711,6 +719,22 @@ def _leaves(x: X) -> list[X]:
     if not x.args or not any(isinstance(a, X) for a in x.args):
         return [x]
     return [leaf for a in x.args if isinstance(a, X) for leaf in _leaves(a)]
+
+
+def _whole_years(n: X) -> bool:
+    return (
+        n.op == "lit"
+        and isinstance(n.args[0], int)
+        and not isinstance(n.args[0], bool)
+        and n.args[0] % 12 == 0
+    )
+
+
+def _first_of_month(d: X) -> bool:
+    """Whether a day is always the first day of its month."""
+    if d.op == "period_start":
+        return d.param[0] in ("month", "quarter", "year")
+    return d.op == "lit" and isinstance(d.args[0], date) and d.args[0].day == 1
 
 
 def _first_positions(cond: X) -> list[str]:
