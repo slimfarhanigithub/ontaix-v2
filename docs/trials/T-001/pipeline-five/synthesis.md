@@ -3027,3 +3027,24 @@ The developer audited the plan language against analytical SQL and measured the 
 What the 29 refused right plans have in common is silence, not wording: a question about the largest count says nothing of members with no record, because they cannot win unless no member has one; an average of a field that is never below 0 in reality says nothing of rounding below 0. Two directions follow, both measurable on saved replies at no cost: a proof per plan that the two readings of `groups` give the same figure except in the empty case, with that case handled by the plan; and a fact of the release that a numeric field is never below 0. The second is a fact of the model that a person approves, so it is a matter for the release contract and not for the trial alone.
 
 The limit of this measure: saved material cannot show how a mechanism would do on wordings no reader has met, which is what cost three questions in the fourteenth run. No measure made on spent banks forecasts that.
+
+### Draft 54 and the decision to run a fifteenth comparison
+
+Draft 54 (`733dc6b`) holds two changes with no change of the request. A new module proves, as a property of the plan, when a pick of the member with the largest count gives the same answer whether members without a record take part with 0 or take no part, the case of no record at all included; where it proves it, the rule `groups` no longer refuses on a silent question. A match of rows of the same key within a span of days is written for Trino as a count over a frame of days. One comparison call was drawn, EUR 0.002.
+
+| Measure on saved replies, harness screen | Draft 53 | Draft 54 |
+|---|---|---|
+| Banks seven to fourteen, of 120 | 111 | 113 |
+| Fifteenth bank | 14 | 14 |
+| Twelfth, thirteenth and fourteenth banks, replay | 14, 14 and 13 | 15, 14 and 13 |
+| Mutants admitted | 0 | 0 |
+| Wrong plans admitted | T-13 only | T-13 only |
+| Proof, agree and disagree | 2,262 and 0 | 2,262 and 0 |
+| Right saved plans the target refuses | 11 | 5 |
+
+The proof is sound and narrow: of the 29 right plans the rules refuse on a silent question it admits one (80/3). The other 28 stay refused rightly: with no record the pick lands on a real member whose other values are not 0, or the lead is a sum, or the pick is ascending. The developer found three defects in the new frame form while building it and fixed each behind a test that failed first.
+
+| Decision | Reason |
+|---|---|
+| A fifteenth blind comparison runs on draft 54, after the orchestrator's regression and a rehearsal of the new forms on the isolated Trino | Drafts 53 and 54 corrected readers, a validation circle, a proof and two target forms, all general. Saved material cannot say whether that carries to wordings nobody has met; only a fresh bank can. The run costs about EUR 0.6 of the EUR 3.4 left. This reverses the line above that promised no run: the changes of approach are withdrawn, so the remaining budget has no better use than a measure |
+| The expectation is stated before the run: 9 to 11 | Five runs in a row gave 9 to 10. A higher forecast has no evidence behind it |
