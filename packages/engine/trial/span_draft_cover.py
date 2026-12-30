@@ -221,11 +221,12 @@ _EVERY_YEAR = re.compile(
     r"(?i)\b(?:a|any|each)\s+year\s+(?:with\s+(?:no|none|nothing)|without)\b"
     r"|\bevery\s+(?:one\s+of\s+the\s+\w+\s+)?years?\b|\beach\s+of\s+(?:these|the)\s+(?:\w+\s+)?years\b"
 )
-# Words that say how a value below 0 is rounded.
+# Words that say how a value below 0 is rounded: a verb of rounding (round, truncate, or the verb
+# cut, never a word that begins with it) and a direction or a written negative example.
 _NEGATIVE_ROUNDING = re.compile(
-    r"(?i)\bround\w*\b(?:[^.?!;]|(?<=\d)\.(?=\d)){0,120}(?:\b(?:negative|below\s+zero|less\s+than\s+zero|minus|towards?\s+zero|"
-    r"away\s+from\s+zero|towards?\s+the\s+(?:lower|higher|smaller|larger))\b|(?<![\w-])[-\u2212]\d)"
-    r"|\b(?:negative|below\s+zero|less\s+than\s+zero)\b(?:[^.?!;]|(?<=\d)\.(?=\d)){0,120}\bround\w*"
+    r"(?i)\b(?:round\w*|truncat\w*|cut|cuts)\b(?:[^.?!;]|(?<=\d)\.(?=\d)){0,120}(?:\b(?:negative|below\s+zero|less\s+than\s+zero|"
+    r"minus|towards?\s+zero|away\s+from\s+zero|towards?\s+the\s+(?:lower|higher|smaller|larger))\b|(?<![\w-])[-\u2212]\d)"
+    r"|\b(?:negative|below\s+zero|less\s+than\s+zero)\b(?:[^.?!;]|(?<=\d)\.(?=\d)){0,120}\b(?:round|truncat)\w*"
 )
 _NOT_NOUNS = frozenset({"name", "code", "id", "day", "cents"})
 # Up to two words; the words that say a group has no record; the rest of its clause; a negation.

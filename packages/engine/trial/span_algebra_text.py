@@ -129,9 +129,16 @@ class _Text:
                 match += f" where {self.x(op.cond)}"
             if op.join == "left":
                 cols = ", ".join(n for n, _ in op.added) or "none"
+                where = f" where {self.x(op.cond)}" if op.cond is not None else ""
+                if not op.pairs:
+                    # A step of at most one row, read on every row.
+                    return (
+                        f"give each row the columns {cols} of the one row of step {op.step}{where} "
+                        "(undefined where it has none)"
+                    )
                 return (
                     f"give each row the columns {cols} of the row of step {op.step} that has the same "
-                    f"{same} (undefined where there is none)"
+                    f"{same}{where} (undefined where there is none)"
                 )
             if op.join == "inner":
                 cols = ", ".join(n for n, _ in op.added) or "none"

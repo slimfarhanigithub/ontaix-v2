@@ -224,6 +224,29 @@ def test_a_gap_from_the_day_before_and_a_written_negative_example_are_read() -> 
     assert [w for w in uncovered(dated, TEXTILE, signed.features) if w.startswith("negative:")]
 
 
+def test_a_truncation_or_a_cut_towards_zero_says_how_a_value_below_0_is_rounded() -> None:
+    signed = compile_plan(
+        one([], ["round", ["from", "rows", ["avg", "dye_cost_cents"]], "floor"]), catalog(TEXTILE)
+    )
+    for said in (
+        "What is the average dye cost, keeping the whole cents and truncating toward zero?",
+        "What is the average dye cost, truncated (so 250.7 becomes 250 and -250.7 becomes -250)?",
+        "What is the average dye cost, cut towards zero?",
+    ):
+        assert not [w for w in uncovered(said, TEXTILE, signed.features) if w.startswith("negative:")], said
+    for silent in (
+        "What is the average dye cost? Keep the whole cents.",
+        "What is the average dye cost, truncated to whole cents?",
+        "What is the average dye cost? Cut the list to the Bleached treatments.",
+        "What is the average dye cost of the treatments before the cutoff day minus 3 days?",
+        "What is the average dye cost? The cutoff is -3 days from the last treatment.",
+        "What is the average dye cost per cutting board, with credits minus their fee?",
+        "What is the average dye cost per cutting board, -3 for each credit?",
+    ):
+        (found,) = [w for w in uncovered(silent, TEXTILE, signed.features) if w.startswith("negative:")]
+        assert UNSAID in found, silent
+
+
 def test_an_average_of_listed_groups_as_a_sum_over_a_count_is_an_average_across_groups() -> None:
     # A draft of set G6 averaged the wings as the sum of their counts over the number of wings: the
     # number of listed wings is the divisor, every wing at 0 included.

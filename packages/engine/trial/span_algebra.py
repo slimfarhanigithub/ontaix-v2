@@ -356,6 +356,15 @@ def _first_positions(cond: X) -> list[str]:
     return []
 
 
+def _many(name: str, keys: tuple[tuple[str, ...], ...]) -> str:
+    """What a plan whose answer reads a step of many rows is told."""
+    held = f"one row per {', '.join(keys[0])}" if keys else "any number of rows"
+    return (
+        f"the answer must read a step of at most one row; step {name} holds {held}: "
+        'end it with {"group": [], "agg": {...}}'
+    )
+
+
 def _need(ok: object, why: str) -> None:
     if not ok:
         raise AlgebraError(why)
@@ -376,6 +385,7 @@ class _Checker:
         self.cat = cat
         self.text_fields = text_fields
         self.steps: dict[str, Step] = {}
+        self.written: set[str] = set()  # the names of every step of the plan
         self.uses: set[str] = set()
         self.nodes = 0
         self.depth = 0
@@ -387,6 +397,7 @@ class _Checker:
         _need({"steps", "answer"} <= set(plan) <= {"steps", "answer", "empty"}, "unknown key in the plan")
         steps = plan["steps"]
         _need(isinstance(steps, list) and 0 < len(steps) <= MAX_STEPS, "a plan has 1 to 40 steps")
+        self.written = {s["name"] for s in steps if isinstance(s, dict) and isinstance(s.get("name"), str)}
         for step in steps:
             self.step(step)
         answer = plan["answer"]
@@ -398,7 +409,7 @@ class _Checker:
         last = self.steps.get(answer["step"]) if isinstance(answer["step"], str) else None
         _need(last is not None, "the answer names a step")
         assert last is not None
-        _need(() in last.keys, "the answer reads a step of at most one row")
+        _need(() in last.keys, _many(answer["step"], last.keys))
         kinds = dict(last.out)
         _need(answer["column"] in kinds, "the answer names a column of its step")
         _need(kinds[answer["column"]] == INT, "the answer is a whole number")
@@ -606,6 +617,12 @@ class _Checker:
             "group", items=tuple(done), columns=tuple(names), out=tuple(out.items()), keys=(tuple(names),)
         )
 
+    def later(self, name: object) -> str:
+        """What a join to a step not yet written is told."""
+        if isinstance(name, str) and name in self.written:
+            return f"step {name} is written after this step: a join reads a step written before it"
+        return f"{name} is no step: a join reads a step written before it"
+
     def join(self, spec: object, cols: dict[str, str], out: Columns, keys: tuple[tuple[str, ...], ...]) -> Op:
         _need(
             isinstance(spec, dict)
@@ -614,7 +631,7 @@ class _Checker:
         )
         assert isinstance(spec, dict)
         other = self.steps.get(spec["step"]) if isinstance(spec["step"], str) else None
-        _need(other is not None, "a join names an earlier step")
+        _need(other is not None, self.later(spec["step"]))
         assert other is not None
         kind = spec["kind"]
         _need(kind in KINDS, "a join is inner, left, semi, anti or mark")

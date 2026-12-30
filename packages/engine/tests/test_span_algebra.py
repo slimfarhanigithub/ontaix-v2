@@ -552,3 +552,37 @@ def test_a_bad_or_missing_column_is_named_with_where_it_is() -> None:
     )
     with pytest.raises(AlgebraError, match="k is a column of s, not of this step"):
         check(later, catalog(TEXTILE))
+
+
+def test_a_plan_that_answers_from_many_rows_or_joins_a_later_step_is_told_what_to_do() -> None:
+    cat = catalog(TEXTILE)
+    many = {
+        "steps": [
+            {"name": "per_house", "from": "rows", "do": [{"group": ["dye_house"], "agg": {"n": ["count"]}}]}
+        ],
+        "answer": {"step": "per_house", "column": "n"},
+    }
+    with pytest.raises(AlgebraError) as found:
+        check(many, cat)
+    assert str(found.value) == (
+        "the answer must read a step of at most one row; step per_house holds one row per dye_house: "
+        'end it with {"group": [], "agg": {...}}'
+    )
+    later = {
+        "steps": [
+            {
+                "name": "c",
+                "from": "rows",
+                "do": [{"join": {"step": "d", "kind": "semi", "on": [["batch_id", "batch_id"]]}}],
+            },
+            {"name": "d", "from": "rows", "do": [{"distinct": ["batch_id"]}]},
+        ],
+        "answer": {"step": "d", "column": "batch_id"},
+    }
+    with pytest.raises(AlgebraError) as found:
+        check(later, cat)
+    assert str(found.value) == "step d is written after this step: a join reads a step written before it"
+    unknown = dict(later, steps=later["steps"][:1])
+    with pytest.raises(AlgebraError) as found:
+        check(unknown, cat)
+    assert str(found.value) == "d is no step: a join reads a step written before it"

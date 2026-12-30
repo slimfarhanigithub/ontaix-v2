@@ -291,3 +291,49 @@ def test_a_count_of_rows_less_1_is_never_below_0() -> None:
     signed = {"derive": {"pairs": ["div", ["sub", "k", 3], 2, "floor"]}}
     plan["steps"][0]["do"][1] = signed
     assert "negative" in rules(plan, "What is the sum of half of each batch's count less 3, rounded down?")
+
+
+def test_a_left_join_on_no_columns_reads_the_one_row_of_the_other_step() -> None:
+    plan = plan_of(
+        [
+            {"name": "t", "from": "rows", "do": [{"group": [], "agg": {"total": ["count"]}}]},
+            {
+                "name": "s",
+                "from": {"list": "places"},
+                "do": [
+                    {"join": {"step": "t", "kind": "left", "on": []}},
+                    {"group": [], "agg": {"n": ["max", "total"]}},
+                ],
+            },
+        ]
+    )
+    text = compile_algebra(plan, catalog(TEXTILE)).text
+    assert "give each row the columns total of the one row of step t (undefined where it has none)" in text
+    assert "the same  " not in text and "the same (" not in text
+
+
+def test_a_left_join_with_a_condition_says_the_condition() -> None:
+    plan = plan_of(
+        [
+            {"name": "t", "from": "rows", "do": [{"group": ["dye_house"], "agg": {"total": ["count"]}}]},
+            {
+                "name": "s",
+                "from": {"list": "places"},
+                "do": [
+                    {
+                        "join": {
+                            "step": "t",
+                            "kind": "left",
+                            "on": [["dye_house", "dye_house"]],
+                            "where": ["gt", ["their", "total"], 2],
+                        }
+                    },
+                    {"group": [], "agg": {"n": ["count", ["is_undefined", "total"]]}},
+                ],
+            },
+        ]
+    )
+    text = compile_algebra(plan, catalog(TEXTILE)).text
+    assert "give each row the columns total of the row of step t that has the same dye_house where " in text
+    assert "total" in text.split("that has the same dye_house where ", 1)[1].split("(undefined")[0]
+    assert " 2" in text.split("that has the same dye_house where ", 1)[1].split("(undefined")[0]
