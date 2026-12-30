@@ -2935,3 +2935,7 @@ Four of the five losses are of the kind that cost the twelfth run: a plan that r
 | The measure of draft 52 is general: on every saved plan the checks accept, how many the target refuses, by capability, before and after | A replayed bank overstates; the count of refused right plans does not depend on one bank |
 | The comparison call, the cover rules and both screens stay as they are; no model-written SQL | The owner's rule and the project rules. The frameworks' wrong figures on this bank (one or two questions each, on witnesses) are what those checks exist to prevent |
 | A fourteenth comparison follows only if that count falls to what has no admitted form | About EUR 4 is left under the cap of 60 |
+
+### Correction: the causes of the thirteenth run
+
+The developer's diagnosis corrects the orchestrator's reading on two questions. On 81/2 the original plan is wrong (it reaches 1 November where it means 27 November, and is right on none of the nine populations), so the comparison call refused it rightly, though it named the fault imprecisely. On 82/1 the comparison confirmed the plan and the rule `groups` refused it, because the reader did not know the words "takes no part". So three losses (82/2, 82/3, 83/3) are right plans without a Trino statement, one is a reader gap, and one is a wrong plan rightly stopped. The results page, the status row and the pull request state it. Twice now the orchestrator's first reading of the losses was partly wrong; from here the results page waits for the developer's diagnosis before it names causes.

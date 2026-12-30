@@ -41,14 +41,17 @@ Nine questions were answered correctly on the primary populations by all five. S
 | 82/3, the grant of the expeditions in both of two top-ten lists | Blocked | Correct | Correct | Correct | Correct |
 | 83/3, the charges of the swimmers whose last lesson is Missed or Postponed | Blocked | Correct | Correct | Correct | Correct |
 
-Ontaix lost five calculations and showed a figure on none. The reading below is the orchestrator's first one, from the saved requests and replies; on the twelfth run that first reading was wrong on three questions, so the developer's diagnosis in the [synthesis](../pipeline-five/synthesis.md) decides.
+Ontaix lost five calculations and showed a figure on none. The causes are the developer's diagnosis after the run, from the saved requests and replies; it corrects the orchestrator's first reading on 81/2 and 82/1.
 
-- 82/3 and 83/3 were blocked on the first call. Both plans read as the question asks and match one derived step against another (the members of two top-ten lists; the row of the latest day, then of the largest identifier, per swimmer).
-- 82/1: the comparison call confirmed the plan and it was still blocked. It joins a grouping of the expeditions to a grouping of the accessions on a column of the expeditions.
-- 82/2: the first reply joined a calendar of window starts to the daily totals by a condition; the route refused that join and advised a cross, the model wrote the cross, and the target has no statement for a cross of a calendar with data.
-- 81/2: on the original, the plan finds 27 November, moves to the Sunday and ends 27 days later, and the comparison call refused it, stating a difference the plan does not have. On the repeat the plan used fixed day offsets that are a day off in leap years, and the comparison refused it rightly.
+| Question | Cause |
+|---|---|
+| 82/3 | The plan is right. It matches the members of two top-ten lists of one step; the Trino target had no statement for it |
+| 83/3 | The plan is right. It finds the latest row per swimmer by a chain of matches between derived steps; the target had no statement for it |
+| 82/2 | The first reply joined a calendar of window starts to the daily totals by a condition; the route refused that join and advised a cross; the model wrote the cross, and the target had no statement for a cross of a calendar with data |
+| 82/1 | The plan is right and the comparison call confirmed it. The rule `groups` refused it: the reader did not know the words "a biome with no expedition takes no part" |
+| 81/2 | The plan is wrong and was rightly refused, on the original and on the repeat. On the original it reaches 1 November where it means 27 November, and is right on none of the nine populations; on the repeat it uses fixed day offsets that are a day off in leap years |
 
-Four of the five losses are again plans that match derived steps with each other and get no statement from the Trino target, although the frameworks' statements for the same questions pass the same screen. The twelfth run lost the same way.
+Three of the five losses are right plans that match derived steps with each other and get no statement from the Trino target, although the frameworks' statements for the same questions pass the same screen. The twelfth run lost the same way. One loss is a wording the question reader did not know, and one is a wrong plan that the checks stopped; two frameworks showed a wrong figure on that question.
 
 Stability on the three repeats: Ontaix gives the same outcome on all three, correct twice on 83/2 and blocked twice on 81/2 and 82/2.
 
