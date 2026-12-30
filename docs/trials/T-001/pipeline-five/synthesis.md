@@ -3014,3 +3014,16 @@ Draft 53 (`b58f60a`) holds the four corrections decided above. The reader of the
 The replay of the fourteenth bank at 13 is no blind result and, by the record of five runs, no forecast of the next bank. The two questions it still loses are the square root (84/1) and the model's "cannot" on 85/2.
 
 One residual risk the orchestrator notes on the `years` reader: a question that puts the years that compete inside a run of row qualifiers would no longer be read as "every year". The mutants and the wrong-plan set show no such case admitted, and the comparison call still checks the plan against the question.
+
+### The two changes of approach, measured before any spend
+
+The developer audited the plan language against analytical SQL and measured the quote mechanism in shadow, with no model call. Both proposals of the section above are withdrawn as ways to the frameworks' score.
+
+| Proposal | Finding | Decision |
+|---|---|---|
+| Grow the plan language against analytical SQL | Of the 23 losses of the last four blind runs whose causes are established, a missing operation explains one (the square root of 84/1). Absolute value, rounding modes, ranks, gaps and islands and multi-key lists exist; median, percentile and coverage of ranges can be composed. Missing and asked once each: the square root, and a window over a span of days (72/2 and six saved plans still refused) | Not a programme. The window over a span of days can be built as a target form with no change of the request; the square root needs a line of the request and a redraw, and waits |
+| The model quotes the question's words that settle a reading | With every sentence and clause of each question tried as a quote, under the readers themselves as the grammar, no right plan among the 29 that a rule refuses today is unlocked, and two wrong plans are: the word "inclusive" cut out of a date range reads as both end days counted. A quote judged alone loses the context the readers depend on; judged in context it is the present reader | Dropped. It cannot be made sound and still read more than the readers |
+
+What the 29 refused right plans have in common is silence, not wording: a question about the largest count says nothing of members with no record, because they cannot win unless no member has one; an average of a field that is never below 0 in reality says nothing of rounding below 0. Two directions follow, both measurable on saved replies at no cost: a proof per plan that the two readings of `groups` give the same figure except in the empty case, with that case handled by the plan; and a fact of the release that a numeric field is never below 0. The second is a fact of the model that a person approves, so it is a matter for the release contract and not for the trial alone.
+
+The limit of this measure: saved material cannot show how a mechanism would do on wordings no reader has met, which is what cost three questions in the fourteenth run. No measure made on spent banks forecasts that.
