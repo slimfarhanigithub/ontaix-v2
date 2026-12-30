@@ -2845,3 +2845,55 @@ One development draw of the same bank under `algebra` (EUR 0.19) gives 11 of 15 
 | The results page, the status line and the pull request state the correction; the scores stand as measured | Nothing is reported as tested that was not |
 | Draft 50: the algebra becomes the default request of the route class; the rules `dated` and `shifted` stop refusing the two cases whose meaning cannot change; the feedback for a many-to-many join names the cross | The first is what the owner asked to have tested; the others are refusals of right plans. They were found on the eleventh bank, so that bank cannot measure them |
 | The next registration states the request the native route sends, and a test checks it against the sent request text | So that a run cannot again test something other than its candidate |
+
+## The owner asks for the frameworks' score: draft 50 and a twelfth blind comparison
+
+On 30 December 2026 the owner wrote: "I want it having the same score as the others". The target of development is therefore the score the frameworks earn on the same bank (12 to 15 of 15 so far), and no longer only the floor of 12. The criteria of 28 December are unchanged.
+
+Draft 50 came in two commits. `54b9ec1` makes the algebra the default request of the route class, so every route built without a request drafts under it, stops the rules `dated` and `shifted` from refusing year bounds and shifts whose meaning cannot change, and names the cross in the feedback for a many-to-many join. About fifty test constructions that test the earlier plan language now name `periods`. This changes a default of a class other code builds; it is the interface change the owner's request of 29 December needs, and it is stated here because no one else approved it.
+
+Before freezing the twelfth study on `54b9ec1`, the harness author found that the admission screen of the comparison refused every statement of the algebra. The screen is shared by all five configurations: one SELECT, no write, only tables and columns of the release, every join on an approved relationship, no comparison that ties two physical columns outside such a relationship, and a final SELECT that is one aggregate. The algebra's Trino statements ended in a scalar subquery and joined steps freely.
+
+| Decision | Reason |
+|---|---|
+| The screen is not changed | It is the read policy of the comparison, the same for every configuration. Changing it for one configuration would weaken the test |
+| The compile target changes instead: `b2b2dce` writes a final single aggregate and writes each join in a form the policy admits (the approved relationship, a correlated lookup, EXISTS and NOT EXISTS, an uncorrelated subquery for a one-row step, a written list of pairs, a window over the same source), and refuses by capability what has no such form | A plan stays neutral; what a target cannot run under its policy is a named refusal of that target, never a statement that slips past the policy |
+| A refused plan is the outcome "cannot": scored as blocked on a calculation, with no figure | The product says what it cannot do |
+| The harness recompiles a native record with the compiler of the route it builds | `confirmed` called the compiler of the earlier plans and could not read an algebra plan. The check is as strict as before; fixed by the harness author before the freeze |
+| The twelfth registration checks the request that is sent and that the screen admits a plain native statement, before generate sends anything | The fault of the eleventh run cannot repeat |
+
+Correction of two figures given to the owner in conversation: the algebra's "11, then 14 of 15" on the spent eleventh bank were measured without the screen. With the screen the same replies give 10, and 12 after the window form. On saved replies and with the screen, `b2b2dce` gives: banks seven to fourteen 98 of 120, the eleventh bank 12 of 15, sets 72, sample 190 with one wrong figure (M3-10), mutants none admitted, wrong plans T-13 only; the proof agrees on 2,262 plans and disagrees on none. Without the screen the earlier figure for banks seven to fourteen was 116 of 120: the policy costs the target about 18 of 120 questions as the compiler stood.
+
+Incidents. The developer formatted a list of files taken from `git status` and so reformatted `trial/span_graph_check.py`, an untracked file of another orchestrator: layout only, the file was not read and cannot be restored. The developer now formats named files only. The orchestrator's first regression on `54b9ec1` ran while the developer edited the same worktree and is not counted; the regression on `b2b2dce` passed (5,474 span and 264 synth tests). One draw of set question G4-4 was lost to the new join feedback.
+
+### The twelfth comparison
+
+Candidate `b2b2dce`, registration `39c0828`, frozen `f86858d`. The first blind test of the algebra. Results in [results.md](../pipeline-sixteen/results.md).
+
+| Configuration | Correct of 15 | Questions with a wrong figure |
+|---|---|---|
+| Ontaix | 9 | 0 |
+| LangChain | 14 | 0 |
+| LlamaIndex | 13 | 1 |
+| Haystack | 14 | 0 |
+| Pydantic AI | 15 | 0 |
+
+The floor fails; the four other criteria hold. Ten blind runs: Ontaix 14, 12, 13, 12, 13, 13, 12, 9, 9, 9, with no wrong figure in 150 questions.
+
+The six losses, read by the orchestrator from the saved requests and replies:
+
+| Question | What happened |
+|---|---|
+| 78/2, 78/3, 79/2, 80/3 | Blocked on the first call. The plan reads as the question asks; the Trino target refused a join between steps (semi on three columns, semi with anti, left then a cross with a calendar bound by a one-row step, a join to a one-row step then two semi joins) |
+| 80/1 | The plan starts from the list of branches and joins the totals; the comparison confirmed it; the target refused it |
+| 79/3 | The plan read a column of the parent table from the rows; the feedback said "a bad column name" without the name or the table, and the second reply repeated the mistake |
+
+Every framework answered 78/2, 78/3, 80/1 and 80/3 with a statement the same screen admitted, and two answered 79/2. So the policy does admit a form for these calculations; the compiler does not yet write it. The loss sits in the compile target, not in the plan language or the model: five of six losses are plans that were right and could not be written.
+
+| Decision | Reason |
+|---|---|
+| Draft 51: the Trino target must write every join kind of the algebra in a form the screen admits wherever one exists (membership by IN and NOT IN with single and paired keys, lookups to a step unique on its key, a join to a one-row step, list sources, calendars bound by a one-row step), with the row evaluator as the definition of meaning and the proof at no disagreement; the feedback for a bad column names the column and where it exists | It is the cause of five and one of the six losses. The frameworks' admitted statements on the spent bank show which forms the policy accepts |
+| The screen, the cover rules, the comparison call and the tests stay as they are; no model-written SQL | The owner's rule of 29 December and the project rules |
+| A thirteenth blind comparison follows draft 51 if its screened measures on the spent banks, the twelfth included, reach the frameworks' range | About EUR 5 is left under the cap of 60; a blind run costs about EUR 0.66 |
+
+Open for the owner, not acted on: the developer's view is that the read policy itself should admit a join or a correlated comparison between two steps derived from one release table, or from tables tied by an approved relationship, when the joined side is unique on the join columns. That would change the policy for every reader and is not the trial's to decide.
