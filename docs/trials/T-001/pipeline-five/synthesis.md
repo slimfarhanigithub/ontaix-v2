@@ -3048,3 +3048,37 @@ The proof is sound and narrow: of the 29 right plans the rules refuse on a silen
 |---|---|
 | A fifteenth blind comparison runs on draft 54, after the orchestrator's regression and a rehearsal of the new forms on the isolated Trino | Drafts 53 and 54 corrected readers, a validation circle, a proof and two target forms, all general. Saved material cannot say whether that carries to wordings nobody has met; only a fresh bank can. The run costs about EUR 0.6 of the EUR 3.4 left. This reverses the line above that promised no run: the changes of approach are withdrawn, so the remaining budget has no better use than a measure |
 | The expectation is stated before the run: 9 to 11 | Five runs in a row gave 9 to 10. A higher forecast has no evidence behind it |
+
+### The fifteenth comparison
+
+Candidate `733dc6b`, registration `afd80e9`, frozen `6919368`. Results in [results.md](../pipeline-nineteen/results.md). The orchestrator's regression on the candidate passed before the run: 5,508 span and 264 synth tests.
+
+| Configuration | Correct of 15 | With witnesses | Questions with a wrong figure |
+|---|---|---|---|
+| Ontaix | 10 | 10 | 0 |
+| LangChain | 13 | 13 | 1 |
+| LlamaIndex | 14 | 14 | 0 |
+| Haystack | 14 | 14 | 2 |
+| Pydantic AI | 13 | 13 | 1 |
+
+The floor fails; the four other criteria hold. The result is inside the 9 to 11 stated before the run. Thirteen blind runs: Ontaix 14, 12, 13, 12, 13, 13, 12, 9, 9, 9, 10, 9, 10, with no wrong figure in 195 questions. On 89/1 Ontaix alone answered; the four frameworks were blocked.
+
+The rehearsal before the freeze ran 25 stand-in plans of the new forms on the isolated Trino: the target wrote 20, each admitted by the comparison's screen and equal to the evaluator on eight populations, 160 reads with no failure and no difference. It refused five. The developer read them without seeing the bank: four are refusals he intends, and the fifth, a cross with a list keyed on two columns followed by a mark join, has a sound form that needs half a day in the compiler. The orchestrator ran on the registered candidate and left that form for a later draft: a refusal gives no figure.
+
+The causes are the developer's diagnosis; the results page waited for it.
+
+| Loss | Cause | Class |
+|---|---|---|
+| 87/0 | A right plan the comparison confirmed, refused by the rule `negative`: the reader takes a direction of rounding only after "round", and the question says "truncating toward zero" | Question reader |
+| 88/1 | A right plan the comparison call refused twice | Comparison call, false refusal |
+| 88/2 | "Cannot" on the original; on the repeat a repair one name away from a right plan, and the route allows one repair | Model draw, limit of one repair |
+| 88/0 | Two replies rightly refused | Model draw |
+| 89/0 | The plan language counts no occurrences of a text | Plan language |
+
+Five losses, five classes, none of them a cause of the fourteenth run and none in the forms of drafts 53 and 54. This is the finding of the last six runs taken together: the losses do not come from one defect that a draft can remove. Each fresh bank spreads four to six losses over wordings the readers have not met, plans the comparison call misjudges, operations nobody asked for before, and draws of the model inside a budget of three calls. Each draft repaired what the last bank showed, the replays rose to 13 to 15, and the next bank returned to 9 to 10. The frameworks hold 13 to 15 because a model that writes SQL meets none of these limits, and they show a wrong figure on one or two questions in most runs because nothing checks their reading.
+
+| Decision | Reason |
+|---|---|
+| Draft 55 takes the general corrections this run showed that cost no redraw: the reader of `negative` takes "truncating" as it takes "rounding"; the rendering of a join on no columns is completed; two messages of validation say what to do. Measured on saved replies as before | Small, general, almost free |
+| No sixteenth comparison is run on draft 55 | Six runs give 9, 9, 9, 10, 9, 10. A seventh on the same approach measures nothing new, and about EUR 2.9 is left under the cap of 60 |
+| The orchestrator states its conclusion for the owner: this route keeps the property the owner's rules ask for, no wrong figure in 195 blind questions, and does not reach the frameworks' score on fresh questions by repairs of this kind. Reaching 13 to 15 needs a decision that is the owner's: either accept the lower coverage as the price of no wrong figure, or change what the route is allowed to do | The engine decision is the owner's (D-186). The trial has produced the evidence for it |
