@@ -3082,3 +3082,37 @@ Five losses, five classes, none of them a cause of the fourteenth run and none i
 | Draft 55 takes the general corrections this run showed that cost no redraw: the reader of `negative` takes "truncating" as it takes "rounding"; the rendering of a join on no columns is completed; two messages of validation say what to do. Measured on saved replies as before | Small, general, almost free |
 | No sixteenth comparison is run on draft 55 | Six runs give 9, 9, 9, 10, 9, 10. A seventh on the same approach measures nothing new, and about EUR 2.9 is left under the cap of 60 |
 | The orchestrator states its conclusion for the owner: this route keeps the property the owner's rules ask for, no wrong figure in 195 blind questions, and does not reach the frameworks' score on fresh questions by repairs of this kind. Reaching 13 to 15 needs a decision that is the owner's: either accept the lower coverage as the price of no wrong figure, or change what the route is allowed to do | The engine decision is the owner's (D-186). The trial has produced the evidence for it |
+
+### Draft 55
+
+Draft 55 is commit 20cef54 on `backend-ask-apps/span-composition`. It changes no drafting request text and is measured on saved replies. It spent EUR 0.058; the store stands at EUR 48.965.
+
+| Change | Effect |
+|---|---|
+| The reader of `negative` takes "truncate" and the verb "cut" as it takes "round", and still needs a direction or a written negative example | 87/0 is admitted and exact. "Truncated to whole cents", "cutoff ... minus 3 days" and "cutting board" stay refused, each by a test |
+| A left join on no columns is rendered as "the one row of step S" | Two saved comparisons were voided and drawn again: 88/1 now says "same", one draw and no proof of the next; 66/0 keeps its outcome |
+| A left join renders its condition | Found by the developer during the draft: the comparison judged such a join without its condition, which could admit a wrong plan. Failing test first. Inner, semi, anti and mark joins already rendered it. No saved comparison is voided |
+| Two validation messages say what to change: the answer reads a step of at most one row; a join reads a step written before it | Five saved repairs were voided and drawn again (R1-6, F3-14, G3-6, G3-10, 52/3); no outcome moved |
+
+| Measure | Draft 54 | Draft 55 |
+|---|---|---|
+| Banks 7 to 14, of 120 | 113 | 113 |
+| Fifteen, sixteen, seventeen, eighteen (replays) | 14, 15, 14, 13 | 14, 15, 14, 13 |
+| Nineteen | 10 in the blind run | 12 on replay |
+| Sets, admitted exact | 97 | 97 |
+| Sample, admitted exact | 196 | 196, M3-10 still wrong |
+| Mutants admitted | 0 | 0 |
+| Wrong plans admitted | T-13 only | T-13 only |
+| Proof | 2,262 agree, 0 disagree | 2,262 agree, 0 disagree |
+| Right saved plans the target refuses | 5 | 5 |
+
+The 12 on bank nineteen is a replay on the bank the draft was fitted to, with one redrawn comparison in it. It is no blind score, and the pattern of the earlier drafts says a fresh bank returns to 9 or 10. The three losses that stay are 88/0 (bad draws), 88/2 ("cannot") and 89/0 (no count of occurrences of a text).
+
+The orchestrator's review: ruff, the format check and pyright clean on the six changed Python files; the 58 tests of the three changed test files passed; the full regression passed, 5,512 span tests and 264 synth tests.
+
+| Decision | Reason |
+|---|---|
+| The orchestrator sent the draft back once: "cut" matched any word beginning with it, so "cutoff ... minus" would have unlocked a rounding the question says nothing about. It is narrowed to the whole words "cut" and "cuts" | A reader that loosens a rule must not admit by accident |
+| The lost condition of a left join is fixed in this draft and not a later one | It can admit a wrong plan; no wrong figure outranks the plan of the draft |
+| Left open: "round" followed within 120 characters by "minus" counts as a stated direction, so "rounded down, ... the cutoff day minus 3 days" unlocks the rule | It predates this draft and no bank has shown it wrong; narrowing it changes how saved questions read and needs its own measure |
+| Development on this route stops here until the owner decides | Draft 55 closes the list of corrections that cost no redraw. What is left (square root, count of occurrences of a text, the cross with a two-column list, a second repair) changes the request text or the call budget, and six blind runs show such repairs do not move a fresh bank. About EUR 2.8 is left under the cap of 60 |
