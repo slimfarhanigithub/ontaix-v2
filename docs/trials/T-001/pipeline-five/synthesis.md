@@ -3134,3 +3134,26 @@ The free measure came back before any build. On the present route and the saved 
 |---|---|
 | The fourth call is not built; `MAX_CALLS` stays 3; nothing was spent | About 0.3 question per bank at best, under the bar of one set before the measure |
 | Draft 56 becomes the target forms: a sound Trino and SQLite form for the right saved plans the target refuses (61/3, 75/1, 79/2 repeat, 63/3, G4-11, G9-3), or the exact reason none exists. 55/2 waits for the owner's answer on the read policy | Right plans refused by the target are the largest class left on the present route, 4 of 14 losses, and the compiler costs no model call |
+
+### Draft 56
+
+Draft 56 is commit a27fe24 on `backend-ask-apps/span-composition`. It made no model call and spent nothing. The target writes its plain forms first, as before; only where the screen refuses them does it try four rewritten forms, so no statement the target already wrote changes.
+
+| Plan | Outcome |
+|---|---|
+| G9-3 | Written and admitted exact: a cross of two steps kept by a test and grouped on no column, as a count per row summed |
+| 79/2 repeat | Written, right on 9 of 9 populations: a step that only keeps rows of a cross is read as part of its one reader. No replay counts a repeat |
+| G4-11 | Written, right on 12 of 12; then refused by the rule `groups` |
+| 75/1 | Written, right on 9 of 9; then refused by the rule `spread` |
+| 61/3, 63/3 | Still refused: every form that keeps the pairs as rows is refused by both screens |
+| 55/2 | Left for the owner's answer on the read policy |
+
+Measures that moved: sets admitted exact 97 to 98; right saved plans the target refuses 5 to 3; target refusals in the proof 10 to 6, still 2,262 agree and 0 disagree. Banks 7 to 19 and the sample are unchanged. Mutants admitted 0; wrong plans admitted T-13 only. The orchestrator's review: ruff, the format check and pyright clean on the five changed files; 118 tests of the two changed test files passed; the full regression passed, 5,519 span tests and 264 synth tests.
+
+The orchestrator had the new forms read on the isolated Trino by the QA agent, since the candidate's tests compare SQLite and the evaluator only: 59 stand-in plans, 54 written, 540 reads on ten populations, empty and one-row included, no screen failure. Five reads differ, all from one cause: where the aggregate of the first form reads a column of the first member, the statement holds it as an outer reference inside a subquery and Trino refuses it at planning. No figure comes out, but such a question would lose its read.
+
+| Decision | Reason |
+|---|---|
+| Draft 57 corrects the Trino defect, with a test that no written statement holds an aggregate of an outer reference only | A form that SQLite accepts and Trino refuses is a failed read in a comparison |
+| Draft 57 also takes the two reader misses (G4-11 in `groups`, 75/1 in `spread`), each only as a general reading with neighbours that stay refused | Both plans are right on every population and the question states the reading |
+| Every draft that adds a target form is rehearsed on the real Trino before it is called done | This defect shows the proof on SQLite is not enough |
