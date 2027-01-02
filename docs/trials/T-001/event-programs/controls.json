@@ -1,0 +1,1128 @@
+{
+  "30-00": {
+    "result": [
+      "distinct",
+      "entity"
+    ],
+    "steps": [
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v0": [
+            "at_event",
+            "first",
+            true,
+            "status"
+          ],
+          "v1": [
+            "at_event",
+            "last",
+            true,
+            "status"
+          ],
+          "v2": [
+            "at_event",
+            "first",
+            true,
+            "area"
+          ],
+          "v3": [
+            "at_event",
+            "last",
+            true,
+            "area"
+          ],
+          "v4": [
+            "count_if",
+            [
+              "eq",
+              "status",
+              [
+                "state",
+                "R"
+              ]
+            ]
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "and",
+          [
+            "eq",
+            "v0",
+            [
+              "state",
+              "C"
+            ]
+          ],
+          [
+            "eq",
+            "v1",
+            [
+              "state",
+              "K"
+            ]
+          ],
+          [
+            "ne",
+            "v2",
+            "v3"
+          ],
+          [
+            "gt",
+            "v4",
+            0
+          ]
+        ]
+      ]
+    ]
+  },
+  "30-11": {
+    "result": [
+      "count_if",
+      [
+        "eq",
+        "area",
+        [
+          "place",
+          "Maple"
+        ]
+      ]
+    ],
+    "steps": [
+      [
+        "group",
+        [
+          "day",
+          "area"
+        ],
+        {
+          "v0": [
+            "sum",
+            "units"
+          ]
+        }
+      ],
+      [
+        "window",
+        [
+          "day"
+        ],
+        {
+          "v1": [
+            "row_by",
+            [
+              "v0",
+              "desc"
+            ],
+            [
+              "area",
+              "asc"
+            ]
+          ],
+          "v2": [
+            "count"
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "and",
+          [
+            "eq",
+            "v1",
+            1
+          ],
+          [
+            "ge",
+            "v2",
+            2
+          ]
+        ]
+      ]
+    ]
+  },
+  "30-13": {
+    "result": [
+      "sum",
+      [
+        "if",
+        [
+          "gt",
+          "v2",
+          "v3"
+        ],
+        [
+          "sub",
+          "v2",
+          "v3"
+        ],
+        [
+          "sub",
+          "v3",
+          "v2"
+        ]
+      ]
+    ],
+    "steps": [
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v0": [
+            "row",
+            "asc"
+          ],
+          "v1": [
+            "row",
+            "desc"
+          ]
+        }
+      ],
+      [
+        "group",
+        [
+          "entity"
+        ],
+        {
+          "v2": [
+            "max",
+            [
+              "if",
+              [
+                "eq",
+                "v0",
+                1
+              ],
+              "units"
+            ]
+          ],
+          "v3": [
+            "max",
+            [
+              "if",
+              [
+                "eq",
+                "v1",
+                1
+              ],
+              "units"
+            ]
+          ],
+          "v4": [
+            "distinct",
+            "day"
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "ge",
+          "v4",
+          2
+        ]
+      ]
+    ]
+  },
+  "30-16": {
+    "result": [
+      "count_if",
+      [
+        "and",
+        [
+          "gt",
+          "v1",
+          0
+        ],
+        [
+          "eq",
+          "v2",
+          0
+        ]
+      ]
+    ],
+    "steps": [
+      [
+        "window",
+        [],
+        {
+          "v0": [
+            "max",
+            "day"
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "le",
+          [
+            "days",
+            "day",
+            "v0"
+          ],
+          6
+        ]
+      ],
+      [
+        "group",
+        [
+          "entity"
+        ],
+        {
+          "v1": [
+            "count_if",
+            [
+              "eq",
+              "status",
+              [
+                "state",
+                "K"
+              ]
+            ]
+          ],
+          "v2": [
+            "count_if",
+            [
+              "eq",
+              "status",
+              [
+                "state",
+                "C"
+              ]
+            ]
+          ]
+        }
+      ]
+    ]
+  },
+  "30-17": {
+    "result": [
+      "sum",
+      "v1"
+    ],
+    "steps": [
+      [
+        "group",
+        [
+          "entity",
+          "area"
+        ],
+        {
+          "v0": [
+            "count"
+          ],
+          "v1": [
+            "sum",
+            "units"
+          ]
+        }
+      ],
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v2": [
+            "max",
+            "v0"
+          ]
+        }
+      ],
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v3": [
+            "min",
+            [
+              "if",
+              [
+                "eq",
+                "v0",
+                "v2"
+              ],
+              "area"
+            ]
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "ne",
+          "area",
+          "v3"
+        ]
+      ]
+    ]
+  },
+  "30-29": {
+    "result": [
+      "count_if",
+      [
+        "gt",
+        "v0",
+        "v1"
+      ]
+    ],
+    "steps": [
+      [
+        "group",
+        [
+          "area",
+          "day"
+        ],
+        {
+          "v0": [
+            "sum",
+            "units"
+          ]
+        }
+      ],
+      [
+        "window",
+        [
+          "area"
+        ],
+        {
+          "v1": [
+            "lag",
+            "v0",
+            1
+          ]
+        }
+      ]
+    ]
+  },
+  "30-31": {
+    "result": [
+      "sum",
+      "units"
+    ],
+    "steps": [
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v0": [
+            "row",
+            "asc"
+          ]
+        }
+      ],
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v1": [
+            "at_event",
+            "first",
+            [
+              "and",
+              [
+                "eq",
+                "status",
+                [
+                  "state",
+                  "K"
+                ]
+              ],
+              [
+                "not",
+                "flag"
+              ]
+            ],
+            "v0"
+          ],
+          "v2": [
+            "at_event",
+            "first",
+            [
+              "and",
+              [
+                "eq",
+                "status",
+                [
+                  "state",
+                  "K"
+                ]
+              ],
+              [
+                "not",
+                "flag"
+              ]
+            ],
+            "area"
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "and",
+          [
+            "lt",
+            "v0",
+            "v1"
+          ],
+          [
+            "eq",
+            "area",
+            "v2"
+          ]
+        ]
+      ]
+    ]
+  },
+  "30-33": {
+    "result": [
+      "sum",
+      "units"
+    ],
+    "steps": [
+      [
+        "group",
+        [
+          "entity",
+          "units"
+        ],
+        {
+          "v0": [
+            "count"
+          ]
+        }
+      ],
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v1": [
+            "row_by",
+            [
+              "units",
+              "desc"
+            ]
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "eq",
+          "v1",
+          2
+        ]
+      ]
+    ]
+  },
+  "31-00": {
+    "grain": "detail",
+    "parent_top": [
+      "region",
+      "asc",
+      "asc",
+      3
+    ],
+    "result": [
+      "sum",
+      "units"
+    ],
+    "steps": [
+      [
+        "filter",
+        [
+          "and",
+          [
+            "eq",
+            "status",
+            [
+              "state",
+              "T"
+            ]
+          ],
+          [
+            "gt",
+            "day",
+            "opened"
+          ]
+        ]
+      ]
+    ]
+  },
+  "31-04": {
+    "grain": "detail",
+    "result": [
+      "count_if",
+      [
+        "and",
+        [
+          "eq",
+          "v2",
+          0
+        ],
+        [
+          "ne",
+          "v3",
+          "v4"
+        ]
+      ]
+    ],
+    "steps": [
+      [
+        "group",
+        [
+          "entity",
+          "day",
+          "region"
+        ],
+        {
+          "v0": [
+            "min",
+            "area"
+          ],
+          "v1": [
+            "max",
+            "area"
+          ]
+        }
+      ],
+      [
+        "group",
+        [
+          "day",
+          "region"
+        ],
+        {
+          "v2": [
+            "count_if",
+            [
+              "ne",
+              "v0",
+              "v1"
+            ]
+          ],
+          "v3": [
+            "min",
+            "v0"
+          ],
+          "v4": [
+            "max",
+            "v1"
+          ]
+        }
+      ]
+    ]
+  },
+  "31-09": {
+    "grain": "detail",
+    "result": [
+      "sum",
+      "units"
+    ],
+    "steps": [
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v0": [
+            "at_event",
+            "first",
+            [
+              "eq",
+              "status",
+              [
+                "state",
+                "T"
+              ]
+            ],
+            "day"
+          ]
+        }
+      ],
+      [
+        "derive",
+        {
+          "v1": [
+            "days",
+            "day",
+            "v0"
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "and",
+          [
+            "eq",
+            "status",
+            [
+              "state",
+              "F"
+            ]
+          ],
+          [
+            "ge",
+            "v1",
+            1
+          ],
+          [
+            "le",
+            "v1",
+            7
+          ]
+        ]
+      ]
+    ]
+  },
+  "31-13": {
+    "grain": "parent",
+    "result": [
+      "sum",
+      [
+        "sub",
+        "v1",
+        "v2"
+      ]
+    ],
+    "rollup": {
+      "v0": [
+        "sum",
+        "cents"
+      ]
+    },
+    "steps": [
+      [
+        "group",
+        [
+          "region"
+        ],
+        {
+          "v1": [
+            "max",
+            "v0"
+          ],
+          "v2": [
+            "min",
+            "v0"
+          ]
+        }
+      ]
+    ]
+  },
+  "31-18": {
+    "grain": "detail",
+    "result": [
+      "count_if",
+      [
+        "gt",
+        "v4",
+        "v5"
+      ]
+    ],
+    "steps": [
+      [
+        "group",
+        [
+          "entity",
+          "region"
+        ],
+        {
+          "v0": [
+            "count_if",
+            [
+              "eq",
+              "area",
+              [
+                "place",
+                "Copper"
+              ]
+            ]
+          ],
+          "v1": [
+            "count_if",
+            [
+              "eq",
+              "area",
+              [
+                "place",
+                "Steel"
+              ]
+            ]
+          ],
+          "v2": [
+            "count_if",
+            [
+              "eq",
+              "area",
+              [
+                "place",
+                "Zinc"
+              ]
+            ]
+          ]
+        }
+      ],
+      [
+        "derive",
+        {
+          "v6": [
+            "gt",
+            "v0",
+            0
+          ],
+          "v7": [
+            "gt",
+            "v1",
+            0
+          ],
+          "v8": [
+            "gt",
+            "v2",
+            0
+          ]
+        }
+      ],
+      [
+        "window",
+        [
+          "v6",
+          "v7",
+          "v8"
+        ],
+        {
+          "v4": [
+            "count"
+          ]
+        }
+      ],
+      [
+        "window",
+        [
+          "v6",
+          "v7",
+          "v8",
+          "region"
+        ],
+        {
+          "v5": [
+            "count"
+          ]
+        }
+      ]
+    ]
+  },
+  "31-20": {
+    "grain": "detail",
+    "result": [
+      "count_if",
+      [
+        "and",
+        [
+          "not",
+          [
+            "null",
+            "v0"
+          ]
+        ],
+        [
+          "or",
+          [
+            "null",
+            "v1"
+          ],
+          [
+            "gt",
+            "v1",
+            "v0"
+          ]
+        ]
+      ]
+    ],
+    "steps": [
+      [
+        "group",
+        [
+          "entity"
+        ],
+        {
+          "v0": [
+            "min",
+            [
+              "if",
+              [
+                "eq",
+                "status",
+                [
+                  "state",
+                  "R"
+                ]
+              ],
+              "day"
+            ]
+          ],
+          "v1": [
+            "min",
+            [
+              "if",
+              [
+                "eq",
+                "status",
+                [
+                  "state",
+                  "T"
+                ]
+              ],
+              "day"
+            ]
+          ]
+        }
+      ]
+    ]
+  },
+  "31-28": {
+    "grain": "detail",
+    "result": [
+      "count_if",
+      [
+        "eq",
+        "v0",
+        0
+      ]
+    ],
+    "steps": [
+      [
+        "group",
+        [
+          "entity"
+        ],
+        {
+          "v0": [
+            "count_if",
+            [
+              "or",
+              "flag",
+              [
+                "ne",
+                [
+                  "month",
+                  "day"
+                ],
+                [
+                  "month",
+                  "opened"
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    ]
+  },
+  "31-30": {
+    "grain": "detail",
+    "result": [
+      "count_if",
+      [
+        "and",
+        [
+          "eq",
+          "v2",
+          1
+        ],
+        [
+          "eq",
+          "v3",
+          1
+        ]
+      ]
+    ],
+    "steps": [
+      [
+        "group",
+        [
+          "day",
+          "region",
+          "entity"
+        ],
+        {
+          "v0": [
+            "sum",
+            "units"
+          ]
+        }
+      ],
+      [
+        "window",
+        [
+          "day"
+        ],
+        {
+          "v1": [
+            "max",
+            "v0"
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "eq",
+          "v0",
+          "v1"
+        ]
+      ],
+      [
+        "group",
+        [
+          "day"
+        ],
+        {
+          "v2": [
+            "count"
+          ],
+          "v3": [
+            "count_if",
+            [
+              "eq",
+              "region",
+              [
+                "zone",
+                "Heights"
+              ]
+            ]
+          ]
+        }
+      ]
+    ]
+  },
+  "31-32": {
+    "grain": "detail",
+    "result": [
+      "shared_days",
+      2
+    ]
+  },
+  "31-33": {
+    "grain": "detail",
+    "result": [
+      "distinct",
+      "entity"
+    ],
+    "steps": [
+      [
+        "group",
+        [
+          "entity",
+          "day"
+        ],
+        {
+          "v0": [
+            "sum",
+            "cents"
+          ]
+        }
+      ],
+      [
+        "window",
+        [
+          "entity"
+        ],
+        {
+          "v1": [
+            "range",
+            1,
+            1,
+            [
+              "sum",
+              "v0"
+            ]
+          ]
+        }
+      ],
+      [
+        "filter",
+        [
+          "and",
+          [
+            "gt",
+            "v0",
+            0
+          ],
+          [
+            "lt",
+            "v1",
+            0
+          ]
+        ]
+      ]
+    ]
+  },
+  "31-35": {
+    "grain": "detail",
+    "result": [
+      "count_if",
+      [
+        "eq",
+        "v0",
+        [
+          "add",
+          [
+            "days",
+            "opened",
+            "v1"
+          ],
+          1
+        ]
+      ]
+    ],
+    "steps": [
+      [
+        "filter",
+        [
+          "ge",
+          "day",
+          "opened"
+        ]
+      ],
+      [
+        "group",
+        [
+          "entity",
+          "opened"
+        ],
+        {
+          "v0": [
+            "distinct",
+            "day"
+          ],
+          "v1": [
+            "max",
+            "day"
+          ]
+        }
+      ]
+    ]
+  }
+}

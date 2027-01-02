@@ -1,6 +1,6 @@
 # Wave 0 gate · Foundations · 19 December 2026
 
-**Automated checks passed. Wave 0 remains open.** [Run 50465248711](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711) on [06d2b86](https://github.com/slimfarhanigithub/ontaix-v2/commit/06d2b8697a654743387ed3c915dd77696203331c) finished in 7 min 15 s. All 25 jobs succeeded. The [verdict](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155715890598) covers the automated checks. The engine decision and external trial remain open.
+**Automated checks passed. Wave 0 remains open.** [Run 50465248711](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711) on [06d2b86](https://github.com/slimfarhanigithub/ontaix-v2/commit/06d2b8697a654743387ed3c915dd77696203331c) finished in 7 min 15 s. All 25 jobs succeeded. The [verdict](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50465248711/job/155715890598) covers the automated checks. At the time of this run the engine decision and external trial were open. The [19 December addendum](#decision-update-19-december-2026) records the outcome of the engine decision and consent to pursue the external trial.
 
 The [previous gate on 2e34281](https://github.com/slimfarhanigithub/ontaix-v2/actions/runs/50448420859)
 also passed. This candidate includes #287 through #295. The trace now checks for copied
@@ -27,7 +27,7 @@ The Windows results are separate from the hosted totals.
 
 ## Trial decisions
 
-### Engine choice remains with the owner
+### Engine evidence at the hosted gate
 
 [T-001](../trials/T-001-engine.md) failed discovery and drafting. Neither engine met P1.
 
@@ -46,8 +46,8 @@ Native received a named discovery scope and the engines used different reasoning
 The [offline replay](../trials/T-001-engine.md#offline-replay-checks) reproduced all four corrected
 results and all 30 stored answers (#286, #289, #294). A [separate PostgreSQL check](../trials/T-001-engine.md#targeted-check-of-the-missed-join)
 found the missed type mismatch on 60,480 rows (#288). The full trial has not been rerun.
-The team recommends native with the adapter retained and a comparison on 60 questions in W3.
-Under D-186 the owner can keep and fix NVIDIA, limit it to discovery or choose native.
+The team recommended native with the adapter retained and a comparison on 60 questions in W3.
+The report offered the owner all three options under D-186.
 
 ### Outside agents still need a live trial
 
@@ -58,10 +58,24 @@ resources, PKCE and one-use codes (#276, #277, #279, #284, #290). The task callb
 needs verification on the outside platform (#281).
 
 The [consent experiment](../trials/T-004-outside-agents.md#pending-consent-on-loopback) used
-controlled sessions and authority in one process (#295). Browser sign-in, a policy for who may
-authorize the agent, explicit consent and durable evidence remain open. Part B requires the
-owner's Copilot Studio environment, sign-in and approval for a temporary public address.
+controlled sessions and authority in one process (#295). The hosted run did not exercise
+browser sign-in, an authorization policy or explicit consent on a public endpoint.
 The trial has yet to exercise `ask` or `request_action` under D-175.
+
+### Decision update, 19 December 2026
+
+The owner delegated the engine choice after the T-001 recommendation.
+[ADR 0008](../adr/0008-engine-adapter-and-trial.md) selects native for discovery,
+drafting and answerability. The original measurements and P1 failure stand.
+This update records a decision after the hosted run. The totals above cover only
+the candidate tested by that run.
+
+The owner also authorized pursuing **T-004 Part B**. A live test still needs
+an accessible Copilot Studio environment and signed-in user, a protected HTTPS
+route, a policy defining who can authorize the agent, an explicit browser decision
+on the individual request and a durable shared audit record. The local fixture's
+automatic approval must remain isolated. Verify MCP and tasks in both directions
+on the real platform before closing this trial. **Wave 0 remains open.**
 
 ### Other trials and contracts
 

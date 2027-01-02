@@ -7,8 +7,9 @@ file. Each expected figure is computed here from the truth file, never typed.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, ROUND_UP, Decimal, DecimalException, localcontext
 from typing import Any, Literal
 
 Kind = Literal["count", "rate", "amount", "refuse"]
@@ -24,31 +25,42 @@ class Question:
     sources: tuple[str, ...]
 
 
+def _one(rows: list[dict[str, Any]], **criteria: str | None) -> dict[str, Any]:
+    matches = [row for row in rows if all(row[k] == v for k, v in criteria.items())]
+    if len(matches) != 1:
+        raise ValueError("a scoring reference is missing or ambiguous")
+    return matches[0]
+
+
+def number(value: object) -> Decimal:
+    """Parse one finite decimal without accepting underscores or boolean coercion."""
+    raw = str(value)
+    if not re.fullmatch(r"-?[0-9]+(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?", raw):
+        raise ValueError("invalid trial number")
+    try:
+        return Decimal(raw)
+    except DecimalException:
+        raise ValueError("invalid trial number") from None
+
+
 def build(truth: dict[str, Any]) -> list[Question]:
-    states = {
-        (name, s["state"]): Decimal(s["records"])
-        for name, block in truth["states"].items()
-        for s in block["states"]
-    }
-    rules = {r["id"]: r for r in truth["rules"]}
-    metrics = {m["id"]: m for m in truth["metrics"]}
+    def records(concept: str, state: str) -> Decimal:
+        return number(_one(truth["states"][concept]["states"], state=state)["records"])
 
     def metric(metric_id: str, month: str, plant: str | None = None) -> Decimal:
-        for value in metrics[metric_id]["values"]:
-            if value["month"] == month and value["plant"] == plant:
-                return Decimal(value["value"])
-        raise KeyError(f"{metric_id} {month} {plant}")
+        rows = _one(truth["metrics"], id=metric_id)["values"]
+        return number(_one(rows, month=month, plant=plant)["value"])
 
     def matches(rule_id: str) -> Decimal:
-        return Decimal(rules[rule_id]["as_of"]["matches"])
+        return number(_one(truth["rules"], id=rule_id)["as_of"]["matches"])
 
-    gaps = {g["concept"]: g for g in truth["gaps"]}
-    return [
+    gaps = {name: _one(truth["gaps"], concept=name) for name in ("Payment", "Penalty claim")}
+    planned = [
         Question(
             "Q01",
             "How many purchase orders are in the state Confirmed?",
             "count",
-            states[("purchase_order", "Confirmed")],
+            records("purchase_order", "Confirmed"),
             "states.purchase_order",
             ("erp",),
         ),
@@ -56,7 +68,7 @@ def build(truth: dict[str, Any]) -> list[Question]:
             "Q02",
             "How many inbound deliveries have the status Arrived?",
             "count",
-            states[("inbound_delivery", "Arrived")],
+            records("inbound_delivery", "Arrived"),
             "states.inbound_delivery",
             ("erp",),
         ),
@@ -169,20 +181,34 @@ def build(truth: dict[str, Any]) -> list[Question]:
             ("contracts",),
         ),
     ]
+    for q in planned:
+        if q.expected is None:
+            continue
+        if q.kind == "count" and (q.expected < 0 or q.expected != q.expected.to_integral_value()):
+            raise ValueError(f"{q.id} requires a nonnegative reference count")
+        if q.kind == "rate" and (
+            not 0 <= q.expected <= 100 or q.expected.quantize(Decimal("0.1")) != q.expected
+        ):
+            raise ValueError(f"{q.id} requires a percentage from zero through 100 in tenths")
+    return planned
 
 
 def is_correct(question: Question, value: Decimal | None) -> bool:
-    """Whether a figure answers the question: exact for counts, to the cent for amounts, and to
-    the tenth of a percent for rates (a share between 0 and 1 is read as a percentage)."""
-    if question.expected is None or value is None:
+    """Compare exact counts, amounts within one cent and percentages rounded half up."""
+    target = question.expected
+    if target is None or value is None or not value.is_finite() or not target.is_finite():
         return False
     if question.kind == "count":
-        return value == question.expected
+        return value == target
     if question.kind == "amount":
-        return abs(value - question.expected) <= Decimal("0.01")
-    if question.kind == "rate":
-        return any(
-            abs(candidate.quantize(Decimal("0.1"), ROUND_HALF_UP) - question.expected) < Decimal("0.01")
-            for candidate in (value, value * 100)
-        )
+        # One cent is exactly representable. Rounding the difference away from
+        # zero cannot move an overage onto that boundary, even with long tails.
+        with localcontext(prec=28, rounding=ROUND_UP):
+            return (value - target).copy_abs() <= Decimal("0.01")
+    if question.kind == "rate" and 0 <= value <= 100:
+        if value.quantize(Decimal("0.1"), ROUND_HALF_UP) == target:
+            return True
+        # A tenth of a percent is one thousandth of a share. Round before
+        # scaling to keep a long decimal just below the half step on its side.
+        return value <= 1 and value.quantize(Decimal("0.001"), ROUND_HALF_UP) * 100 == target
     return False

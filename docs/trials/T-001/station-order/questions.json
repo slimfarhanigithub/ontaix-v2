@@ -1,0 +1,14 @@
+[
+  ["A01", "How many trains had a cancelled last stop? If a train has several stops on its latest service date, use the one with the highest stop ID."],
+  ["A02", "How many different trains had at least one late stop at East?"],
+  ["A03", "For trains whose first stop was late, how many passengers were recorded at those first stops in total? Use the lowest stop ID to break ties on the first day."],
+  ["A04", "How many stops were recorded on the very first service date in the records?"],
+  ["A05", "What was the total passenger count across each train's most recent late stop? If a train was late more than once that day, use the lowest stop ID among those late stops."],
+  ["A06", "How many trains started out on time? For each train, take the stop with the highest stop ID on its earliest service date as its first stop."],
+  ["A07", "How many passengers in total were recorded for cancelled stops at West?"],
+  ["A08", "Take the last stop for each train, using the lowest stop ID if several share its latest service date. How many passengers in total were recorded at the last stops that were on time?"],
+  ["A09", "How many trains had their first and last stops on different service dates?"],
+  ["A10", "How many passengers were recorded in total at each train's first cancelled stop? If a train had several cancellations on its first day with a cancellation, use the highest stop ID among them."],
+  ["U01", "How many late stops were more than 20 minutes behind schedule?"],
+  ["U02", "How many different drivers worked on trains that stopped at West?"]
+]

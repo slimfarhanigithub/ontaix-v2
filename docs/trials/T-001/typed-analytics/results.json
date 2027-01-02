@@ -1,0 +1,1291 @@
+{
+  "followup": {
+    "estimates": 0.5311546117879999,
+    "events": 1980,
+    "paths": {
+      "guided": {
+        "accuracy": 0.99,
+        "correct": 99,
+        "correct_gap": 60,
+        "domains": {
+          "20": {
+            "accuracy": 1,
+            "correct": 25,
+            "supported": 25
+          },
+          "21": {
+            "accuracy": 1,
+            "correct": 25,
+            "supported": 25
+          },
+          "22": {
+            "accuracy": 0.96,
+            "correct": 24,
+            "supported": 25
+          },
+          "23": {
+            "accuracy": 1,
+            "correct": 25,
+            "supported": 25
+          }
+        },
+        "eur": 0.287383055949,
+        "eur_per_exact": 0.002902859151,
+        "false_acceptance": 0,
+        "families": {
+          "both": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "days": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "every": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "first": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "first_day": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "first_match": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "last": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "last_day": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "last_match": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "limit": {
+            "accuracy": 1,
+            "correct": 8,
+            "supported": 8
+          },
+          "once": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "penetration": {
+            "accuracy": 0.875,
+            "correct": 7,
+            "supported": 8
+          },
+          "rows": {
+            "accuracy": 1,
+            "correct": 28,
+            "supported": 28
+          },
+          "same": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "share": {
+            "accuracy": 1,
+            "correct": 8,
+            "supported": 8
+          },
+          "twice": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          }
+        },
+        "gap_verdicts": {
+          "correct_gap": 60
+        },
+        "provider_ms": {
+          "count": 160,
+          "median": 817.0478,
+          "p95": 1028.3756,
+          "total": 133862.2194
+        },
+        "read_ms": {
+          "count": 297,
+          "median": 33.140781,
+          "p95": 51.194747,
+          "total": 10397.063314
+        },
+        "reason_accuracy": 1,
+        "refusals": 60,
+        "strict": 99,
+        "strict_correct": 99,
+        "supported": 100,
+        "tokens": {
+          "cached": 0,
+          "input": 113319,
+          "output": 3609
+        },
+        "unsupported": 60,
+        "verdicts": {
+          "correct": 99,
+          "correct_gap": 60,
+          "false_refusal": 1
+        },
+        "wrong_gap": 0
+      },
+      "typed": {
+        "accuracy": 0.82,
+        "correct": 82,
+        "correct_gap": 56,
+        "domains": {
+          "20": {
+            "accuracy": 0.8,
+            "correct": 20,
+            "supported": 25
+          },
+          "21": {
+            "accuracy": 0.84,
+            "correct": 21,
+            "supported": 25
+          },
+          "22": {
+            "accuracy": 0.84,
+            "correct": 21,
+            "supported": 25
+          },
+          "23": {
+            "accuracy": 0.8,
+            "correct": 20,
+            "supported": 25
+          }
+        },
+        "eur": 0.243771555839,
+        "eur_per_exact": 0.002972823851695122,
+        "false_acceptance": 3,
+        "families": {
+          "both": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "days": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "every": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "first": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "first_day": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "first_match": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "last": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "last_day": {
+            "accuracy": 0.75,
+            "correct": 3,
+            "supported": 4
+          },
+          "last_match": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "limit": {
+            "accuracy": 0.75,
+            "correct": 6,
+            "supported": 8
+          },
+          "once": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "penetration": {
+            "accuracy": 0.875,
+            "correct": 7,
+            "supported": 8
+          },
+          "rows": {
+            "accuracy": 0.5,
+            "correct": 14,
+            "supported": 28
+          },
+          "same": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          },
+          "share": {
+            "accuracy": 1,
+            "correct": 8,
+            "supported": 8
+          },
+          "twice": {
+            "accuracy": 1,
+            "correct": 4,
+            "supported": 4
+          }
+        },
+        "gap_verdicts": {
+          "correct_gap": 56,
+          "false_acceptance": 3,
+          "unusable": 1
+        },
+        "provider_ms": {
+          "count": 160,
+          "median": 827.999,
+          "p95": 1103.4569,
+          "total": 136474.6331
+        },
+        "read_ms": {
+          "count": 279,
+          "median": 33.829518,
+          "p95": 53.907667,
+          "total": 10087.033665
+        },
+        "reason_accuracy": 1,
+        "refusals": 56,
+        "strict": 82,
+        "strict_correct": 82,
+        "supported": 100,
+        "tokens": {
+          "cached": 0,
+          "input": 91559,
+          "output": 3974
+        },
+        "unsupported": 60,
+        "verdicts": {
+          "correct": 82,
+          "correct_gap": 56,
+          "false_acceptance": 3,
+          "false_refusal": 3,
+          "unusable": 5,
+          "wrong_number": 11
+        },
+        "wrong_gap": 0
+      }
+    },
+    "source_rows": 3669,
+    "strict_gains": [
+      "20-04",
+      "20-19",
+      "20-25",
+      "20-27",
+      "20-30",
+      "21-00",
+      "21-17",
+      "21-18",
+      "21-33",
+      "22-03",
+      "22-15",
+      "22-19",
+      "23-00",
+      "23-03",
+      "23-04",
+      "23-26",
+      "23-35"
+    ],
+    "strict_losses": []
+  },
+  "primary": {
+    "estimates": 4.282023803805,
+    "events": 15472,
+    "intervals": {
+      "langchain": [
+        0.724,
+        0.762
+      ],
+      "llamaindex": [
+        0.728,
+        0.76
+      ],
+      "native": [
+        0.598,
+        0.67
+      ],
+      "typed": [
+        0.93,
+        0.962
+      ],
+      "typed_minus_langchain": [
+        0.174,
+        0.23
+      ],
+      "typed_minus_llamaindex": [
+        0.178,
+        0.228
+      ],
+      "typed_minus_native": [
+        0.272,
+        0.35
+      ]
+    },
+    "paths": {
+      "langchain": {
+        "accuracy": 0.744,
+        "correct": 372,
+        "correct_gap": 88,
+        "domains": {
+          "0": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "1": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "2": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "3": {
+            "accuracy": 0.64,
+            "correct": 16,
+            "supported": 25
+          },
+          "4": {
+            "accuracy": 0.84,
+            "correct": 21,
+            "supported": 25
+          },
+          "5": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "6": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "7": {
+            "accuracy": 0.8,
+            "correct": 20,
+            "supported": 25
+          },
+          "8": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "9": {
+            "accuracy": 0.68,
+            "correct": 17,
+            "supported": 25
+          },
+          "10": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "11": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "12": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "13": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "14": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "15": {
+            "accuracy": 0.68,
+            "correct": 17,
+            "supported": 25
+          },
+          "16": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "17": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "18": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "19": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          }
+        },
+        "eur": 1.039686394535,
+        "eur_per_exact": 0.002794855899287634,
+        "false_acceptance": 12,
+        "families": {
+          "both": {
+            "accuracy": 0.3,
+            "correct": 6,
+            "supported": 20
+          },
+          "days": {
+            "accuracy": 0.25,
+            "correct": 5,
+            "supported": 20
+          },
+          "every": {
+            "accuracy": 0.4,
+            "correct": 8,
+            "supported": 20
+          },
+          "first": {
+            "accuracy": 0.95,
+            "correct": 19,
+            "supported": 20
+          },
+          "first_day": {
+            "accuracy": 0.2,
+            "correct": 4,
+            "supported": 20
+          },
+          "first_match": {
+            "accuracy": 0.95,
+            "correct": 19,
+            "supported": 20
+          },
+          "last": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "last_day": {
+            "accuracy": 0.2,
+            "correct": 4,
+            "supported": 20
+          },
+          "last_match": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "limit": {
+            "accuracy": 0.95,
+            "correct": 38,
+            "supported": 40
+          },
+          "once": {
+            "accuracy": 0.35,
+            "correct": 7,
+            "supported": 20
+          },
+          "penetration": {
+            "accuracy": 0.95,
+            "correct": 38,
+            "supported": 40
+          },
+          "rows": {
+            "accuracy": 0.9857142857142858,
+            "correct": 138,
+            "supported": 140
+          },
+          "same": {
+            "accuracy": 0.05,
+            "correct": 1,
+            "supported": 20
+          },
+          "share": {
+            "accuracy": 1,
+            "correct": 40,
+            "supported": 40
+          },
+          "twice": {
+            "accuracy": 0.25,
+            "correct": 5,
+            "supported": 20
+          }
+        },
+        "gap_verdicts": {
+          "correct_gap": 88,
+          "false_acceptance": 12
+        },
+        "provider_ms": {
+          "count": 600,
+          "median": 942.056,
+          "p95": 1266.6577,
+          "total": 565890.1059
+        },
+        "read_ms": {
+          "count": 1149,
+          "median": 32.476339,
+          "p95": 65.60922,
+          "total": 41299.716564
+        },
+        "reason_accuracy": 1,
+        "refusals": 88,
+        "strict": null,
+        "strict_correct": null,
+        "supported": 500,
+        "tokens": {
+          "cached": 0,
+          "input": 291695,
+          "output": 36710
+        },
+        "unsupported": 100,
+        "verdicts": {
+          "blocked": 117,
+          "correct": 372,
+          "correct_gap": 88,
+          "false_acceptance": 12,
+          "wrong_number": 11
+        },
+        "wrong_gap": 0
+      },
+      "llamaindex": {
+        "accuracy": 0.744,
+        "correct": 372,
+        "correct_gap": 94,
+        "domains": {
+          "0": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "1": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "2": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "3": {
+            "accuracy": 0.64,
+            "correct": 16,
+            "supported": 25
+          },
+          "4": {
+            "accuracy": 0.8,
+            "correct": 20,
+            "supported": 25
+          },
+          "5": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "6": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "7": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "8": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "9": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "10": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "11": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "12": {
+            "accuracy": 0.8,
+            "correct": 20,
+            "supported": 25
+          },
+          "13": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "14": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "15": {
+            "accuracy": 0.68,
+            "correct": 17,
+            "supported": 25
+          },
+          "16": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "17": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          },
+          "18": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "19": {
+            "accuracy": 0.76,
+            "correct": 19,
+            "supported": 25
+          }
+        },
+        "eur": 1.019384676959,
+        "eur_per_exact": 0.002740281389674731,
+        "false_acceptance": 5,
+        "families": {
+          "both": {
+            "accuracy": 0.35,
+            "correct": 7,
+            "supported": 20
+          },
+          "days": {
+            "accuracy": 0.25,
+            "correct": 5,
+            "supported": 20
+          },
+          "every": {
+            "accuracy": 0.35,
+            "correct": 7,
+            "supported": 20
+          },
+          "first": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "first_day": {
+            "accuracy": 0.05,
+            "correct": 1,
+            "supported": 20
+          },
+          "first_match": {
+            "accuracy": 0.95,
+            "correct": 19,
+            "supported": 20
+          },
+          "last": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "last_day": {
+            "accuracy": 0.15,
+            "correct": 3,
+            "supported": 20
+          },
+          "last_match": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "limit": {
+            "accuracy": 0.975,
+            "correct": 39,
+            "supported": 40
+          },
+          "once": {
+            "accuracy": 0.35,
+            "correct": 7,
+            "supported": 20
+          },
+          "penetration": {
+            "accuracy": 0.975,
+            "correct": 39,
+            "supported": 40
+          },
+          "rows": {
+            "accuracy": 0.9857142857142858,
+            "correct": 138,
+            "supported": 140
+          },
+          "same": {
+            "accuracy": 0.15,
+            "correct": 3,
+            "supported": 20
+          },
+          "share": {
+            "accuracy": 0.975,
+            "correct": 39,
+            "supported": 40
+          },
+          "twice": {
+            "accuracy": 0.25,
+            "correct": 5,
+            "supported": 20
+          }
+        },
+        "gap_verdicts": {
+          "correct_gap": 94,
+          "false_acceptance": 5,
+          "wrong_gap": 1
+        },
+        "provider_ms": {
+          "count": 600,
+          "median": 926.7824499999999,
+          "p95": 1260.3352,
+          "total": 564440.8349
+        },
+        "read_ms": {
+          "count": 1143,
+          "median": 32.406909,
+          "p95": 63.467003,
+          "total": 41234.872119
+        },
+        "reason_accuracy": 0.9894736842105263,
+        "refusals": 95,
+        "strict": null,
+        "strict_correct": null,
+        "supported": 500,
+        "tokens": {
+          "cached": 0,
+          "input": 286295,
+          "output": 35934
+        },
+        "unsupported": 100,
+        "verdicts": {
+          "blocked": 118,
+          "correct": 372,
+          "correct_gap": 94,
+          "false_acceptance": 5,
+          "false_refusal": 1,
+          "wrong_gap": 1,
+          "wrong_number": 9
+        },
+        "wrong_gap": 1
+      },
+      "native": {
+        "accuracy": 0.636,
+        "correct": 318,
+        "correct_gap": 94,
+        "domains": {
+          "0": {
+            "accuracy": 0.6,
+            "correct": 15,
+            "supported": 25
+          },
+          "1": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "2": {
+            "accuracy": 0.64,
+            "correct": 16,
+            "supported": 25
+          },
+          "3": {
+            "accuracy": 0.68,
+            "correct": 17,
+            "supported": 25
+          },
+          "4": {
+            "accuracy": 0.68,
+            "correct": 17,
+            "supported": 25
+          },
+          "5": {
+            "accuracy": 0.64,
+            "correct": 16,
+            "supported": 25
+          },
+          "6": {
+            "accuracy": 0.56,
+            "correct": 14,
+            "supported": 25
+          },
+          "7": {
+            "accuracy": 0.68,
+            "correct": 17,
+            "supported": 25
+          },
+          "8": {
+            "accuracy": 0.68,
+            "correct": 17,
+            "supported": 25
+          },
+          "9": {
+            "accuracy": 0.64,
+            "correct": 16,
+            "supported": 25
+          },
+          "10": {
+            "accuracy": 0.64,
+            "correct": 16,
+            "supported": 25
+          },
+          "11": {
+            "accuracy": 0.4,
+            "correct": 10,
+            "supported": 25
+          },
+          "12": {
+            "accuracy": 0.8,
+            "correct": 20,
+            "supported": 25
+          },
+          "13": {
+            "accuracy": 0.72,
+            "correct": 18,
+            "supported": 25
+          },
+          "14": {
+            "accuracy": 0.52,
+            "correct": 13,
+            "supported": 25
+          },
+          "15": {
+            "accuracy": 0.64,
+            "correct": 16,
+            "supported": 25
+          },
+          "16": {
+            "accuracy": 0.64,
+            "correct": 16,
+            "supported": 25
+          },
+          "17": {
+            "accuracy": 0.68,
+            "correct": 17,
+            "supported": 25
+          },
+          "18": {
+            "accuracy": 0.6,
+            "correct": 15,
+            "supported": 25
+          },
+          "19": {
+            "accuracy": 0.56,
+            "correct": 14,
+            "supported": 25
+          }
+        },
+        "eur": 1.2966737611790002,
+        "eur_per_exact": 0.00407759044395912,
+        "false_acceptance": 0,
+        "families": {
+          "both": {
+            "accuracy": 0.3,
+            "correct": 6,
+            "supported": 20
+          },
+          "days": {
+            "accuracy": 0.25,
+            "correct": 5,
+            "supported": 20
+          },
+          "every": {
+            "accuracy": 0.5,
+            "correct": 10,
+            "supported": 20
+          },
+          "first": {
+            "accuracy": 0.75,
+            "correct": 15,
+            "supported": 20
+          },
+          "first_day": {
+            "accuracy": 0.05,
+            "correct": 1,
+            "supported": 20
+          },
+          "first_match": {
+            "accuracy": 0.6,
+            "correct": 12,
+            "supported": 20
+          },
+          "last": {
+            "accuracy": 0.8,
+            "correct": 16,
+            "supported": 20
+          },
+          "last_day": {
+            "accuracy": 0,
+            "correct": 0,
+            "supported": 20
+          },
+          "last_match": {
+            "accuracy": 0.55,
+            "correct": 11,
+            "supported": 20
+          },
+          "limit": {
+            "accuracy": 0.9,
+            "correct": 36,
+            "supported": 40
+          },
+          "once": {
+            "accuracy": 0.4,
+            "correct": 8,
+            "supported": 20
+          },
+          "penetration": {
+            "accuracy": 0.85,
+            "correct": 34,
+            "supported": 40
+          },
+          "rows": {
+            "accuracy": 0.8857142857142857,
+            "correct": 124,
+            "supported": 140
+          },
+          "same": {
+            "accuracy": 0,
+            "correct": 0,
+            "supported": 20
+          },
+          "share": {
+            "accuracy": 0.85,
+            "correct": 34,
+            "supported": 40
+          },
+          "twice": {
+            "accuracy": 0.3,
+            "correct": 6,
+            "supported": 20
+          }
+        },
+        "gap_verdicts": {
+          "correct_gap": 94,
+          "wrong_gap": 6
+        },
+        "provider_ms": {
+          "count": 600,
+          "median": 1076.49805,
+          "p95": 1423.5206,
+          "total": 646077.8372
+        },
+        "read_ms": {
+          "count": 975,
+          "median": 32.298231,
+          "p95": 66.695747,
+          "total": 35049.756806
+        },
+        "reason_accuracy": 0.94,
+        "refusals": 100,
+        "strict": null,
+        "strict_correct": null,
+        "supported": 500,
+        "tokens": {
+          "cached": 0,
+          "input": 360695,
+          "output": 46404
+        },
+        "unsupported": 100,
+        "verdicts": {
+          "blocked": 134,
+          "correct": 318,
+          "correct_gap": 94,
+          "false_refusal": 33,
+          "unusable": 8,
+          "wrong_gap": 6,
+          "wrong_number": 7
+        },
+        "wrong_gap": 6
+      },
+      "typed": {
+        "accuracy": 0.946,
+        "correct": 473,
+        "correct_gap": 98,
+        "domains": {
+          "0": {
+            "accuracy": 0.92,
+            "correct": 23,
+            "supported": 25
+          },
+          "1": {
+            "accuracy": 1,
+            "correct": 25,
+            "supported": 25
+          },
+          "2": {
+            "accuracy": 1,
+            "correct": 25,
+            "supported": 25
+          },
+          "3": {
+            "accuracy": 0.92,
+            "correct": 23,
+            "supported": 25
+          },
+          "4": {
+            "accuracy": 0.92,
+            "correct": 23,
+            "supported": 25
+          },
+          "5": {
+            "accuracy": 1,
+            "correct": 25,
+            "supported": 25
+          },
+          "6": {
+            "accuracy": 0.92,
+            "correct": 23,
+            "supported": 25
+          },
+          "7": {
+            "accuracy": 0.88,
+            "correct": 22,
+            "supported": 25
+          },
+          "8": {
+            "accuracy": 1,
+            "correct": 25,
+            "supported": 25
+          },
+          "9": {
+            "accuracy": 0.96,
+            "correct": 24,
+            "supported": 25
+          },
+          "10": {
+            "accuracy": 0.92,
+            "correct": 23,
+            "supported": 25
+          },
+          "11": {
+            "accuracy": 0.96,
+            "correct": 24,
+            "supported": 25
+          },
+          "12": {
+            "accuracy": 0.92,
+            "correct": 23,
+            "supported": 25
+          },
+          "13": {
+            "accuracy": 0.96,
+            "correct": 24,
+            "supported": 25
+          },
+          "14": {
+            "accuracy": 0.92,
+            "correct": 23,
+            "supported": 25
+          },
+          "15": {
+            "accuracy": 1,
+            "correct": 25,
+            "supported": 25
+          },
+          "16": {
+            "accuracy": 0.92,
+            "correct": 23,
+            "supported": 25
+          },
+          "17": {
+            "accuracy": 0.92,
+            "correct": 23,
+            "supported": 25
+          },
+          "18": {
+            "accuracy": 0.92,
+            "correct": 23,
+            "supported": 25
+          },
+          "19": {
+            "accuracy": 0.96,
+            "correct": 24,
+            "supported": 25
+          }
+        },
+        "eur": 0.926278971132,
+        "eur_per_exact": 0.0019583064928794924,
+        "false_acceptance": 2,
+        "families": {
+          "both": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "days": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "every": {
+            "accuracy": 0.9,
+            "correct": 18,
+            "supported": 20
+          },
+          "first": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "first_day": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "first_match": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "last": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "last_day": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "last_match": {
+            "accuracy": 0.95,
+            "correct": 19,
+            "supported": 20
+          },
+          "limit": {
+            "accuracy": 0.925,
+            "correct": 37,
+            "supported": 40
+          },
+          "once": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "penetration": {
+            "accuracy": 1,
+            "correct": 40,
+            "supported": 40
+          },
+          "rows": {
+            "accuracy": 0.8571428571428571,
+            "correct": 120,
+            "supported": 140
+          },
+          "same": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          },
+          "share": {
+            "accuracy": 0.975,
+            "correct": 39,
+            "supported": 40
+          },
+          "twice": {
+            "accuracy": 1,
+            "correct": 20,
+            "supported": 20
+          }
+        },
+        "gap_verdicts": {
+          "correct_gap": 98,
+          "false_acceptance": 2
+        },
+        "provider_ms": {
+          "count": 600,
+          "median": 828.4192,
+          "p95": 1058.7411,
+          "total": 514386.6838
+        },
+        "read_ms": {
+          "count": 1470,
+          "median": 37.697065,
+          "p95": 77.149583,
+          "total": 60867.837981
+        },
+        "reason_accuracy": 1,
+        "refusals": 98,
+        "strict": 473,
+        "strict_correct": 473,
+        "supported": 500,
+        "tokens": {
+          "cached": 0,
+          "input": 343296,
+          "output": 16022
+        },
+        "unsupported": 100,
+        "verdicts": {
+          "correct": 473,
+          "correct_gap": 98,
+          "false_acceptance": 2,
+          "false_refusal": 2,
+          "unusable": 8,
+          "wrong_number": 17
+        },
+        "wrong_gap": 0
+      }
+    },
+    "shared_reads": {
+      "langchain": {
+        "correct": 301,
+        "wrong_number": 6
+      },
+      "llamaindex": {
+        "correct": 303,
+        "wrong_number": 4
+      },
+      "native": {
+        "correct": 301,
+        "wrong_number": 6
+      },
+      "typed": {
+        "correct": 296,
+        "wrong_number": 11
+      }
+    },
+    "source_rows": 18050
+  }
+}

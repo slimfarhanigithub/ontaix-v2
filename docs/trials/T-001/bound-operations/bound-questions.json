@@ -1,0 +1,56 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "At Lichen and Flax combined, how many fabric metres were recorded on treatments that carried a hold instruction and covered at least 10 metres each?",
+    "request": "454a9910583abd59a843f44b0c41d0d3bfeaa83be9121870ce146c14dc6caefb"
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "How many fabric batches had more rinsed treatments than bleached treatments? Count a missing process as zero.",
+    "request": "f4b664962eca7df28c4f2a96d5e225d7f47e979e0537c214a0bf05b05e943a3c"
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "What was the total dye cost in cents across all fabric batches if we include only treatments on each batch's last treatment day? Include every treatment on that day.",
+    "request": "eb5d3cac2c41adf56b6e36e162ce9a53afb4763656db0ef0c2a9545e4e425599"
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "Across Basin and Heath, what was the total authorised amount in cents for all work orders, including those with no operations?",
+    "request": "35a4a796ba9c18ffdfcc7385341faab8af60ee2b7f2751a0b3ca0f1ef6183559"
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "How many labour minutes went into completed operations at Pulley on work orders in Iron Valley or Orchard?",
+    "request": "773db7b33e0f5db604291633274a491f70b81579367b2871692bbca41d513e80"
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "For work orders in Basin, what was the total travel distance in kilometres?",
+    "request": "96e3cf63db9440f15cbc79d5c1382e10cbd5914ea55159eb8960f77b5f035f81"
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "For checks in the Marsh or Ridge network with a diagnosis of drift or signal loss, what was the total reading count?",
+    "request": "90c6c973e415357622c6eb4f5c4d317d56405c11c4ed933d5985f534f42a6a6d"
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "How many weather stations recorded both a leak and a power fault on the same day at least once?",
+    "request": "a67f7ed07b04e1c17fbdee1f763e24637190124e0b166b3b088e7262a8145329"
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "How many weather stations had a net adjustment above 5000 cents after adding up all their checks?",
+    "request": "4becb778bc8a5d0bb52bd4ff12997a41c49d92e9b6e2694a73071d37fcbc0288"
+  }
+]

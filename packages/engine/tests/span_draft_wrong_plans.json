@@ -1,0 +1,11747 @@
+[
+ {
+  "key": "F53b-3",
+  "kind": "distinct",
+  "right": {
+   "steps": [
+    {
+     "name": "signal_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Signal loss"
+        ],
+        [
+         "between",
+         "check_day",
+         "2026-03-01",
+         "2026-03-31"
+        ]
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "total": [
+         "distinct",
+         "check_day"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "signal_days",
+    [
+     "sum",
+     "total"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "signal_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Signal loss"
+        ],
+        [
+         "between",
+         "check_day",
+         "2026-03-01",
+         "2026-03-31"
+        ]
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "total": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "signal_days",
+    [
+     "sum",
+     "total"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F2a-9",
+  "kind": "status",
+  "right": {
+   "steps": [],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "rows",
+     [
+      "count",
+      [
+       "eq",
+       "diagnosis_code",
+       "Drift"
+      ]
+     ]
+    ],
+    [
+     "from",
+     "rows",
+     [
+      "count",
+      [
+       "eq",
+       "diagnosis_code",
+       "Leak"
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "rows",
+     [
+      "count",
+      [
+       "eq",
+       "diagnosis_code",
+       "Drift"
+      ]
+     ]
+    ],
+    [
+     "from",
+     "rows",
+     [
+      "count",
+      [
+       "eq",
+       "diagnosis_code",
+       "Passed"
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "V-8",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "network_leaks",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "leak_count": [
+         "rows",
+         [
+          "count",
+          [
+           "and",
+           [
+            "eq",
+            "diagnosis_code",
+            "Leak"
+           ],
+           [
+            "between",
+            "check_day",
+            "2026-01-01",
+            "2026-12-31"
+           ]
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "network_leaks",
+    [
+     "min",
+     "leak_count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "network_leaks",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "leak_count": [
+         "rows",
+         [
+          "count"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "network_leaks",
+    [
+     "min",
+     "leak_count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "K51a-4",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "fixed",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "process_code",
+        "Fixed"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "above_average",
+     "from": "fixed",
+     "do": [
+      {
+       "filter": [
+        "gt",
+        "dye_cost_cents",
+        [
+         "from",
+         "fixed",
+         [
+          "avg",
+          "dye_cost_cents"
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "above_average",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "fixed",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "process_code",
+        "Fixed"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "above_average",
+     "from": "fixed",
+     "do": [
+      {
+       "filter": [
+        "ge",
+        "dye_cost_cents",
+        [
+         "from",
+         "fixed",
+         [
+          "avg",
+          "dye_cost_cents"
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "above_average",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "N2-6",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "matching_operations",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "workshop",
+         "Pulley"
+        ],
+        "undocumented",
+        [
+         "eq",
+         "service_region",
+         "Iron Valley"
+        ],
+        [
+         "ne",
+         "outcome_code",
+         "Cancelled"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_operations",
+    [
+     "sum",
+     "labour_minutes"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "matching_operations",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        "undocumented",
+        [
+         "eq",
+         "service_region",
+         "Iron Valley"
+        ],
+        [
+         "ne",
+         "outcome_code",
+         "Cancelled"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_operations",
+    [
+     "sum",
+     "labour_minutes"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Z53-7",
+  "kind": "status",
+  "right": {
+   "steps": [
+    {
+     "name": "stations",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "other_checks": [
+         "count",
+         [
+          "ne",
+          "diagnosis_code",
+          "Passed"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "passed_only",
+     "from": "stations",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "other_checks",
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "passed_only",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "stations",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "other_checks": [
+         "count",
+         [
+          "ne",
+          "diagnosis_code",
+          "Signal loss"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "passed_only",
+     "from": "stations",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "other_checks",
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "passed_only",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "N2-7",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "charges",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "net_charge": [
+         "sum",
+         "charge_cents"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "eligible_orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "between",
+         "request_day",
+         "2026-01-01",
+         "2026-12-31"
+        ],
+        [
+         "exists",
+         "charges",
+         [
+          "work_order_id"
+         ]
+        ]
+       ]
+      },
+      {
+       "join": {
+        "step": "charges",
+        "on": [
+         "work_order_id"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "net_charge",
+        "authorised_cents"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "eligible_orders",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "charges",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "net_charge": [
+         "sum",
+         "charge_cents"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "eligible_orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "between",
+         "request_day",
+         "2025-12-31",
+         "2026-12-31"
+        ],
+        [
+         "exists",
+         "charges",
+         [
+          "work_order_id"
+         ]
+        ]
+       ]
+      },
+      {
+       "join": {
+        "step": "charges",
+        "on": [
+         "work_order_id"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "net_charge",
+        "authorised_cents"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "eligible_orders",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "M1-5",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "big_completed_pulley",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "gt",
+         "labour_minutes",
+         300
+        ],
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "eq",
+         "workshop",
+         "Pulley"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "big_completed_pulley",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "big_completed_pulley",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "ge",
+         "labour_minutes",
+         300
+        ],
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "eq",
+         "workshop",
+         "Pulley"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "big_completed_pulley",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Q-6",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "eligible_orders",
+     "from": "parents",
+     "do": [
+      {
+       "calc": {
+        "total_labour_minutes": [
+         "rows",
+         [
+          "sum",
+          "labour_minutes"
+         ]
+        ]
+       }
+      },
+      {
+       "filter": [
+        "ge",
+        "total_labour_minutes",
+        60
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "eligible_orders",
+    [
+     "sum",
+     "authorised_cents"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "eligible_orders",
+     "from": "parents",
+     "do": [
+      {
+       "calc": {
+        "total_labour_minutes": [
+         "rows",
+         [
+          "sum",
+          "labour_minutes"
+         ]
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "total_labour_minutes",
+        60
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "eligible_orders",
+    [
+     "sum",
+     "authorised_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "P3-2",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "madder_batches",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Madder"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2024-01-01",
+         "2024-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "fixed_batches",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "process_code",
+        "Fixed"
+       ]
+      },
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "never_fixed",
+     "from": "madder_batches",
+     "do": [
+      {
+       "filter": [
+        "not",
+        [
+         "exists",
+         "fixed_batches",
+         [
+          "batch_id"
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "never_fixed",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "madder_batches",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Madder"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2024-01-02",
+         "2024-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "fixed_batches",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "process_code",
+        "Fixed"
+       ]
+      },
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "never_fixed",
+     "from": "madder_batches",
+     "do": [
+      {
+       "filter": [
+        "not",
+        [
+         "exists",
+         "fixed_batches",
+         [
+          "batch_id"
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "never_fixed",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Q-16",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "scoured_week",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Scoured"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-05-05",
+         [
+          "add",
+          "2025-05-05",
+          6
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "scoured_week",
+    [
+     "sum",
+     "fabric_metres"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "scoured_week",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "between",
+        "treatment_day",
+        "2025-05-05",
+        [
+         "add",
+         "2025-05-05",
+         6
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "scoured_week",
+    [
+     "sum",
+     "fabric_metres"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F2b-12",
+  "kind": "status",
+  "right": {
+   "steps": [
+    {
+     "name": "held_nonpassed",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "ne",
+         "diagnosis_code",
+         "Passed"
+        ],
+        "exact_hold"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "held_nonpassed",
+    [
+     "sum",
+     "adjustment_cents"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "held_nonpassed",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "ne",
+         "diagnosis_code",
+         "Signal loss"
+        ],
+        "exact_hold"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "held_nonpassed",
+    [
+     "sum",
+     "adjustment_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Q-26",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "month_end_operations",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         [
+          "year",
+          "operation_day"
+         ],
+         2025
+        ],
+        [
+         "ne",
+         [
+          "month",
+          "operation_day"
+         ],
+         [
+          "month",
+          [
+           "add",
+           "operation_day",
+           1
+          ]
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "month_end_operations",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "month_end_operations",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        [
+         "year",
+         "operation_day"
+        ],
+        2025
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "month_end_operations",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Z51-9",
+  "kind": "pick direction",
+  "right": {
+   "steps": [
+    {
+     "name": "ordered",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [
+          "batch_id"
+         ],
+         "order": [
+          [
+           "treatment_day",
+           "asc"
+          ],
+          [
+           "treatment_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "qualifying_batches",
+     "from": "ordered",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "first_two_scoured": [
+         "count",
+         [
+          "and",
+          [
+           "le",
+           "position",
+           2
+          ],
+          [
+           "eq",
+           "process_code",
+           "Scoured"
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "filter": [
+        "eq",
+        "first_two_scoured",
+        2
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying_batches",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "ordered",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [
+          "batch_id"
+         ],
+         "order": [
+          [
+           "treatment_day",
+           "desc"
+          ],
+          [
+           "treatment_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "qualifying_batches",
+     "from": "ordered",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "first_two_scoured": [
+         "count",
+         [
+          "and",
+          [
+           "le",
+           "position",
+           2
+          ],
+          [
+           "eq",
+           "process_code",
+           "Scoured"
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "filter": [
+        "eq",
+        "first_two_scoured",
+        2
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying_batches",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O-12",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "paused_piston",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Paused"
+        ],
+        [
+         "eq",
+         "workshop",
+         "Piston"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "days",
+    [
+     "from",
+     "paused_piston",
+     [
+      "min",
+      "operation_day"
+     ]
+    ],
+    [
+     "from",
+     "paused_piston",
+     [
+      "max",
+      "operation_day"
+     ]
+    ],
+    "gap"
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "paused_piston",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Paused"
+        ],
+        [
+         "eq",
+         "workshop",
+         "Piston"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "days",
+    [
+     "from",
+     "paused_piston",
+     [
+      "min",
+      "operation_day"
+     ]
+    ],
+    [
+     "from",
+     "paused_piston",
+     [
+      "max",
+      "operation_day"
+     ]
+    ],
+    "both"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O-35",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "negative_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Prairie"
+        ],
+        [
+         "between",
+         "check_day",
+         "2024-01-01",
+         "2024-12-31"
+        ],
+        [
+         "lt",
+         "adjustment_cents",
+         0
+        ]
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "earliest": [
+         "min",
+         "check_day"
+        ],
+        "latest": [
+         "max",
+         "check_day"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "negative_checks",
+    [
+     "max",
+     [
+      "days",
+      "earliest",
+      "latest",
+      "gap"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "negative_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Prairie"
+        ],
+        [
+         "between",
+         "check_day",
+         "2024-01-01",
+         "2024-12-31"
+        ],
+        [
+         "lt",
+         "adjustment_cents",
+         0
+        ]
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "earliest": [
+         "min",
+         "check_day"
+        ],
+        "latest": [
+         "max",
+         "check_day"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "negative_checks",
+    [
+     "max",
+     [
+      "days",
+      "earliest",
+      "latest",
+      "both"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "V-6",
+  "kind": "status",
+  "right": {
+   "steps": [
+    {
+     "name": "fixed_totals",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "process_code",
+        "Fixed"
+       ]
+      },
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "total_metres": [
+         "sum",
+         "fabric_metres"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "fixed_totals",
+    [
+     "min",
+     "total_metres"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "fixed_totals",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "process_code",
+        "Scoured"
+       ]
+      },
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "total_metres": [
+         "sum",
+         "fabric_metres"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "fixed_totals",
+    [
+     "min",
+     "total_metres"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F2c-12",
+  "kind": "pick direction",
+  "right": {
+   "steps": [
+    {
+     "name": "ordered_checks",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "check_day",
+         "per": [
+          "station_id"
+         ],
+         "order": [
+          [
+           "check_day",
+           "asc"
+          ],
+          [
+           "check_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "not",
+        [
+         "null",
+         "previous_day"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "gap_days": [
+         "days",
+         "previous_day",
+         "check_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "ordered_checks",
+    [
+     "max",
+     "gap_days"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "ordered_checks",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "check_day",
+         "per": [
+          "station_id"
+         ],
+         "order": [
+          [
+           "check_day",
+           "desc"
+          ],
+          [
+           "check_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "not",
+        [
+         "null",
+         "previous_day"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "gap_days": [
+         "days",
+         "previous_day",
+         "check_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "ordered_checks",
+    [
+     "max",
+     "gap_days"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Y53-9",
+  "kind": "tie rule",
+  "right": {
+   "steps": [
+    {
+     "name": "leak_counts",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Leak"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "check_day"
+         ],
+         2026
+        ]
+       ]
+      },
+      {
+       "group": [
+        "network_name"
+       ],
+       "agg": {
+        "leaks": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "winner",
+     "from": "leak_counts",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "leaks",
+          "desc"
+         ],
+         [
+          "network_name",
+          "desc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "annual_readings",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        [
+         "year",
+         "check_day"
+        ],
+        2026
+       ]
+      },
+      {
+       "group": [
+        "network_name"
+       ],
+       "agg": {
+        "total": [
+         "sum",
+         "reading_count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "result",
+     "from": "winner",
+     "do": [
+      {
+       "join": {
+        "step": "annual_readings",
+        "on": [
+         "network_name"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "result",
+    [
+     "max",
+     "total"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "leak_counts",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Leak"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "check_day"
+         ],
+         2026
+        ]
+       ]
+      },
+      {
+       "group": [
+        "network_name"
+       ],
+       "agg": {
+        "leaks": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "winner",
+     "from": "leak_counts",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "leaks",
+          "desc"
+         ],
+         [
+          "network_name",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "annual_readings",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        [
+         "year",
+         "check_day"
+        ],
+        2026
+       ]
+      },
+      {
+       "group": [
+        "network_name"
+       ],
+       "agg": {
+        "total": [
+         "sum",
+         "reading_count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "result",
+     "from": "winner",
+     "do": [
+      {
+       "join": {
+        "step": "annual_readings",
+        "on": [
+         "network_name"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "result",
+    [
+     "max",
+     "total"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F3-5",
+  "kind": "status",
+  "right": {
+   "steps": [],
+   "answer": [
+    "from",
+    "rows",
+    [
+     "count",
+     [
+      "and",
+      [
+       "eq",
+       "process_code",
+       "Rinsed"
+      ],
+      [
+       "eq",
+       "dye_house",
+       "Amber"
+      ],
+      "hold_instruction"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [],
+   "answer": [
+    "from",
+    "rows",
+    [
+     "count",
+     [
+      "and",
+      [
+       "eq",
+       "process_code",
+       "Scoured"
+      ],
+      [
+       "eq",
+       "dye_house",
+       "Amber"
+      ],
+      "hold_instruction"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "G2-13",
+  "kind": "parent per detail",
+  "right": {
+   "steps": [
+    {
+     "name": "lane_totals",
+     "from": "regions",
+     "do": [
+      {
+       "calc": {
+        "insured_total": [
+         "parents",
+         [
+          "sum",
+          "insured_cents",
+          [
+           "eq",
+           [
+            "year",
+            "booking_day"
+           ],
+           2024
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "calc": {
+        "insured_total_zero": [
+         "coalesce",
+         "insured_total",
+         0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "winning_lane",
+     "from": "lane_totals",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "insured_total_zero",
+          "desc"
+         ],
+         [
+          "trade_lane",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "lane_movements_2025",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "exists",
+         "winning_lane",
+         [
+          "trade_lane"
+         ]
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "movement_day"
+         ],
+         2025
+        ]
+       ]
+      },
+      {
+       "window": {
+        "average_pallets": {
+         "fn": "avg",
+         "of": "pallet_count",
+         "per": []
+        }
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "stage_code",
+         "In transit"
+        ],
+        [
+         "gt",
+         "pallet_count",
+         "average_pallets"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "lane_movements_2025",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "lane_totals",
+     "from": "regions",
+     "do": [
+      {
+       "calc": {
+        "insured_total": [
+         "rows",
+         [
+          "sum",
+          "insured_cents",
+          [
+           "eq",
+           [
+            "year",
+            "booking_day"
+           ],
+           2024
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "calc": {
+        "insured_total_zero": [
+         "coalesce",
+         "insured_total",
+         0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "winning_lane",
+     "from": "lane_totals",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "insured_total_zero",
+          "desc"
+         ],
+         [
+          "trade_lane",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "lane_movements_2025",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "exists",
+         "winning_lane",
+         [
+          "trade_lane"
+         ]
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "movement_day"
+         ],
+         2025
+        ]
+       ]
+      },
+      {
+       "window": {
+        "average_pallets": {
+         "fn": "avg",
+         "of": "pallet_count",
+         "per": []
+        }
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "stage_code",
+         "In transit"
+        ],
+        [
+         "gt",
+         "pallet_count",
+         "average_pallets"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "lane_movements_2025",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O-36",
+  "kind": "pick direction",
+  "right": {
+   "steps": [
+    {
+     "name": "completed",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "outcome_code",
+        "Completed"
+       ]
+      },
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "operation_day",
+         "per": [
+          "workshop"
+         ],
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ],
+          [
+           "operation_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "not",
+        [
+         "null",
+         "previous_day"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "operation_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "completed",
+    [
+     "max",
+     "gap"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "completed",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "outcome_code",
+        "Completed"
+       ]
+      },
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "operation_day",
+         "per": [
+          "workshop"
+         ],
+         "order": [
+          [
+           "operation_day",
+           "desc"
+          ],
+          [
+           "operation_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "not",
+        [
+         "null",
+         "previous_day"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "operation_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "completed",
+    [
+     "max",
+     "gap"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "X53-11",
+  "kind": "rounding",
+  "right": {
+   "steps": [
+    {
+     "name": "qualifying_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Marsh"
+        ],
+        [
+         "ne",
+         "diagnosis_code",
+         "Passed"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "round",
+    [
+     "from",
+     "qualifying_checks",
+     [
+      "avg",
+      "reading_count"
+     ]
+    ],
+    "floor"
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "qualifying_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Marsh"
+        ],
+        [
+         "ne",
+         "diagnosis_code",
+         "Passed"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "round",
+    [
+     "from",
+     "qualifying_checks",
+     [
+      "avg",
+      "reading_count"
+     ]
+    ],
+    "nearest"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "T-13",
+  "kind": "tie rule",
+  "right": {
+   "steps": [
+    {
+     "name": "ranked_checks",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [
+          "station_id"
+         ],
+         "order": [
+          [
+           "check_day",
+           "desc"
+          ],
+          [
+           "check_id",
+           "desc"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "eligible_stations",
+     "from": "ranked_checks",
+     "do": [
+      {
+       "filter": [
+        "le",
+        "position",
+        3
+       ]
+      },
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "check_count": [
+         "count"
+        ],
+        "passed_count": [
+         "count",
+         [
+          "eq",
+          "diagnosis_code",
+          "Passed"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "qualifying_stations",
+     "from": "eligible_stations",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "check_count",
+         3
+        ],
+        [
+         "eq",
+         "passed_count",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying_stations",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "ranked_checks",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [
+          "station_id"
+         ],
+         "order": [
+          [
+           "check_day",
+           "desc"
+          ],
+          [
+           "check_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "eligible_stations",
+     "from": "ranked_checks",
+     "do": [
+      {
+       "filter": [
+        "le",
+        "position",
+        3
+       ]
+      },
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "check_count": [
+         "count"
+        ],
+        "passed_count": [
+         "count",
+         [
+          "eq",
+          "diagnosis_code",
+          "Passed"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "qualifying_stations",
+     "from": "eligible_stations",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "check_count",
+         3
+        ],
+        [
+         "eq",
+         "passed_count",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying_stations",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O2-7",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "drift_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Estuary"
+        ],
+        [
+         "eq",
+         "diagnosis_code",
+         "Drift"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "check_day"
+         ],
+         2025
+        ]
+       ]
+      },
+      {
+       "group": [
+        "check_day"
+       ],
+       "agg": {
+        "checks": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "days",
+    [
+     "from",
+     "drift_days",
+     [
+      "min",
+      "check_day"
+     ]
+    ],
+    [
+     "from",
+     "drift_days",
+     [
+      "max",
+      "check_day"
+     ]
+    ],
+    "gap"
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "drift_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Estuary"
+        ],
+        [
+         "eq",
+         "diagnosis_code",
+         "Drift"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "check_day"
+         ],
+         2025
+        ]
+       ]
+      },
+      {
+       "group": [
+        "check_day"
+       ],
+       "agg": {
+        "checks": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "days",
+    [
+     "from",
+     "drift_days",
+     [
+      "min",
+      "check_day"
+     ]
+    ],
+    [
+     "from",
+     "drift_days",
+     [
+      "max",
+      "check_day"
+     ]
+    ],
+    "both"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "A53-2",
+  "kind": "status",
+  "right": {
+   "steps": [
+    {
+     "name": "network_counts",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "drift_checks": [
+         "rows",
+         [
+          "distinct",
+          "check_id",
+          [
+           "eq",
+           "diagnosis_code",
+           "Drift"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "network_counts",
+     [
+      "max",
+      "drift_checks"
+     ]
+    ],
+    [
+     "from",
+     "network_counts",
+     [
+      "min",
+      "drift_checks"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "network_counts",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "drift_checks": [
+         "rows",
+         [
+          "distinct",
+          "check_id",
+          [
+           "eq",
+           "diagnosis_code",
+           "Passed"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "network_counts",
+     [
+      "max",
+      "drift_checks"
+     ]
+    ],
+    [
+     "from",
+     "network_counts",
+     [
+      "min",
+      "drift_checks"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S1-21",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "station_counts",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Power fault"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "check_day"
+         ],
+         2025
+        ]
+       ]
+      },
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "fault_checks": [
+         "count"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "eq",
+        "fault_checks",
+        2
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "station_counts",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "station_counts",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "diagnosis_code",
+        "Power fault"
+       ]
+      },
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "fault_checks": [
+         "count"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "eq",
+        "fault_checks",
+        2
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "station_counts",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "G2-11",
+  "kind": "tie rule",
+  "right": {
+   "steps": [
+    {
+     "name": "region_fees_2024",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        [
+         "year",
+         "start_day"
+        ],
+        2024
+       ]
+      },
+      {
+       "group": [
+        "sales_region"
+       ],
+       "agg": {
+        "total_fee": [
+         "sum",
+         "annual_fee_cents"
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "total_fee",
+          "desc"
+         ],
+         [
+          "sales_region",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "chosen_contracts",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "region_fees_2024",
+        [
+         "sales_region"
+        ]
+       ]
+      },
+      {
+       "window": {
+        "region_average": {
+         "fn": "avg",
+         "of": "annual_fee_cents",
+         "per": [
+          "sales_region"
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "annual_fee_cents",
+        "region_average"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "chosen_contracts",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "region_fees_2024",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        [
+         "year",
+         "start_day"
+        ],
+        2024
+       ]
+      },
+      {
+       "group": [
+        "sales_region"
+       ],
+       "agg": {
+        "total_fee": [
+         "sum",
+         "annual_fee_cents"
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "total_fee",
+          "desc"
+         ],
+         [
+          "sales_region",
+          "desc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "chosen_contracts",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "region_fees_2024",
+        [
+         "sales_region"
+        ]
+       ]
+      },
+      {
+       "window": {
+        "region_average": {
+         "fn": "avg",
+         "of": "annual_fee_cents",
+         "per": [
+          "sales_region"
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "annual_fee_cents",
+        "region_average"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "chosen_contracts",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "M3-2",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "fixed_batches",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "fixed_count": [
+         "count",
+         [
+          "eq",
+          "process_code",
+          "Fixed"
+         ]
+        ]
+       }
+      },
+      {
+       "filter": [
+        "ge",
+        "fixed_count",
+        3
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "fixed_batches",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "fixed_batches",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "fixed_count": [
+         "count",
+         [
+          "eq",
+          "process_code",
+          "Fixed"
+         ]
+        ]
+       }
+      },
+      {
+       "filter": [
+        "ge",
+        "fixed_count",
+        4
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "fixed_batches",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Z51-11",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "fixed_batches",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "fixed_count": [
+         "count",
+         [
+          "eq",
+          "process_code",
+          "Fixed"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "once",
+     "from": "fixed_batches",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "fixed_count",
+        1
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "once",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "fixed_batches",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "fixed_count": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "once",
+     "from": "fixed_batches",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "fixed_count",
+        1
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "once",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F51a-3",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "treated_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "between",
+        "treatment_day",
+        "2025-03-01",
+        "2025-05-31"
+       ]
+      },
+      {
+       "group": [
+        "treatment_day"
+       ],
+       "agg": {
+        "n": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "days",
+     "2025-03-01",
+     "2025-05-31",
+     "both"
+    ],
+    [
+     "from",
+     "treated_days",
+     [
+      "count"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "treated_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "between",
+        "treatment_day",
+        "2025-03-01",
+        "2025-05-30"
+       ]
+      },
+      {
+       "group": [
+        "treatment_day"
+       ],
+       "agg": {
+        "n": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "days",
+     "2025-03-01",
+     "2025-05-31",
+     "both"
+    ],
+    [
+     "from",
+     "treated_days",
+     [
+      "count"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "U-9",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "may_orchard",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "between",
+         "operation_day",
+         "2026-05-01",
+         "2026-05-31"
+        ],
+        [
+         "eq",
+         "service_region",
+         "Orchard"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "may_orchard",
+    [
+     "sum",
+     "charge_cents"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "may_orchard",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "between",
+         "operation_day",
+         "2026-05-02",
+         "2026-05-31"
+        ],
+        [
+         "eq",
+         "service_region",
+         "Orchard"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "may_orchard",
+    [
+     "sum",
+     "charge_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Q-9",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "drift_week",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Drift"
+        ],
+        [
+         "between",
+         "check_day",
+         "2025-03-03",
+         [
+          "add",
+          "2025-03-03",
+          6
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "drift_week",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "drift_week",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Drift"
+        ],
+        [
+         "between",
+         "check_day",
+         "2025-03-04",
+         [
+          "add",
+          "2025-03-03",
+          6
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "drift_week",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O-28",
+  "kind": "rounding",
+  "right": {
+   "steps": [
+    {
+     "name": "rinsed_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Rinsed"
+        ],
+        [
+         "eq",
+         "dye_house",
+         "Flax"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "treatment_day"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      },
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "treatment_day",
+         "order": [
+          [
+           "treatment_day",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "treatment_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "if",
+    [
+     "lt",
+     [
+      "from",
+      "rinsed_days",
+      [
+       "count"
+      ]
+     ],
+     2
+    ],
+    0,
+    [
+     "round",
+     [
+      "from",
+      "rinsed_days",
+      [
+       "avg",
+       "gap",
+       [
+        "not",
+        [
+         "null",
+         "previous_day"
+        ]
+       ]
+      ]
+     ],
+     "floor"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "rinsed_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Rinsed"
+        ],
+        [
+         "eq",
+         "dye_house",
+         "Flax"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "treatment_day"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      },
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "treatment_day",
+         "order": [
+          [
+           "treatment_day",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "treatment_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "if",
+    [
+     "lt",
+     [
+      "from",
+      "rinsed_days",
+      [
+       "count"
+      ]
+     ],
+     2
+    ],
+    0,
+    [
+     "round",
+     [
+      "from",
+      "rinsed_days",
+      [
+       "avg",
+       "gap",
+       [
+        "not",
+        [
+         "null",
+         "previous_day"
+        ]
+       ]
+      ]
+     ],
+     "nearest"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "V-10",
+  "kind": "parent per detail",
+  "right": {
+   "steps": [
+    {
+     "name": "region_totals",
+     "from": "regions",
+     "do": [
+      {
+       "calc": {
+        "total_cents": [
+         "parents",
+         [
+          "sum",
+          "authorised_cents",
+          [
+           "eq",
+           [
+            "year",
+            "request_day"
+           ],
+           2025
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "smallest",
+     "from": "region_totals",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "total_cents",
+          "asc"
+         ],
+         [
+          "service_region",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "smallest",
+    [
+     "min",
+     "total_cents"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "region_totals",
+     "from": "regions",
+     "do": [
+      {
+       "calc": {
+        "total_cents": [
+         "rows",
+         [
+          "sum",
+          "authorised_cents",
+          [
+           "eq",
+           [
+            "year",
+            "request_day"
+           ],
+           2025
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "smallest",
+     "from": "region_totals",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "total_cents",
+          "asc"
+         ],
+         [
+          "service_region",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "smallest",
+    [
+     "min",
+     "total_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "U-14",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "charges",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "net_charge": [
+         "sum",
+         "charge_cents"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "above",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "charges",
+        [
+         "work_order_id"
+        ]
+       ]
+      },
+      {
+       "join": {
+        "step": "charges",
+        "on": [
+         "work_order_id"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "net_charge",
+        "authorised_cents"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "above",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "charges",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "net_charge": [
+         "sum",
+         "charge_cents"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "above",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "charges",
+        [
+         "work_order_id"
+        ]
+       ]
+      },
+      {
+       "join": {
+        "step": "charges",
+        "on": [
+         "work_order_id"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "ge",
+        "net_charge",
+        "authorised_cents"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "above",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S1-14",
+  "kind": "tie rule",
+  "right": {
+   "steps": [
+    {
+     "name": "piston_2025",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "workshop",
+         "Piston"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "operation_day"
+         ],
+         2025
+        ]
+       ]
+      },
+      {
+       "window": {
+        "previous_labour": {
+         "fn": "lag",
+         "of": "labour_minutes",
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ],
+          [
+           "operation_id",
+           "asc"
+          ]
+         ]
+        },
+        "two_before_labour": {
+         "fn": "lag",
+         "of": "labour_minutes",
+         "offset": 2,
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ],
+          [
+           "operation_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "three_operation_total": [
+         "add",
+         [
+          "add",
+          "labour_minutes",
+          [
+           "coalesce",
+           "previous_labour",
+           0
+          ]
+         ],
+         [
+          "coalesce",
+          "two_before_labour",
+          0
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "piston_2025",
+    [
+     "max",
+     "three_operation_total"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "piston_2025",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "workshop",
+         "Piston"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "operation_day"
+         ],
+         2025
+        ]
+       ]
+      },
+      {
+       "window": {
+        "previous_labour": {
+         "fn": "lag",
+         "of": "labour_minutes",
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ],
+          [
+           "operation_id",
+           "desc"
+          ]
+         ]
+        },
+        "two_before_labour": {
+         "fn": "lag",
+         "of": "labour_minutes",
+         "offset": 2,
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ],
+          [
+           "operation_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "three_operation_total": [
+         "add",
+         [
+          "add",
+          "labour_minutes",
+          [
+           "coalesce",
+           "previous_labour",
+           0
+          ]
+         ],
+         [
+          "coalesce",
+          "two_before_labour",
+          0
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "piston_2025",
+    [
+     "max",
+     "three_operation_total"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Z51-2",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "madder_march",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Madder"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-03-01",
+         "2025-03-31"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "madder_march",
+    [
+     "sum",
+     "fabric_metres"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "madder_march",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Madder"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-02-28",
+         "2025-03-31"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "madder_march",
+    [
+     "sum",
+     "fabric_metres"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "N2-10",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "matching_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Dune"
+        ],
+        [
+         "eq",
+         "diagnosis_code",
+         "Passed"
+        ],
+        [
+         "between",
+         "check_day",
+         "2026-11-01",
+         "2026-11-30"
+        ],
+        [
+         "between",
+         [
+          "weekday",
+          "check_day"
+         ],
+         1,
+         5
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_checks",
+    [
+     "sum",
+     "reading_count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "matching_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Dune"
+        ],
+        [
+         "eq",
+         "diagnosis_code",
+         "Passed"
+        ],
+        [
+         "between",
+         "check_day",
+         "2026-11-01",
+         "2026-11-30"
+        ],
+        [
+         "between",
+         [
+          "weekday",
+          "check_day"
+         ],
+         1,
+         4
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_checks",
+    [
+     "sum",
+     "reading_count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "I51a-2",
+  "kind": "skipped empty group",
+  "right": {
+   "steps": [
+    {
+     "name": "house_totals",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "total": [
+         "rows",
+         [
+          "sum",
+          "dye_cost_cents"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "house_totals",
+     [
+      "max",
+      "total"
+     ]
+    ],
+    [
+     "from",
+     "house_totals",
+     [
+      "min",
+      "total"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "house_totals",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "total": [
+         "sum",
+         "dye_cost_cents"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "house_totals",
+     [
+      "max",
+      "total"
+     ]
+    ],
+    [
+     "from",
+     "house_totals",
+     [
+      "min",
+      "total"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "R1-10",
+  "kind": "status",
+  "right": {
+   "steps": [
+    {
+     "name": "matching_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Passed"
+        ],
+        [
+         "eq",
+         "network_name",
+         "Ridge"
+        ],
+        [
+         "between",
+         "check_day",
+         "2024-06-01",
+         "2024-12-31"
+        ],
+        [
+         "eq",
+         "exact_hold",
+         false
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_checks",
+    [
+     "sum",
+     "reading_count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "matching_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Signal loss"
+        ],
+        [
+         "eq",
+         "network_name",
+         "Ridge"
+        ],
+        [
+         "between",
+         "check_day",
+         "2024-06-01",
+         "2024-12-31"
+        ],
+        [
+         "eq",
+         "exact_hold",
+         false
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_checks",
+    [
+     "sum",
+     "reading_count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S2-17",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "lichen_cost",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Lichen"
+        ],
+        [
+         "le",
+         "treatment_day",
+         "2025-06-30"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "lichen_cost",
+    [
+     "sum",
+     "dye_cost_cents"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "lichen_cost",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Lichen"
+        ],
+        [
+         "le",
+         "treatment_day",
+         "2025-06-29"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "lichen_cost",
+    [
+     "sum",
+     "dye_cost_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "N1-3",
+  "kind": "distinct",
+  "right": {
+   "steps": [
+    {
+     "name": "eligible_treatments",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "ge",
+        "fabric_metres",
+        50
+       ]
+      }
+     ]
+    },
+    {
+     "name": "qualifying_batches",
+     "from": "eligible_treatments",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "house_count": [
+         "distinct",
+         "dye_house"
+        ],
+        "first_day": [
+         "min",
+         "treatment_day"
+        ],
+        "last_day": [
+         "max",
+         "treatment_day"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "ge",
+        "house_count",
+        2
+       ]
+      },
+      {
+       "calc": {
+        "span": [
+         "days",
+         "first_day",
+         "last_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying_batches",
+    [
+     "max",
+     "span"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "eligible_treatments",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "ge",
+        "fabric_metres",
+        50
+       ]
+      }
+     ]
+    },
+    {
+     "name": "qualifying_batches",
+     "from": "eligible_treatments",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "house_count": [
+         "count"
+        ],
+        "first_day": [
+         "min",
+         "treatment_day"
+        ],
+        "last_day": [
+         "max",
+         "treatment_day"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "ge",
+        "house_count",
+        2
+       ]
+      },
+      {
+       "calc": {
+        "span": [
+         "days",
+         "first_day",
+         "last_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying_batches",
+    [
+     "max",
+     "span"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "T-26",
+  "kind": "pick direction",
+  "right": {
+   "steps": [
+    {
+     "name": "ordered_treatments",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "previous_cost": {
+         "fn": "lag",
+         "of": "dye_cost_cents",
+         "per": [
+          "batch_id"
+         ],
+         "order": [
+          [
+           "treatment_day",
+           "asc"
+          ],
+          [
+           "treatment_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "cost_to_compare": [
+         "coalesce",
+         "previous_cost",
+         0
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "dye_cost_cents",
+        "cost_to_compare"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "ordered_treatments",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "ordered_treatments",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "previous_cost": {
+         "fn": "lag",
+         "of": "dye_cost_cents",
+         "per": [
+          "batch_id"
+         ],
+         "order": [
+          [
+           "treatment_day",
+           "desc"
+          ],
+          [
+           "treatment_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "cost_to_compare": [
+         "coalesce",
+         "previous_cost",
+         0
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "dye_cost_cents",
+        "cost_to_compare"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "ordered_treatments",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Y53-11",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "matching_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Passed"
+        ],
+        "exact_hold"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_checks",
+    [
+     "min",
+     "reading_count"
+    ]
+   ],
+   "empty": 1
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "matching_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "diagnosis_code",
+        "Passed"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_checks",
+    [
+     "min",
+     "reading_count"
+    ]
+   ],
+   "empty": 1
+  }
+ },
+ {
+  "key": "P3-9",
+  "kind": "rounding",
+  "right": {
+   "steps": [
+    {
+     "name": "completed_spindle_2025",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "workshop",
+         "Spindle"
+        ],
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2025-01-01",
+         "2025-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "total": [
+         "count"
+        ],
+        "without_notes": [
+         "count",
+         "undocumented"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "percent",
+    [
+     "from",
+     "completed_spindle_2025",
+     [
+      "sum",
+      "without_notes"
+     ]
+    ],
+    [
+     "from",
+     "completed_spindle_2025",
+     [
+      "sum",
+      "total"
+     ]
+    ],
+    "nearest"
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "completed_spindle_2025",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "workshop",
+         "Spindle"
+        ],
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2025-01-01",
+         "2025-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "total": [
+         "count"
+        ],
+        "without_notes": [
+         "count",
+         "undocumented"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "percent",
+    [
+     "from",
+     "completed_spindle_2025",
+     [
+      "sum",
+      "without_notes"
+     ]
+    ],
+    [
+     "from",
+     "completed_spindle_2025",
+     [
+      "sum",
+      "total"
+     ]
+    ],
+    "floor"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S1-12",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "service_region",
+         "Basin"
+        ],
+        [
+         "between",
+         "request_day",
+         "2025-01-01",
+         "2025-12-31"
+        ],
+        [
+         "eq",
+         [
+          "rows",
+          [
+           "count"
+          ]
+         ],
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "orders",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "service_region",
+         "Basin"
+        ],
+        [
+         "eq",
+         [
+          "rows",
+          [
+           "count"
+          ]
+         ],
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "orders",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Y52-10",
+  "kind": "status",
+  "right": {
+   "steps": [
+    {
+     "name": "completed_heath_charges",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "eq",
+         "service_region",
+         "Heath"
+        ],
+        [
+         "ge",
+         "charge_cents",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "completed_heath_charges",
+    [
+     "sum",
+     "charge_cents"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "completed_heath_charges",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Queued"
+        ],
+        [
+         "eq",
+         "service_region",
+         "Heath"
+        ],
+        [
+         "ge",
+         "charge_cents",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "completed_heath_charges",
+    [
+     "sum",
+     "charge_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O2-5",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "stations",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "network_name",
+        "Marsh"
+       ]
+      },
+      {
+       "group": [
+        "station_id",
+        "check_day"
+       ],
+       "agg": {
+        "checks": [
+         "count"
+        ]
+       }
+      },
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "check_day"
+        ],
+        "last_day": [
+         "max",
+         "check_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "span": [
+         "days",
+         "first_day",
+         "last_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "stations",
+    [
+     "max",
+     "span"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "stations",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "network_name",
+        "Marsh"
+       ]
+      },
+      {
+       "group": [
+        "station_id",
+        "check_day"
+       ],
+       "agg": {
+        "checks": [
+         "count"
+        ]
+       }
+      },
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "check_day"
+        ],
+        "last_day": [
+         "max",
+         "check_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "span": [
+         "days",
+         "first_day",
+         "last_day",
+         "both"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "stations",
+    [
+     "max",
+     "span"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "R2-21",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "dune_2025",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Dune"
+        ],
+        [
+         "between",
+         "check_day",
+         "2025-01-01",
+         "2025-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "check_day"
+        ],
+        "last_day": [
+         "max",
+         "check_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "days_between": [
+         "days",
+         "first_day",
+         "last_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "dune_2025",
+    [
+     "max",
+     "days_between"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "dune_2025",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Dune"
+        ],
+        [
+         "between",
+         "check_day",
+         "2025-01-01",
+         "2025-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "check_day"
+        ],
+        "last_day": [
+         "max",
+         "check_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "days_between": [
+         "days",
+         "first_day",
+         "last_day",
+         "both"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "dune_2025",
+    [
+     "max",
+     "days_between"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S2-23",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "q2_orders",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Cancelled"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2026-04-01",
+         "2026-06-30"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "operations": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "q1_orders",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Cancelled"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2026-01-01",
+         "2026-03-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "operations": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "q2_orders",
+     [
+      "count"
+     ]
+    ],
+    [
+     "from",
+     "q1_orders",
+     [
+      "count"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "q2_orders",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Cancelled"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2026-04-02",
+         "2026-06-30"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "operations": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "q1_orders",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Cancelled"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2026-01-01",
+         "2026-03-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "operations": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "q2_orders",
+     [
+      "count"
+     ]
+    ],
+    [
+     "from",
+     "q1_orders",
+     [
+      "count"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "C81-4",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "rooms",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "room_id"
+       ],
+       "agg": {
+        "rechecks": [
+         "count",
+         "recheck_needed"
+        ],
+        "total_cost": [
+         "sum",
+         "repair_cost_cents"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "gt",
+         "rechecks",
+         0
+        ],
+        [
+         "lt",
+         "total_cost",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "rooms",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "rooms",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "room_id"
+       ],
+       "agg": {
+        "rechecks": [
+         "count",
+         "recheck_needed"
+        ],
+        "total_cost": [
+         "sum",
+         "repair_cost_cents"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "ge",
+         "rechecks",
+         0
+        ],
+        [
+         "lt",
+         "total_cost",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "rooms",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Z52-14",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "basin_orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "service_region",
+         "Basin"
+        ],
+        [
+         "between",
+         "request_day",
+         "2025-06-01",
+         "2025-06-30"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "basin_charges",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "basin_orders",
+        [
+         "work_order_id"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "basin_charges",
+     [
+      "sum",
+      "charge_cents"
+     ]
+    ],
+    [
+     "from",
+     "basin_orders",
+     [
+      "sum",
+      "authorised_cents"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "basin_orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "service_region",
+        "Basin"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "basin_charges",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "basin_orders",
+        [
+         "work_order_id"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "basin_charges",
+     [
+      "sum",
+      "charge_cents"
+     ]
+    ],
+    [
+     "from",
+     "basin_orders",
+     [
+      "sum",
+      "authorised_cents"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "E92-4",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "coast_contracts",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "sales_region",
+        "Coast"
+       ]
+      },
+      {
+       "group": [
+        "contract_id"
+       ],
+       "agg": {
+        "total_invoice_cents": [
+         "sum",
+         "invoice_cents"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "total_invoice_cents",
+        50000
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "coast_contracts",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "coast_contracts",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "sales_region",
+        "Coast"
+       ]
+      },
+      {
+       "group": [
+        "contract_id"
+       ],
+       "agg": {
+        "total_invoice_cents": [
+         "sum",
+         "invoice_cents"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "ge",
+        "total_invoice_cents",
+        50000
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "coast_contracts",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "B82-3",
+  "kind": "tie rule",
+  "right": {
+   "steps": [
+    {
+     "name": "chosen",
+     "from": "parents",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "booking_day",
+          "asc"
+         ],
+         [
+          "shipment_id",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "latest",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "shipment_id"
+       ],
+       "agg": {
+        "latest_day": [
+         "max",
+         "movement_day"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "result",
+     "from": "chosen",
+     "do": [
+      {
+       "join": {
+        "step": "latest",
+        "on": [
+         "shipment_id"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "elapsed": [
+         "if",
+         [
+          "null",
+          "latest_day"
+         ],
+         0,
+         [
+          "days",
+          "booking_day",
+          "latest_day",
+          "gap"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "result",
+    [
+     "max",
+     "elapsed"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "chosen",
+     "from": "parents",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "booking_day",
+          "asc"
+         ],
+         [
+          "shipment_id",
+          "desc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "latest",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "shipment_id"
+       ],
+       "agg": {
+        "latest_day": [
+         "max",
+         "movement_day"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "result",
+     "from": "chosen",
+     "do": [
+      {
+       "join": {
+        "step": "latest",
+        "on": [
+         "shipment_id"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "elapsed": [
+         "if",
+         [
+          "null",
+          "latest_day"
+         ],
+         0,
+         [
+          "days",
+          "booking_day",
+          "latest_day",
+          "gap"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "result",
+    [
+     "max",
+     "elapsed"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "R1-21",
+  "kind": "pick direction",
+  "right": {
+   "steps": [
+    {
+     "name": "dune_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Dune"
+        ],
+        [
+         "between",
+         "check_day",
+         "2024-01-01",
+         "2025-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "check_day"
+       ],
+       "agg": {
+        "checks": [
+         "count"
+        ]
+       }
+      },
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "order": [
+          [
+           "check_day",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "run_key": [
+         "sub",
+         [
+          "daynum",
+          "check_day"
+         ],
+         "position"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "streaks",
+     "from": "dune_days",
+     "do": [
+      {
+       "group": [
+        "run_key"
+       ],
+       "agg": {
+        "length": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "streaks",
+    [
+     "max",
+     "length"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "dune_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "network_name",
+         "Dune"
+        ],
+        [
+         "between",
+         "check_day",
+         "2024-01-01",
+         "2025-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "check_day"
+       ],
+       "agg": {
+        "checks": [
+         "count"
+        ]
+       }
+      },
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "order": [
+          [
+           "check_day",
+           "desc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "run_key": [
+         "sub",
+         [
+          "daynum",
+          "check_day"
+         ],
+         "position"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "streaks",
+     "from": "dune_days",
+     "do": [
+      {
+       "group": [
+        "run_key"
+       ],
+       "agg": {
+        "length": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "streaks",
+    [
+     "max",
+     "length"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "G2-7",
+  "kind": "parent per detail",
+  "right": {
+   "steps": [
+    {
+     "name": "region_fees",
+     "from": "regions",
+     "do": [
+      {
+       "calc": {
+        "fee_total": [
+         "parents",
+         [
+          "sum",
+          "annual_fee_cents",
+          [
+           "eq",
+           [
+            "year",
+            "start_day"
+           ],
+           2025
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "fee_total",
+          "desc"
+         ],
+         [
+          "sales_region",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "selected_visits",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "region_fees",
+        [
+         "sales_region"
+        ]
+       ]
+      },
+      {
+       "window": {
+        "region_avg": {
+         "fn": "avg",
+         "of": "parts_count",
+         "per": [
+          "sales_region"
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "in",
+         "outcome_code",
+         [
+          "Unresolved",
+          "No access"
+         ]
+        ],
+        [
+         "gt",
+         "parts_count",
+         "region_avg"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "selected_visits",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "region_fees",
+     "from": "regions",
+     "do": [
+      {
+       "calc": {
+        "fee_total": [
+         "rows",
+         [
+          "sum",
+          "annual_fee_cents",
+          [
+           "eq",
+           [
+            "year",
+            "start_day"
+           ],
+           2025
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "fee_total",
+          "desc"
+         ],
+         [
+          "sales_region",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "selected_visits",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "region_fees",
+        [
+         "sales_region"
+        ]
+       ]
+      },
+      {
+       "window": {
+        "region_avg": {
+         "fn": "avg",
+         "of": "parts_count",
+         "per": [
+          "sales_region"
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "in",
+         "outcome_code",
+         [
+          "Unresolved",
+          "No access"
+         ]
+        ],
+        [
+         "gt",
+         "parts_count",
+         "region_avg"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "selected_visits",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Q-13",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "flax_april_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Flax"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-04-01",
+         "2025-04-30"
+        ],
+        [
+         "le",
+         [
+          "weekday",
+          "treatment_day"
+         ],
+         5
+        ]
+       ]
+      },
+      {
+       "group": [
+        "treatment_day"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "calendar_days",
+     "2025-04-01",
+     "2025-04-30",
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    ],
+    [
+     "from",
+     "flax_april_days",
+     [
+      "count"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "flax_april_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Flax"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-04-01",
+         "2025-04-30"
+        ],
+        [
+         "lt",
+         [
+          "weekday",
+          "treatment_day"
+         ],
+         5
+        ]
+       ]
+      },
+      {
+       "group": [
+        "treatment_day"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "calendar_days",
+     "2025-04-01",
+     "2025-04-30",
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    ],
+    [
+     "from",
+     "flax_april_days",
+     [
+      "count"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Q-27",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "matching_treatments",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         [
+          "year",
+          "treatment_day"
+         ],
+         2025
+        ],
+        [
+         "eq",
+         [
+          "day",
+          "treatment_day"
+         ],
+         15
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_treatments",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "matching_treatments",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        [
+         "day",
+         "treatment_day"
+        ],
+        15
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_treatments",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "T-15",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "ridge_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "network_name",
+        "Ridge"
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "first_day": [
+         "min",
+         "check_day"
+        ],
+        "last_day": [
+         "max",
+         "check_day"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "days",
+    [
+     "from",
+     "ridge_checks",
+     [
+      "min",
+      "first_day"
+     ]
+    ],
+    [
+     "from",
+     "ridge_checks",
+     [
+      "max",
+      "last_day"
+     ]
+    ],
+    "gap"
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "ridge_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "network_name",
+        "Ridge"
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "first_day": [
+         "min",
+         "check_day"
+        ],
+        "last_day": [
+         "max",
+         "check_day"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "days",
+    [
+     "from",
+     "ridge_checks",
+     [
+      "min",
+      "first_day"
+     ]
+    ],
+    [
+     "from",
+     "ridge_checks",
+     [
+      "max",
+      "last_day"
+     ]
+    ],
+    "both"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "H51b-1",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "qualifying",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Amber"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-03-01",
+         "2025-05-31"
+        ],
+        [
+         "ge",
+         "fabric_metres",
+         500
+        ],
+        [
+         "gt",
+         "dye_cost_cents",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "qualifying",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Amber"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-03-02",
+         "2025-05-31"
+        ],
+        [
+         "ge",
+         "fabric_metres",
+         500
+        ],
+        [
+         "gt",
+         "dye_cost_cents",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F51a-2",
+  "kind": "pick direction",
+  "right": {
+   "steps": [
+    {
+     "name": "totals",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "total": [
+         "rows",
+         [
+          "sum",
+          "dye_cost_cents",
+          [
+           "eq",
+           "process_code",
+           "Tinted"
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [],
+         "order": [
+          [
+           "total",
+           "desc"
+          ],
+          [
+           "dye_house",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "le",
+        "position",
+        2
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "totals",
+     [
+      "max",
+      "total",
+      [
+       "eq",
+       "position",
+       1
+      ]
+     ]
+    ],
+    [
+     "from",
+     "totals",
+     [
+      "max",
+      "total",
+      [
+       "eq",
+       "position",
+       2
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "totals",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "total": [
+         "rows",
+         [
+          "sum",
+          "dye_cost_cents",
+          [
+           "eq",
+           "process_code",
+           "Tinted"
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [],
+         "order": [
+          [
+           "total",
+           "asc"
+          ],
+          [
+           "dye_house",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "le",
+        "position",
+        2
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "totals",
+     [
+      "max",
+      "total",
+      [
+       "eq",
+       "position",
+       1
+      ]
+     ]
+    ],
+    [
+     "from",
+     "totals",
+     [
+      "max",
+      "total",
+      [
+       "eq",
+       "position",
+       2
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F2b-5",
+  "kind": "rounding",
+  "right": {
+   "steps": [],
+   "answer": [
+    "percent",
+    [
+     "from",
+     "rows",
+     [
+      "count",
+      [
+       "and",
+       "undocumented",
+       [
+        "eq",
+        "outcome_code",
+        "Cancelled"
+       ]
+      ]
+     ]
+    ],
+    [
+     "from",
+     "rows",
+     [
+      "count",
+      "undocumented"
+     ]
+    ],
+    "nearest"
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [],
+   "answer": [
+    "percent",
+    [
+     "from",
+     "rows",
+     [
+      "count",
+      [
+       "and",
+       "undocumented",
+       [
+        "eq",
+        "outcome_code",
+        "Cancelled"
+       ]
+      ]
+     ]
+    ],
+    [
+     "from",
+     "rows",
+     [
+      "count",
+      "undocumented"
+     ]
+    ],
+    "floor"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F52a-1",
+  "kind": "status",
+  "right": {
+   "steps": [
+    {
+     "name": "qualifying",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "ge",
+         "operation_day",
+         "2026-03-01"
+        ],
+        [
+         "le",
+         "operation_day",
+         "2026-05-31"
+        ],
+        [
+         "eq",
+         "workshop",
+         "Spindle"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {}
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "qualifying",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Queued"
+        ],
+        [
+         "ge",
+         "operation_day",
+         "2026-03-01"
+        ],
+        [
+         "le",
+         "operation_day",
+         "2026-05-31"
+        ],
+        [
+         "eq",
+         "workshop",
+         "Spindle"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {}
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F3-7",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "batches",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "bleached": [
+         "count",
+         [
+          "eq",
+          "process_code",
+          "Bleached"
+         ]
+        ],
+        "tinted": [
+         "count",
+         [
+          "eq",
+          "process_code",
+          "Tinted"
+         ]
+        ]
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "gt",
+         "bleached",
+         0
+        ],
+        [
+         "gt",
+         "tinted",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "batches",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "batches",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "bleached": [
+         "count",
+         [
+          "eq",
+          "process_code",
+          "Bleached"
+         ]
+        ],
+        "tinted": [
+         "count",
+         [
+          "eq",
+          "process_code",
+          "Tinted"
+         ]
+        ]
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "ge",
+         "bleached",
+         0
+        ],
+        [
+         "gt",
+         "tinted",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "batches",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "P2-1",
+  "kind": "status",
+  "right": {
+   "steps": [
+    {
+     "name": "matching_treatments",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "in",
+         "dye_house",
+         [
+          "Madder",
+          "Lichen"
+         ]
+        ],
+        [
+         "eq",
+         "process_code",
+         "Tinted"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-03-01",
+         "2025-06-30"
+        ],
+        [
+         "eq",
+         "hold_instruction",
+         false
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_treatments",
+    [
+     "sum",
+     "dye_cost_cents"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "matching_treatments",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "in",
+         "dye_house",
+         [
+          "Madder",
+          "Lichen"
+         ]
+        ],
+        [
+         "eq",
+         "process_code",
+         "Scoured"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-03-01",
+         "2025-06-30"
+        ],
+        [
+         "eq",
+         "hold_instruction",
+         false
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "matching_treatments",
+    [
+     "sum",
+     "dye_cost_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "P1-9",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "pulley_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "workshop",
+         "Pulley"
+        ],
+        [
+         "ne",
+         "outcome_code",
+         "Cancelled"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2025-01-01",
+         "2025-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "operation_day"
+       ],
+       "agg": {
+        "operations": [
+         "count"
+        ]
+       }
+      },
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "operation_day",
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "operation_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "coalesce",
+    [
+     "from",
+     "pulley_days",
+     [
+      "max",
+      "gap"
+     ]
+    ],
+    0
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "pulley_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "workshop",
+         "Pulley"
+        ],
+        [
+         "ne",
+         "outcome_code",
+         "Cancelled"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2025-01-01",
+         "2025-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "operation_day"
+       ],
+       "agg": {
+        "operations": [
+         "count"
+        ]
+       }
+      },
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "operation_day",
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "operation_day",
+         "both"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "coalesce",
+    [
+     "from",
+     "pulley_days",
+     [
+      "max",
+      "gap"
+     ]
+    ],
+    0
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S2-1",
+  "kind": "rounding",
+  "right": {
+   "steps": [
+    {
+     "name": "batch_spans",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "treatment_day"
+        ],
+        "last_day": [
+         "max",
+         "treatment_day"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "between",
+        "first_day",
+        "2025-01-01",
+        "2025-12-31"
+       ]
+      },
+      {
+       "calc": {
+        "duration": [
+         "days",
+         "first_day",
+         "last_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "round",
+    [
+     "from",
+     "batch_spans",
+     [
+      "avg",
+      "duration"
+     ]
+    ],
+    "nearest"
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "batch_spans",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "treatment_day"
+        ],
+        "last_day": [
+         "max",
+         "treatment_day"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "between",
+        "first_day",
+        "2025-01-01",
+        "2025-12-31"
+       ]
+      },
+      {
+       "calc": {
+        "duration": [
+         "days",
+         "first_day",
+         "last_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "round",
+    [
+     "from",
+     "batch_spans",
+     [
+      "avg",
+      "duration"
+     ]
+    ],
+    "floor"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "N2-3",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "weekend_bleaching",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Bleached"
+        ],
+        [
+         "eq",
+         "dye_house",
+         "Amber"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2026-01-01",
+         "2026-06-30"
+        ],
+        [
+         "in",
+         [
+          "weekday",
+          "treatment_day"
+         ],
+         [
+          6,
+          7
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "weekend_bleaching",
+    [
+     "sum",
+     "dye_cost_cents"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "weekend_bleaching",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Bleached"
+        ],
+        [
+         "eq",
+         "dye_house",
+         "Amber"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2026-01-01",
+         "2026-06-30"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "weekend_bleaching",
+    [
+     "sum",
+     "dye_cost_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "C82-4",
+  "kind": "status",
+  "right": {
+   "steps": [
+    {
+     "name": "shipment_movements",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "shipment_id"
+       ],
+       "agg": {
+        "total_pallets": [
+         "sum",
+         "pallet_count"
+        ],
+        "latest_day": [
+         "max",
+         "movement_day"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "total_pallets",
+        20
+       ]
+      }
+     ]
+    },
+    {
+     "name": "returned_on_latest_day",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "stage_code",
+        "Returned"
+       ]
+      },
+      {
+       "join": {
+        "step": "shipment_movements",
+        "on": [
+         "shipment_id"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "eq",
+        "movement_day",
+        "latest_day"
+       ]
+      },
+      {
+       "group": [
+        "shipment_id"
+       ],
+       "agg": {
+        "matches": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "returned_on_latest_day",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "shipment_movements",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "shipment_id"
+       ],
+       "agg": {
+        "total_pallets": [
+         "sum",
+         "pallet_count"
+        ],
+        "latest_day": [
+         "max",
+         "movement_day"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "total_pallets",
+        20
+       ]
+      }
+     ]
+    },
+    {
+     "name": "returned_on_latest_day",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "stage_code",
+        "Loaded"
+       ]
+      },
+      {
+       "join": {
+        "step": "shipment_movements",
+        "on": [
+         "shipment_id"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "eq",
+        "movement_day",
+        "latest_day"
+       ]
+      },
+      {
+       "group": [
+        "shipment_id"
+       ],
+       "agg": {
+        "matches": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "returned_on_latest_day",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "U-13",
+  "kind": "rounding",
+  "right": {
+   "steps": [
+    {
+     "name": "completed_basin_2026",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "eq",
+         "service_region",
+         "Basin"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2026-01-01",
+         "2026-12-31"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "round",
+    [
+     "from",
+     "completed_basin_2026",
+     [
+      "avg",
+      "labour_minutes"
+     ]
+    ],
+    "nearest"
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "completed_basin_2026",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "eq",
+         "service_region",
+         "Basin"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2026-01-01",
+         "2026-12-31"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "round",
+    [
+     "from",
+     "completed_basin_2026",
+     [
+      "avg",
+      "labour_minutes"
+     ]
+    ],
+    "floor"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F2b-8",
+  "kind": "status",
+  "right": {
+   "steps": [
+    {
+     "name": "paused_orders",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "outcome_code",
+        "Paused"
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "operations": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "qualifying_orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "paused_orders",
+        [
+         "work_order_id"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying_orders",
+    [
+     "sum",
+     "authorised_cents"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "paused_orders",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "outcome_code",
+        "Queued"
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "operations": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "qualifying_orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "paused_orders",
+        [
+         "work_order_id"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying_orders",
+    [
+     "sum",
+     "authorised_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "U-5",
+  "kind": "pick direction",
+  "right": {
+   "steps": [
+    {
+     "name": "june_counts",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "between",
+        "treatment_day",
+        "2026-06-01",
+        "2026-06-30"
+       ]
+      },
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "treatment_count": [
+         "count"
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "treatment_count",
+          "desc"
+         ],
+         [
+          "dye_house",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "june_counts",
+    [
+     "max",
+     "treatment_count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "june_counts",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "between",
+        "treatment_day",
+        "2026-06-01",
+        "2026-06-30"
+       ]
+      },
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "treatment_count": [
+         "count"
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "treatment_count",
+          "asc"
+         ],
+         [
+          "dye_house",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "june_counts",
+    [
+     "max",
+     "treatment_count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S1-11",
+  "kind": "day window",
+  "right": {
+   "steps": [],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "rows",
+     [
+      "sum",
+      "charge_cents",
+      [
+       "between",
+       "operation_day",
+       "2026-03-01",
+       "2026-03-31"
+      ]
+     ]
+    ],
+    [
+     "from",
+     "rows",
+     [
+      "sum",
+      "charge_cents",
+      [
+       "between",
+       "operation_day",
+       "2026-02-01",
+       "2026-02-28"
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "rows",
+     [
+      "sum",
+      "charge_cents",
+      [
+       "between",
+       "operation_day",
+       "2026-02-28",
+       "2026-03-31"
+      ]
+     ]
+    ],
+    [
+     "from",
+     "rows",
+     [
+      "sum",
+      "charge_cents",
+      [
+       "between",
+       "operation_day",
+       "2026-02-01",
+       "2026-02-28"
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "R1-12",
+  "kind": "distinct",
+  "right": {
+   "steps": [
+    {
+     "name": "rinses",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "between",
+         "treatment_day",
+         "2025-01-01",
+         "2025-12-31"
+        ],
+        [
+         "eq",
+         "process_code",
+         "Rinsed"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "metres": [
+         "sum",
+         "fabric_metres"
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "metres",
+          "desc"
+         ],
+         [
+          "dye_house",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "treated",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "between",
+         "treatment_day",
+         "2025-01-01",
+         "2025-12-31"
+        ],
+        [
+         "exists",
+         "rinses",
+         [
+          "dye_house"
+         ]
+        ]
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "batches": [
+         "distinct",
+         "batch_id"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "treated",
+    [
+     "max",
+     "batches"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "rinses",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "between",
+         "treatment_day",
+         "2025-01-01",
+         "2025-12-31"
+        ],
+        [
+         "eq",
+         "process_code",
+         "Rinsed"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "metres": [
+         "sum",
+         "fabric_metres"
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "metres",
+          "desc"
+         ],
+         [
+          "dye_house",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "treated",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "between",
+         "treatment_day",
+         "2025-01-01",
+         "2025-12-31"
+        ],
+        [
+         "exists",
+         "rinses",
+         [
+          "dye_house"
+         ]
+        ]
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "batches": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "treated",
+    [
+     "max",
+     "batches"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "P1-12",
+  "kind": "tie rule",
+  "right": {
+   "steps": [
+    {
+     "name": "period",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "between",
+        "check_day",
+        "2025-01-01",
+        "2025-06-30"
+       ]
+      },
+      {
+       "group": [
+        "network_name"
+       ],
+       "agg": {
+        "faults": [
+         "count",
+         [
+          "eq",
+          "diagnosis_code",
+          "Power fault"
+         ]
+        ],
+        "net": [
+         "sum",
+         "adjustment_cents"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "faults",
+        0
+       ]
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "faults",
+          "desc"
+         ],
+         [
+          "network_name",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "period",
+    [
+     "sum",
+     "net"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "period",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "between",
+        "check_day",
+        "2025-01-01",
+        "2025-06-30"
+       ]
+      },
+      {
+       "group": [
+        "network_name"
+       ],
+       "agg": {
+        "faults": [
+         "count",
+         [
+          "eq",
+          "diagnosis_code",
+          "Power fault"
+         ]
+        ],
+        "net": [
+         "sum",
+         "adjustment_cents"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "faults",
+        0
+       ]
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "faults",
+          "desc"
+         ],
+         [
+          "network_name",
+          "desc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "period",
+    [
+     "sum",
+     "net"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Q-20",
+  "kind": "tie rule",
+  "right": {
+   "steps": [
+    {
+     "name": "first_operations",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [
+          "work_order_id"
+         ],
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ],
+          [
+           "operation_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "eq",
+        "position",
+        1
+       ]
+      },
+      {
+       "filter": [
+        "eq",
+        "outcome_code",
+        "Cancelled"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "first_operations",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "first_operations",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [
+          "work_order_id"
+         ],
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ],
+          [
+           "operation_id",
+           "desc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "eq",
+        "position",
+        1
+       ]
+      },
+      {
+       "filter": [
+        "eq",
+        "outcome_code",
+        "Cancelled"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "first_operations",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O2-4",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "batch_spans",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "treatment_day"
+        ],
+        "last_day": [
+         "max",
+         "treatment_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "span": [
+         "days",
+         "first_day",
+         "last_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "batch_spans",
+    [
+     "max",
+     "span"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "batch_spans",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "treatment_day"
+        ],
+        "last_day": [
+         "max",
+         "treatment_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "span": [
+         "days",
+         "first_day",
+         "last_day",
+         "both"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "batch_spans",
+    [
+     "max",
+     "span"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "E93-3",
+  "kind": "dropped condition",
+  "right": {
+   "steps": [
+    {
+     "name": "weekend_scans_2025",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "between",
+         "scan_day",
+         "2025-01-01",
+         "2025-12-31"
+        ],
+        [
+         "in",
+         [
+          "weekday",
+          "scan_day"
+         ],
+         [
+          6,
+          7
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "weekend_scans_2025",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "weekend_scans_2025",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "in",
+        [
+         "weekday",
+         "scan_day"
+        ],
+        [
+         6,
+         7
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "weekend_scans_2025",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Y52-14",
+  "kind": "tie rule",
+  "right": {
+   "steps": [
+    {
+     "name": "completed_by_workshop",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "operation_day"
+         ],
+         2026
+        ]
+       ]
+      },
+      {
+       "group": [
+        "workshop"
+       ],
+       "agg": {
+        "completed_count": [
+         "count"
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "completed_count",
+          "desc"
+         ],
+         [
+          "workshop",
+          "desc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "if",
+    [
+     "null",
+     [
+      "from",
+      "completed_by_workshop",
+      [
+       "first",
+       "workshop",
+       [
+        [
+         "workshop",
+         "asc"
+        ]
+       ]
+      ]
+     ]
+    ],
+    [
+     "from",
+     "completed_by_workshop",
+     [
+      "first",
+      "completed_count",
+      [
+       [
+        "workshop",
+        "asc"
+       ]
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "eq",
+      [
+       "from",
+       "completed_by_workshop",
+       [
+        "first",
+        "workshop",
+        [
+         [
+          "workshop",
+          "asc"
+         ]
+        ]
+       ]
+      ],
+      "Pulley"
+     ],
+     1,
+     [
+      "if",
+      [
+       "eq",
+       [
+        "from",
+        "completed_by_workshop",
+        [
+         "first",
+         "workshop",
+         [
+          [
+           "workshop",
+           "asc"
+          ]
+         ]
+        ]
+       ],
+       "Piston"
+      ],
+      2,
+      3
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "completed_by_workshop",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "operation_day"
+         ],
+         2026
+        ]
+       ]
+      },
+      {
+       "group": [
+        "workshop"
+       ],
+       "agg": {
+        "completed_count": [
+         "count"
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "completed_count",
+          "desc"
+         ],
+         [
+          "workshop",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "if",
+    [
+     "null",
+     [
+      "from",
+      "completed_by_workshop",
+      [
+       "first",
+       "workshop",
+       [
+        [
+         "workshop",
+         "asc"
+        ]
+       ]
+      ]
+     ]
+    ],
+    [
+     "from",
+     "completed_by_workshop",
+     [
+      "first",
+      "completed_count",
+      [
+       [
+        "workshop",
+        "asc"
+       ]
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "eq",
+      [
+       "from",
+       "completed_by_workshop",
+       [
+        "first",
+        "workshop",
+        [
+         [
+          "workshop",
+          "asc"
+         ]
+        ]
+       ]
+      ],
+      "Pulley"
+     ],
+     1,
+     [
+      "if",
+      [
+       "eq",
+       [
+        "from",
+        "completed_by_workshop",
+        [
+         "first",
+         "workshop",
+         [
+          [
+           "workshop",
+           "asc"
+          ]
+         ]
+        ]
+       ],
+       "Piston"
+      ],
+      2,
+      3
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Q-5",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "station_totals",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "net_adjustment": [
+         "sum",
+         "adjustment_cents"
+        ],
+        "check_count": [
+         "count"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "gt",
+         "net_adjustment",
+         5000
+        ],
+        [
+         "ge",
+         "check_count",
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "station_totals",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "station_totals",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "net_adjustment": [
+         "sum",
+         "adjustment_cents"
+        ],
+        "check_count": [
+         "count"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "ge",
+         "net_adjustment",
+         5000
+        ],
+        [
+         "ge",
+         "check_count",
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "station_totals",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "X53-9",
+  "kind": "bound",
+  "right": {
+   "steps": [
+    {
+     "name": "qualifying",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Passed"
+        ],
+        [
+         "gt",
+         "reading_count",
+         200
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "qualifying",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Passed"
+        ],
+        [
+         "ge",
+         "reading_count",
+         200
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S2-10",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "march_madder",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Madder"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2026-03-01",
+         "2026-03-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "treatment_day"
+       ],
+       "agg": {
+        "n": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    31,
+    [
+     "from",
+     "march_madder",
+     [
+      "count"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "march_madder",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Madder"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2026-03-02",
+         "2026-03-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "treatment_day"
+       ],
+       "agg": {
+        "n": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    31,
+    [
+     "from",
+     "march_madder",
+     [
+      "count"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O2-6",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "order_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "service_region",
+        "Heath"
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "operation_day"
+        ],
+        "last_day": [
+         "max",
+         "operation_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "span": [
+         "days",
+         "first_day",
+         "last_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "order_days",
+    [
+     "max",
+     "span"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "order_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "service_region",
+        "Heath"
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "operation_day"
+        ],
+        "last_day": [
+         "max",
+         "operation_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "span": [
+         "days",
+         "first_day",
+         "last_day",
+         "both"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "order_days",
+    [
+     "max",
+     "span"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O-6",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "heath_orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "service_region",
+        "Heath"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "days",
+    [
+     "from",
+     "heath_orders",
+     [
+      "min",
+      "request_day"
+     ]
+    ],
+    [
+     "from",
+     "heath_orders",
+     [
+      "max",
+      "request_day"
+     ]
+    ],
+    "gap"
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "heath_orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "service_region",
+        "Heath"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "days",
+    [
+     "from",
+     "heath_orders",
+     [
+      "min",
+      "request_day"
+     ]
+    ],
+    [
+     "from",
+     "heath_orders",
+     [
+      "max",
+      "request_day"
+     ]
+    ],
+    "both"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "T-16",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "madder",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "dye_house",
+        "Madder"
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "first_day": [
+         "min",
+         "treatment_day"
+        ],
+        "last_day": [
+         "max",
+         "treatment_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "coverage": [
+         "days",
+         "first_day",
+         "last_day",
+         "both"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "madder",
+    [
+     "max",
+     "coverage"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "madder",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "dye_house",
+        "Madder"
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "first_day": [
+         "min",
+         "treatment_day"
+        ],
+        "last_day": [
+         "max",
+         "treatment_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "coverage": [
+         "days",
+         "first_day",
+         "last_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "madder",
+    [
+     "max",
+     "coverage"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "X51-13",
+  "kind": "day window",
+  "right": {
+   "steps": [
+    {
+     "name": "qualifying",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Lichen"
+        ],
+        [
+         "ne",
+         "process_code",
+         "Rinsed"
+        ],
+        [
+         "gt",
+         "treatment_day",
+         "2025-06-30"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "qualifying",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Lichen"
+        ],
+        [
+         "ne",
+         "process_code",
+         "Rinsed"
+        ],
+        [
+         "gt",
+         "treatment_day",
+         "2025-06-29"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "qualifying",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "V-1",
+  "kind": "pick direction",
+  "right": {
+   "steps": [
+    {
+     "name": "bleached_by_house",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Bleached"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "treatment_day"
+         ],
+         2025
+        ]
+       ]
+      },
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "fewest_house",
+     "from": "bleached_by_house",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "treatments",
+          "asc"
+         ],
+         [
+          "dye_house",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "fewest_house",
+    [
+     "min",
+     "treatments"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "bleached_by_house",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Bleached"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "treatment_day"
+         ],
+         2025
+        ]
+       ]
+      },
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "fewest_house",
+     "from": "bleached_by_house",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "treatments",
+          "desc"
+         ],
+         [
+          "dye_house",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "fewest_house",
+    [
+     "min",
+     "treatments"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O-21",
+  "kind": "pick direction",
+  "right": {
+   "steps": [
+    {
+     "name": "leaks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "diagnosis_code",
+        "Leak"
+       ]
+      },
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "check_day",
+         "per": [
+          "station_id"
+         ],
+         "order": [
+          [
+           "check_day",
+           "asc"
+          ],
+          [
+           "check_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "not",
+        [
+         "null",
+         "previous_day"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "check_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "leaks",
+    [
+     "max",
+     "gap"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "leaks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "diagnosis_code",
+        "Leak"
+       ]
+      },
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "check_day",
+         "per": [
+          "station_id"
+         ],
+         "order": [
+          [
+           "check_day",
+           "desc"
+          ],
+          [
+           "check_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "not",
+        [
+         "null",
+         "previous_day"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "check_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "leaks",
+    [
+     "max",
+     "gap"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "C53-3",
+  "kind": "ends",
+  "right": {
+   "steps": [
+    {
+     "name": "matching_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Power fault"
+        ],
+        [
+         "eq",
+         "network_name",
+         "Marsh"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "days",
+    [
+     "from",
+     "matching_checks",
+     [
+      "min",
+      "check_day"
+     ]
+    ],
+    [
+     "from",
+     "matching_checks",
+     [
+      "max",
+      "check_day"
+     ]
+    ],
+    "gap"
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "matching_checks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Power fault"
+        ],
+        [
+         "eq",
+         "network_name",
+         "Marsh"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "days",
+    [
+     "from",
+     "matching_checks",
+     [
+      "min",
+      "check_day"
+     ]
+    ],
+    [
+     "from",
+     "matching_checks",
+     [
+      "max",
+      "check_day"
+     ]
+    ],
+    "both"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "H51b-3",
+  "kind": "distinct",
+  "right": {
+   "steps": [
+    {
+     "name": "bleached_2024",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Bleached"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2024-01-01",
+         "2024-12-31"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "bleached_2024",
+    [
+     "distinct",
+     "treatment_day"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "bleached_2024",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Bleached"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2024-01-01",
+         "2024-12-31"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "bleached_2024",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S2-6",
+  "kind": "skipped empty group",
+  "right": {
+   "steps": [
+    {
+     "name": "network_counts",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "drift_count": [
+         "rows",
+         [
+          "count",
+          [
+           "and",
+           [
+            "eq",
+            "diagnosis_code",
+            "Drift"
+           ],
+           [
+            "between",
+            "check_day",
+            "2025-01-01",
+            "2025-12-31"
+           ]
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "above_average",
+     "from": "network_counts",
+     "do": [
+      {
+       "filter": [
+        "gt",
+        "drift_count",
+        [
+         "from",
+         "network_counts",
+         [
+          "avg",
+          "drift_count"
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "above_average",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "network_counts",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "network_name"
+       ],
+       "agg": {
+        "drift_count": [
+         "count",
+         [
+          "and",
+          [
+           "eq",
+           "diagnosis_code",
+           "Drift"
+          ],
+          [
+           "between",
+           "check_day",
+           "2025-01-01",
+           "2025-12-31"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "above_average",
+     "from": "network_counts",
+     "do": [
+      {
+       "filter": [
+        "gt",
+        "drift_count",
+        [
+         "from",
+         "network_counts",
+         [
+          "avg",
+          "drift_count"
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "above_average",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "J52b-2",
+  "kind": "skipped empty group",
+  "right": {
+   "steps": [
+    {
+     "name": "workshop_totals",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "completed_minutes": [
+         "rows",
+         [
+          "sum",
+          "labour_minutes",
+          [
+           "eq",
+           "outcome_code",
+           "Completed"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "workshop_totals",
+     [
+      "max",
+      "completed_minutes"
+     ]
+    ],
+    [
+     "from",
+     "workshop_totals",
+     [
+      "min",
+      "completed_minutes"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "workshop_totals",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "workshop"
+       ],
+       "agg": {
+        "completed_minutes": [
+         "sum",
+         "labour_minutes",
+         [
+          "eq",
+          "outcome_code",
+          "Completed"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "workshop_totals",
+     [
+      "max",
+      "completed_minutes"
+     ]
+    ],
+    [
+     "from",
+     "workshop_totals",
+     [
+      "min",
+      "completed_minutes"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "H51a-2",
+  "kind": "sign",
+  "right": {
+   "steps": [
+    {
+     "name": "totals",
+     "from": "places",
+     "do": [
+      {
+       "filter": [
+        "in",
+        "dye_house",
+        [
+         "Amber",
+         "Madder"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "total": [
+         "rows",
+         [
+          "sum",
+          "dye_cost_cents",
+          [
+           "between",
+           "treatment_day",
+           "2025-01-01",
+           "2025-12-31"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "abs",
+    [
+     "sub",
+     [
+      "from",
+      "totals",
+      [
+       "sum",
+       "total",
+       [
+        "eq",
+        "dye_house",
+        "Amber"
+       ]
+      ]
+     ],
+     [
+      "from",
+      "totals",
+      [
+       "sum",
+       "total",
+       [
+        "eq",
+        "dye_house",
+        "Madder"
+       ]
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "totals",
+     "from": "places",
+     "do": [
+      {
+       "filter": [
+        "in",
+        "dye_house",
+        [
+         "Amber",
+         "Madder"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "total": [
+         "rows",
+         [
+          "sum",
+          "dye_cost_cents",
+          [
+           "between",
+           "treatment_day",
+           "2025-01-01",
+           "2025-12-31"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "totals",
+     [
+      "sum",
+      "total",
+      [
+       "eq",
+       "dye_house",
+       "Amber"
+      ]
+     ]
+    ],
+    [
+     "from",
+     "totals",
+     [
+      "sum",
+      "total",
+      [
+       "eq",
+       "dye_house",
+       "Madder"
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "X51-7",
+  "kind": "distinct",
+  "right": {
+   "steps": [
+    {
+     "name": "batch_totals",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "total_metres": [
+         "sum",
+         "fabric_metres"
+        ],
+        "treatment_days": [
+         "distinct",
+         "treatment_day"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "gt",
+         "total_metres",
+         1000
+        ],
+        [
+         "ge",
+         "treatment_days",
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "batch_totals",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "batch_totals",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "total_metres": [
+         "sum",
+         "fabric_metres"
+        ],
+        "treatment_days": [
+         "count"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "gt",
+         "total_metres",
+         1000
+        ],
+        [
+         "ge",
+         "treatment_days",
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "batch_totals",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "R1-25",
+  "kind": "skipped empty group",
+  "right": {
+   "steps": [
+    {
+     "name": "network_totals",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "total": [
+         "rows",
+         [
+          "sum",
+          "adjustment_cents",
+          [
+           "between",
+           "check_day",
+           "2025-01-01",
+           "2025-12-31"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "above_average",
+     "from": "network_totals",
+     "do": [
+      {
+       "filter": [
+        "gt",
+        "total",
+        [
+         "from",
+         "network_totals",
+         [
+          "avg",
+          "total"
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "above_average",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "network_totals",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "network_name"
+       ],
+       "agg": {
+        "total": [
+         "sum",
+         "adjustment_cents",
+         [
+          "between",
+          "check_day",
+          "2025-01-01",
+          "2025-12-31"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "above_average",
+     "from": "network_totals",
+     "do": [
+      {
+       "filter": [
+        "gt",
+        "total",
+        [
+         "from",
+         "network_totals",
+         [
+          "avg",
+          "total"
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "above_average",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "J51b-2",
+  "kind": "skipped empty group",
+  "right": {
+   "steps": [
+    {
+     "name": "house_totals",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "total": [
+         "rows",
+         [
+          "sum",
+          "dye_cost_cents"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "house_totals",
+     [
+      "max",
+      "total"
+     ]
+    ],
+    [
+     "from",
+     "house_totals",
+     [
+      "min",
+      "total"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "house_totals",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "total": [
+         "sum",
+         "dye_cost_cents"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "house_totals",
+     [
+      "max",
+      "total"
+     ]
+    ],
+    [
+     "from",
+     "house_totals",
+     [
+      "min",
+      "total"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "G2-4",
+  "kind": "parent per detail",
+  "right": {
+   "steps": [
+    {
+     "name": "lane_totals",
+     "from": "regions",
+     "do": [
+      {
+       "calc": {
+        "insured_total": [
+         "parents",
+         [
+          "sum",
+          "insured_cents",
+          [
+           "eq",
+           [
+            "year",
+            "booking_day"
+           ],
+           2025
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "calc": {
+        "insured_total_zero": [
+         "coalesce",
+         "insured_total",
+         0
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "insured_total_zero",
+          "desc"
+         ],
+         [
+          "trade_lane",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "lane_movements",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "lane_totals",
+        [
+         "trade_lane"
+        ]
+       ]
+      },
+      {
+       "window": {
+        "lane_avg": {
+         "fn": "avg",
+         "of": "handling_fee_cents",
+         "per": [
+          "trade_lane"
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "handling_fee_cents",
+        "lane_avg"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "lane_movements",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "lane_totals",
+     "from": "regions",
+     "do": [
+      {
+       "calc": {
+        "insured_total": [
+         "rows",
+         [
+          "sum",
+          "insured_cents",
+          [
+           "eq",
+           [
+            "year",
+            "booking_day"
+           ],
+           2025
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "calc": {
+        "insured_total_zero": [
+         "coalesce",
+         "insured_total",
+         0
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "insured_total_zero",
+          "desc"
+         ],
+         [
+          "trade_lane",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "lane_movements",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "exists",
+        "lane_totals",
+        [
+         "trade_lane"
+        ]
+       ]
+      },
+      {
+       "window": {
+        "lane_avg": {
+         "fn": "avg",
+         "of": "handling_fee_cents",
+         "per": [
+          "trade_lane"
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "gt",
+        "handling_fee_cents",
+        "lane_avg"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "lane_movements",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F52a-2",
+  "kind": "parent per detail",
+  "right": {
+   "steps": [
+    {
+     "name": "totals",
+     "from": "regions",
+     "do": [
+      {
+       "calc": {
+        "total": [
+         "parents",
+         [
+          "sum",
+          "authorised_cents"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "ranked",
+     "from": "totals",
+     "do": [
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [],
+         "order": [
+          [
+           "total",
+           "desc"
+          ],
+          [
+           "service_region",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "le",
+        "position",
+        2
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "ranked",
+     [
+      "max",
+      "total"
+     ]
+    ],
+    [
+     "from",
+     "ranked",
+     [
+      "min",
+      "total"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "totals",
+     "from": "regions",
+     "do": [
+      {
+       "calc": {
+        "total": [
+         "rows",
+         [
+          "sum",
+          "authorised_cents"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "ranked",
+     "from": "totals",
+     "do": [
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [],
+         "order": [
+          [
+           "total",
+           "desc"
+          ],
+          [
+           "service_region",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "le",
+        "position",
+        2
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "ranked",
+     [
+      "max",
+      "total"
+     ]
+    ],
+    [
+     "from",
+     "ranked",
+     [
+      "min",
+      "total"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Z52-9",
+  "kind": "sign",
+  "right": {
+   "steps": [
+    {
+     "name": "piston_april",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "workshop",
+         "Piston"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2025-04-01",
+         "2025-04-30"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "piston_april",
+    [
+     "sum",
+     [
+      "abs",
+      "charge_cents"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "piston_april",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "workshop",
+         "Piston"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2025-04-01",
+         "2025-04-30"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "piston_april",
+    [
+     "sum",
+     "charge_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Y51-8",
+  "kind": "sign",
+  "right": {
+   "steps": [
+    {
+     "name": "credits",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Scoured"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-01-01",
+         "2025-12-31"
+        ],
+        [
+         "lt",
+         "dye_cost_cents",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "credits",
+    [
+     "sum",
+     [
+      "abs",
+      "dye_cost_cents"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "credits",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Scoured"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-01-01",
+         "2025-12-31"
+        ],
+        [
+         "lt",
+         "dye_cost_cents",
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "credits",
+    [
+     "sum",
+     "dye_cost_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F2a-3",
+  "kind": "sign",
+  "right": {
+   "steps": [
+    {
+     "name": "totals",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "metres": [
+         "sum",
+         "fabric_metres"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "abs",
+    [
+     "sub",
+     [
+      "from",
+      "totals",
+      [
+       "sum",
+       "metres",
+       [
+        "eq",
+        "dye_house",
+        "Amber"
+       ]
+      ]
+     ],
+     [
+      "from",
+      "totals",
+      [
+       "sum",
+       "metres",
+       [
+        "eq",
+        "dye_house",
+        "Madder"
+       ]
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "totals",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "metres": [
+         "sum",
+         "fabric_metres"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "totals",
+     [
+      "sum",
+      "metres",
+      [
+       "eq",
+       "dye_house",
+       "Amber"
+      ]
+     ]
+    ],
+    [
+     "from",
+     "totals",
+     [
+      "sum",
+      "metres",
+      [
+       "eq",
+       "dye_house",
+       "Madder"
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Z51-6",
+  "kind": "sign",
+  "right": {
+   "steps": [
+    {
+     "name": "scouring",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Scoured"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-02-01",
+         "2025-02-28"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "scouring",
+    [
+     "sum",
+     [
+      "abs",
+      "dye_cost_cents"
+     ]
+    ]
+   ],
+   "empty": 0
+  },
+  "wrong": {
+   "steps": [
+    {
+     "name": "scouring",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Scoured"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2025-02-01",
+         "2025-02-28"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "scouring",
+    [
+     "sum",
+     "dye_cost_cents"
+    ]
+   ],
+   "empty": 0
+  }
+ }
+]

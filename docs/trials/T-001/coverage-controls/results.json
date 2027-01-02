@@ -1,0 +1,164 @@
+{
+  "authored": {
+    "events": 445,
+    "ms": {
+      "count": 40,
+      "median": 160.8411465,
+      "p95": 502.835942,
+      "total": 8133.412382
+    },
+    "values": {
+      "30-20": [
+        -2010,
+        5495,
+        14973,
+        10255,
+        301,
+        39,
+        664,
+        -980
+      ],
+      "30-31": [
+        17,
+        538,
+        603,
+        1790,
+        178,
+        439,
+        693,
+        919
+      ],
+      "30-34": [
+        4,
+        12,
+        16,
+        34,
+        9,
+        17,
+        26,
+        33
+      ],
+      "30-38": [
+        4,
+        8,
+        6,
+        14,
+        7,
+        14,
+        21,
+        28
+      ],
+      "31-11": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        6,
+        10,
+        13
+      ]
+    }
+  },
+  "composable": {
+    "correct": 30,
+    "executed": 33,
+    "flagged": {
+      "24-25": {
+        "hint": "order",
+        "original": "wrong_number"
+      }
+    },
+    "lost_correct": 0,
+    "missed": [
+      "24-06",
+      "24-17"
+    ],
+    "total": 40
+  },
+  "guided_a": {
+    "correct": 48,
+    "executed": 51,
+    "flagged": {},
+    "lost_correct": 0,
+    "missed": [
+      "29-35",
+      "29-37",
+      "29-27"
+    ],
+    "total": 60
+  },
+  "guided_b": {
+    "correct": 52,
+    "executed": 54,
+    "flagged": {},
+    "lost_correct": 0,
+    "missed": [
+      "29-35",
+      "29-27"
+    ],
+    "total": 60
+  },
+  "ledger": {
+    "correct": 35,
+    "executed": 35,
+    "flagged": {},
+    "lost_correct": 0,
+    "missed": [],
+    "total": 50
+  },
+  "shape_final": {
+    "correct": 36,
+    "executed": 41,
+    "flagged": {
+      "30-20": {
+        "hint": "partition",
+        "original": "wrong_number"
+      },
+      "30-31": {
+        "hint": "field",
+        "original": "wrong_number"
+      },
+      "30-34": {
+        "hint": "condition",
+        "original": "wrong_number"
+      },
+      "30-38": {
+        "hint": "order",
+        "original": "wrong_number"
+      },
+      "31-11": {
+        "hint": "comparison",
+        "original": "wrong_number"
+      }
+    },
+    "lost_correct": 0,
+    "missed": [],
+    "total": 64
+  },
+  "shape_first": {
+    "correct": 35,
+    "executed": 39,
+    "flagged": {
+      "30-20": {
+        "hint": "partition",
+        "original": "wrong_number"
+      },
+      "30-31": {
+        "hint": "field",
+        "original": "wrong_number"
+      },
+      "30-38": {
+        "hint": "order",
+        "original": "wrong_number"
+      },
+      "31-11": {
+        "hint": "comparison",
+        "original": "wrong_number"
+      }
+    },
+    "lost_correct": 0,
+    "missed": [],
+    "total": 64
+  }
+}

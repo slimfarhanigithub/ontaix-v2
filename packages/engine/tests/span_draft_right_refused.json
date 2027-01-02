@@ -1,0 +1,1539 @@
+[
+ {
+  "key": "D81-3",
+  "plan": {
+   "steps": [
+    {
+     "name": "inspected_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "between",
+        "inspection_day",
+        "2024-02-01",
+        "2024-02-29"
+       ]
+      },
+      {
+       "group": [
+        "inspection_day"
+       ],
+       "agg": {
+        "inspections": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    29,
+    [
+     "from",
+     "inspected_days",
+     [
+      "count"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "H53b-2",
+  "plan": {
+   "steps": [
+    {
+     "name": "counts",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "diagnosis_code",
+         "Power fault"
+        ],
+        [
+         "between",
+         "check_day",
+         "2024-01-01",
+         "2024-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "network_name"
+       ],
+       "agg": {
+        "n": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "counts",
+    [
+     "max",
+     "n"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Y52-14",
+  "plan": {
+   "steps": [
+    {
+     "name": "completed_by_workshop",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "operation_day"
+         ],
+         2026
+        ]
+       ]
+      },
+      {
+       "group": [
+        "workshop"
+       ],
+       "agg": {
+        "completed_count": [
+         "count"
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "completed_count",
+          "desc"
+         ],
+         [
+          "workshop",
+          "desc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "if",
+    [
+     "null",
+     [
+      "from",
+      "completed_by_workshop",
+      [
+       "first",
+       "workshop",
+       [
+        [
+         "workshop",
+         "asc"
+        ]
+       ]
+      ]
+     ]
+    ],
+    [
+     "from",
+     "completed_by_workshop",
+     [
+      "first",
+      "completed_count",
+      [
+       [
+        "workshop",
+        "asc"
+       ]
+      ]
+     ]
+    ],
+    [
+     "if",
+     [
+      "eq",
+      [
+       "from",
+       "completed_by_workshop",
+       [
+        "first",
+        "workshop",
+        [
+         [
+          "workshop",
+          "asc"
+         ]
+        ]
+       ]
+      ],
+      "Pulley"
+     ],
+     1,
+     [
+      "if",
+      [
+       "eq",
+       [
+        "from",
+        "completed_by_workshop",
+        [
+         "first",
+         "workshop",
+         [
+          [
+           "workshop",
+           "asc"
+          ]
+         ]
+        ]
+       ],
+       "Piston"
+      ],
+      2,
+      3
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F2a-7",
+  "plan": {
+   "steps": [
+    {
+     "name": "region_counts",
+     "from": "regions",
+     "do": [
+      {
+       "filter": [
+        "in",
+        "service_region",
+        [
+         "Iron Valley",
+         "Basin"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "order_count": [
+         "parents",
+         [
+          "count"
+         ]
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "order_count",
+          "desc"
+         ],
+         [
+          "service_region",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "region_counts",
+    [
+     "max",
+     "order_count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F2a-9",
+  "plan": {
+   "steps": [],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "rows",
+     [
+      "count",
+      [
+       "eq",
+       "diagnosis_code",
+       "Drift"
+      ]
+     ]
+    ],
+    [
+     "from",
+     "rows",
+     [
+      "count",
+      [
+       "eq",
+       "diagnosis_code",
+       "Leak"
+      ]
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F2c-1",
+  "plan": {
+   "steps": [
+    {
+     "name": "first_treatment",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "first_process": {
+         "fn": "first",
+         "of": "process_code",
+         "per": [
+          "batch_id"
+         ],
+         "order": [
+          [
+           "treatment_day",
+           "asc"
+          ],
+          [
+           "treatment_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "is_tinted": [
+         "max",
+         [
+          "if",
+          [
+           "eq",
+           "first_process",
+           "Tinted"
+          ],
+          1,
+          0
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "first_treatment",
+    [
+     "count",
+     [
+      "eq",
+      "is_tinted",
+      1
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "F2c-9",
+  "plan": {
+   "steps": [
+    {
+     "name": "stations",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "latest_diagnosis": [
+         "first",
+         "diagnosis_code",
+         [
+          [
+           "check_day",
+           "desc"
+          ],
+          [
+           "check_id",
+           "desc"
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "filter": [
+        "eq",
+        "latest_diagnosis",
+        "Drift"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "stations",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "P2-3",
+  "plan": {
+   "steps": [
+    {
+     "name": "yearly",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "between",
+        "treatment_day",
+        "2025-01-01",
+        "2025-12-31"
+       ]
+      },
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "metres": [
+         "sum",
+         "fabric_metres"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "winner",
+     "from": "yearly",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "metres",
+          "desc"
+         ],
+         [
+          "dye_house",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    },
+    {
+     "name": "weekends",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "between",
+         "treatment_day",
+         "2025-01-01",
+         "2025-12-31"
+        ],
+        [
+         "in",
+         [
+          "weekday",
+          "treatment_day"
+         ],
+         [
+          6,
+          7
+         ]
+        ],
+        [
+         "exists",
+         "winner",
+         [
+          "dye_house"
+         ]
+        ]
+       ]
+      },
+      {
+       "group": [],
+       "agg": {
+        "net_cost": [
+         "sum",
+         "dye_cost_cents"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "weekends",
+    [
+     "sum",
+     "net_cost"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Q-20",
+  "plan": {
+   "steps": [
+    {
+     "name": "first_operations",
+     "from": "rows",
+     "do": [
+      {
+       "window": {
+        "position": {
+         "fn": "row_number",
+         "per": [
+          "work_order_id"
+         ],
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ],
+          [
+           "operation_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "eq",
+        "position",
+        1
+       ]
+      },
+      {
+       "filter": [
+        "eq",
+        "outcome_code",
+        "Cancelled"
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "first_operations",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "Q-30",
+  "plan": {
+   "steps": [
+    {
+     "name": "station_averages",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "total_readings": [
+         "sum",
+         "reading_count"
+        ],
+        "check_count": [
+         "count"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "average_readings": [
+         "div",
+         "total_readings",
+         "check_count",
+         "exact"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "round",
+    [
+     "from",
+     "station_averages",
+     [
+      "max",
+      "average_readings"
+     ]
+    ],
+    "nearest"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S2-9",
+  "plan": {
+   "steps": [
+    {
+     "name": "leaks",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "diagnosis_code",
+        "Leak"
+       ]
+      },
+      {
+       "window": {
+        "prior_day": {
+         "fn": "lag",
+         "of": "check_day",
+         "per": [
+          "station_id"
+         ],
+         "order": [
+          [
+           "check_day",
+           "asc"
+          ],
+          [
+           "check_id",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "and",
+        [
+         "not",
+         [
+          "null",
+          "prior_day"
+         ]
+        ],
+        [
+         "between",
+         [
+          "days",
+          "prior_day",
+          "check_day",
+          "gap"
+         ],
+         1,
+         30
+        ]
+       ]
+      },
+      {
+       "group": [
+        "station_id"
+       ],
+       "agg": {
+        "matches": [
+         "count"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "leaks",
+    [
+     "count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "S2-15",
+  "plan": {
+   "steps": [
+    {
+     "name": "network_totals",
+     "from": "places",
+     "do": [
+      {
+       "calc": {
+        "readings": [
+         "rows",
+         [
+          "sum",
+          "reading_count",
+          [
+           "between",
+           "check_day",
+           "2025-01-01",
+           "2025-12-31"
+          ]
+         ]
+        ],
+        "checks": [
+         "rows",
+         [
+          "count",
+          [
+           "between",
+           "check_day",
+           "2025-01-01",
+           "2025-12-31"
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "readings",
+          "asc"
+         ],
+         [
+          "network_name",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "network_totals",
+    [
+     "sum",
+     "checks"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "T-17",
+  "plan": {
+   "steps": [
+    {
+     "name": "order_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "service_region",
+        "Orchard"
+       ]
+      },
+      {
+       "group": [
+        "work_order_id",
+        "request_day"
+       ],
+       "agg": {
+        "last_operation_day": [
+         "max",
+         "operation_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "day_count": [
+         "days",
+         "request_day",
+         "last_operation_day",
+         "both"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "order_days",
+    [
+     "max",
+     "day_count"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "T-19",
+  "plan": {
+   "steps": [
+    {
+     "name": "batch_spans",
+     "from": "rows",
+     "do": [
+      {
+       "group": [
+        "batch_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "treatment_day"
+        ],
+        "last_day": [
+         "max",
+         "treatment_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "duration": [
+         "days",
+         "first_day",
+         "last_day",
+         "gap"
+        ]
+       }
+      },
+      {
+       "top": {
+        "order": [
+         [
+          "duration",
+          "desc"
+         ],
+         [
+          "batch_id",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "batch_spans",
+    [
+     "max",
+     "duration"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "T-23",
+  "plan": {
+   "steps": [
+    {
+     "name": "basin_orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "service_region",
+        "Basin"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "first_completions",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "outcome_code",
+        "Completed"
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "first_day": [
+         "min",
+         "operation_day"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "completed_basin_orders",
+     "from": "basin_orders",
+     "do": [
+      {
+       "join": {
+        "step": "first_completions",
+        "on": [
+         "work_order_id"
+        ]
+       }
+      },
+      {
+       "filter": [
+        "not",
+        [
+         "null",
+         "first_day"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "day_number": [
+         "days",
+         "request_day",
+         "first_day",
+         "both"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "completed_basin_orders",
+    [
+     "max",
+     "day_number"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "U-13",
+  "plan": {
+   "steps": [
+    {
+     "name": "completed_basin_2026",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ],
+        [
+         "eq",
+         "service_region",
+         "Basin"
+        ],
+        [
+         "between",
+         "operation_day",
+         "2026-01-01",
+         "2026-12-31"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "round",
+    [
+     "from",
+     "completed_basin_2026",
+     [
+      "avg",
+      "labour_minutes"
+     ]
+    ],
+    "nearest"
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O-20",
+  "plan": {
+   "steps": [
+    {
+     "name": "completion_dates",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "workshop",
+         "Spindle"
+        ],
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "operation_day"
+       ],
+       "agg": {
+        "operations": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "gaps",
+     "from": "completion_dates",
+     "do": [
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "operation_day",
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "operation_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "coalesce",
+    [
+     "from",
+     "gaps",
+     [
+      "max",
+      "gap"
+     ]
+    ],
+    0
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O-26",
+  "plan": {
+   "steps": [
+    {
+     "name": "cancelled_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "outcome_code",
+         "Cancelled"
+        ],
+        [
+         "eq",
+         "workshop",
+         "Pulley"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "operation_day"
+       ],
+       "agg": {
+        "operations": [
+         "count"
+        ]
+       }
+      },
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "operation_day",
+         "order": [
+          [
+           "operation_day",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "operation_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "coalesce",
+    [
+     "from",
+     "cancelled_days",
+     [
+      "max",
+      "gap"
+     ]
+    ],
+    0
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O-31",
+  "plan": {
+   "steps": [
+    {
+     "name": "completed_orders",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "service_region",
+         "Iron Valley"
+        ],
+        [
+         "eq",
+         "outcome_code",
+         "Completed"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "work_order_id"
+       ],
+       "agg": {
+        "request_day": [
+         "min",
+         "request_day"
+        ],
+        "first_completed_day": [
+         "min",
+         "operation_day"
+        ]
+       }
+      },
+      {
+       "calc": {
+        "day_number": [
+         "days",
+         "request_day",
+         "first_completed_day",
+         "both"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "completed_orders",
+    [
+     "max",
+     "day_number"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "V-1",
+  "plan": {
+   "steps": [
+    {
+     "name": "bleached_by_house",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "process_code",
+         "Bleached"
+        ],
+        [
+         "eq",
+         [
+          "year",
+          "treatment_day"
+         ],
+         2025
+        ]
+       ]
+      },
+      {
+       "group": [
+        "dye_house"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "fewest_house",
+     "from": "bleached_by_house",
+     "do": [
+      {
+       "top": {
+        "order": [
+         [
+          "treatments",
+          "asc"
+         ],
+         [
+          "dye_house",
+          "asc"
+         ]
+        ],
+        "n": 1,
+        "skip": 0
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "fewest_house",
+    [
+     "min",
+     "treatments"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O2-14",
+  "plan": {
+   "steps": [
+    {
+     "name": "active_days",
+     "from": "rows",
+     "do": [
+      {
+       "filter": [
+        "and",
+        [
+         "eq",
+         "dye_house",
+         "Lichen"
+        ],
+        [
+         "between",
+         "treatment_day",
+         "2026-01-01",
+         "2026-12-31"
+        ]
+       ]
+      },
+      {
+       "group": [
+        "treatment_day"
+       ],
+       "agg": {
+        "treatments": [
+         "count"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "gaps",
+     "from": "active_days",
+     "do": [
+      {
+       "window": {
+        "previous_day": {
+         "fn": "lag",
+         "of": "treatment_day",
+         "order": [
+          [
+           "treatment_day",
+           "asc"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "filter": [
+        "not",
+        [
+         "null",
+         "previous_day"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "gap": [
+         "days",
+         "previous_day",
+         "treatment_day",
+         "gap"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "coalesce",
+    [
+     "from",
+     "gaps",
+     [
+      "max",
+      "gap"
+     ]
+    ],
+    0
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "O2-17",
+  "plan": {
+   "steps": [
+    {
+     "name": "orchard_orders",
+     "from": "parents",
+     "do": [
+      {
+       "filter": [
+        "eq",
+        "service_region",
+        "Orchard"
+       ]
+      },
+      {
+       "calc": {
+        "last_operation_day": [
+         "rows",
+         [
+          "max",
+          "operation_day"
+         ]
+        ]
+       }
+      },
+      {
+       "filter": [
+        "not",
+        [
+         "null",
+         "last_operation_day"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "day_number": [
+         "days",
+         "request_day",
+         "last_operation_day",
+         "both"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "from",
+    "orchard_orders",
+    [
+     "max",
+     "day_number"
+    ]
+   ],
+   "empty": 0
+  }
+ },
+ {
+  "key": "M3-5",
+  "plan": {
+   "steps": [
+    {
+     "name": "counts",
+     "from": "regions",
+     "do": [
+      {
+       "filter": [
+        "in",
+        "service_region",
+        [
+         "Basin",
+         "Orchard"
+        ]
+       ]
+      },
+      {
+       "calc": {
+        "order_count": [
+         "parents",
+         [
+          "count"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "answer": [
+    "sub",
+    [
+     "from",
+     "counts",
+     [
+      "max",
+      "order_count"
+     ]
+    ],
+    [
+     "from",
+     "counts",
+     [
+      "min",
+      "order_count"
+     ]
+    ]
+   ],
+   "empty": 0
+  }
+ }
+]

@@ -1,0 +1,383 @@
+{
+  "trial": "T-001",
+  "trino": "484",
+  "base_commit": "fc0bfc5440cc2f922a00334cc0465aabb5fa2d29",
+  "truth_data_sha256": "65b02ca7cfd52fda7e090f3ceddd421ae30b9622f83d43778e9a43a71438c9d8",
+  "tables": 147,
+  "catalogs": [
+    "contracts",
+    "erp",
+    "fin",
+    "wms"
+  ],
+  "comparison": "Frozen trial under one discovery identity. Same four archived inputs as the run recorded in target-checks.json.",
+  "runs": {
+    "baseline": {
+      "at": "2026-12-19T16:33:15+00:00",
+      "statements": {
+        "metadata_and_profiles": 155,
+        "hybrid_join_checks": 18,
+        "native_control": 18,
+        "nvidia_control": 28,
+        "hybrid_plans_and_reads": 24,
+        "event_plans_and_reads": 0
+      },
+      "join_count_sha256": "f7466a6d8dbd5cd7f4e911543c274256ca9439e211d53ee3f4bb1a05e404b990",
+      "verification_sha256": [
+        "00740ed880c85cbefc9ce7ea44f59ea69c379977de57a9304802edd962e7f58c",
+        "99a3b0c6e7ffb150f8b65f3778477d7169b0110cdf0fa41b392528923c83093d",
+        "9511d908bfb27b178a61361953c7e758cbdf71218b3383eaa7fc0c814bb94389"
+      ],
+      "drafts": [
+        [
+          "Q01",
+          "nvidia-auto-ontology",
+          true,
+          "1780"
+        ],
+        [
+          "Q02",
+          "nvidia-auto-ontology",
+          true,
+          "60730"
+        ],
+        [
+          "Q03",
+          "native",
+          true,
+          "2684"
+        ],
+        [
+          "Q04",
+          "native",
+          true,
+          "93.8888888888888889"
+        ],
+        [
+          "Q05",
+          "native",
+          true,
+          "95.1127819548872180"
+        ],
+        [
+          "Q06",
+          "nvidia-auto-ontology",
+          true,
+          "2400"
+        ],
+        [
+          "Q07",
+          "nvidia-auto-ontology",
+          true,
+          "21900943.04"
+        ],
+        [
+          "Q08",
+          "nvidia-auto-ontology",
+          true,
+          "70414"
+        ],
+        [
+          "Q09",
+          "nvidia-auto-ontology",
+          true,
+          "3165"
+        ],
+        [
+          "Q10",
+          "native",
+          false,
+          null
+        ],
+        [
+          "Q11",
+          "nvidia-auto-ontology",
+          true,
+          "24179681.99"
+        ],
+        [
+          "Q12",
+          "nvidia-auto-ontology",
+          true,
+          "394"
+        ],
+        [
+          "Q13",
+          "native",
+          true,
+          "1380"
+        ],
+        [
+          "Q14",
+          "native",
+          true,
+          null
+        ],
+        [
+          "Q15",
+          "native",
+          true,
+          null
+        ]
+      ]
+    },
+    "frozen": {
+      "at": "2026-12-19T16:35:56+00:00",
+      "statements": {
+        "metadata_and_profiles": 155,
+        "hybrid_join_checks": 18,
+        "native_control": 0,
+        "nvidia_control": 15,
+        "hybrid_plans_and_reads": 24,
+        "event_plans_and_reads": 0
+      },
+      "join_count_sha256": "f7466a6d8dbd5cd7f4e911543c274256ca9439e211d53ee3f4bb1a05e404b990",
+      "verification_sha256": [
+        "00740ed880c85cbefc9ce7ea44f59ea69c379977de57a9304802edd962e7f58c",
+        "99a3b0c6e7ffb150f8b65f3778477d7169b0110cdf0fa41b392528923c83093d",
+        "9511d908bfb27b178a61361953c7e758cbdf71218b3383eaa7fc0c814bb94389"
+      ],
+      "join_probes": {
+        "frozen": true,
+        "controls": {
+          "hybrid": {
+            "requests": 18,
+            "reused": 0,
+            "submitted": 18
+          },
+          "native": {
+            "requests": 18,
+            "reused": 18,
+            "submitted": 0
+          },
+          "nvidia": {
+            "requests": 28,
+            "reused": 13,
+            "submitted": 15
+          }
+        }
+      },
+      "drafts": [
+        [
+          "Q01",
+          "nvidia-auto-ontology",
+          true,
+          "1780"
+        ],
+        [
+          "Q02",
+          "nvidia-auto-ontology",
+          true,
+          "60730"
+        ],
+        [
+          "Q03",
+          "native",
+          true,
+          "2684"
+        ],
+        [
+          "Q04",
+          "native",
+          true,
+          "93.8888888888888889"
+        ],
+        [
+          "Q05",
+          "native",
+          true,
+          "95.1127819548872180"
+        ],
+        [
+          "Q06",
+          "nvidia-auto-ontology",
+          true,
+          "2400"
+        ],
+        [
+          "Q07",
+          "nvidia-auto-ontology",
+          true,
+          "21900943.04"
+        ],
+        [
+          "Q08",
+          "nvidia-auto-ontology",
+          true,
+          "70414"
+        ],
+        [
+          "Q09",
+          "nvidia-auto-ontology",
+          true,
+          "3165"
+        ],
+        [
+          "Q10",
+          "native",
+          false,
+          null
+        ],
+        [
+          "Q11",
+          "nvidia-auto-ontology",
+          true,
+          "24179681.99"
+        ],
+        [
+          "Q12",
+          "nvidia-auto-ontology",
+          true,
+          "394"
+        ],
+        [
+          "Q13",
+          "native",
+          true,
+          "1380"
+        ],
+        [
+          "Q14",
+          "native",
+          true,
+          null
+        ],
+        [
+          "Q15",
+          "native",
+          true,
+          null
+        ]
+      ]
+    },
+    "direct": {
+      "at": "2026-12-19T16:36:57+00:00",
+      "statements": {
+        "metadata_and_profiles": 155,
+        "hybrid_join_checks": 18,
+        "native_control": 18,
+        "nvidia_control": 28,
+        "hybrid_plans_and_reads": 24,
+        "event_plans_and_reads": 0
+      },
+      "join_count_sha256": "f7466a6d8dbd5cd7f4e911543c274256ca9439e211d53ee3f4bb1a05e404b990",
+      "verification_sha256": [
+        "00740ed880c85cbefc9ce7ea44f59ea69c379977de57a9304802edd962e7f58c",
+        "99a3b0c6e7ffb150f8b65f3778477d7169b0110cdf0fa41b392528923c83093d",
+        "9511d908bfb27b178a61361953c7e758cbdf71218b3383eaa7fc0c814bb94389"
+      ],
+      "join_probes": {
+        "frozen": false,
+        "controls": {
+          "hybrid": {
+            "requests": 18,
+            "reused": 0,
+            "submitted": 18
+          },
+          "native": {
+            "requests": 18,
+            "reused": 0,
+            "submitted": 18
+          },
+          "nvidia": {
+            "requests": 28,
+            "reused": 0,
+            "submitted": 28
+          }
+        }
+      },
+      "drafts": [
+        [
+          "Q01",
+          "nvidia-auto-ontology",
+          true,
+          "1780"
+        ],
+        [
+          "Q02",
+          "nvidia-auto-ontology",
+          true,
+          "60730"
+        ],
+        [
+          "Q03",
+          "native",
+          true,
+          "2684"
+        ],
+        [
+          "Q04",
+          "native",
+          true,
+          "93.8888888888888889"
+        ],
+        [
+          "Q05",
+          "native",
+          true,
+          "95.1127819548872180"
+        ],
+        [
+          "Q06",
+          "nvidia-auto-ontology",
+          true,
+          "2400"
+        ],
+        [
+          "Q07",
+          "nvidia-auto-ontology",
+          true,
+          "21900943.04"
+        ],
+        [
+          "Q08",
+          "nvidia-auto-ontology",
+          true,
+          "70414"
+        ],
+        [
+          "Q09",
+          "nvidia-auto-ontology",
+          true,
+          "3165"
+        ],
+        [
+          "Q10",
+          "native",
+          false,
+          null
+        ],
+        [
+          "Q11",
+          "nvidia-auto-ontology",
+          true,
+          "24179681.99"
+        ],
+        [
+          "Q12",
+          "nvidia-auto-ontology",
+          true,
+          "394"
+        ],
+        [
+          "Q13",
+          "native",
+          true,
+          "1380"
+        ],
+        [
+          "Q14",
+          "native",
+          true,
+          null
+        ],
+        [
+          "Q15",
+          "native",
+          true,
+          null
+        ]
+      ]
+    }
+  }
+}

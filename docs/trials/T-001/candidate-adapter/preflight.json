@@ -1,0 +1,64 @@
+{
+  "budget": {
+    "all_cached_eur": "0.311951938905",
+    "available_eur": "0.306556379850",
+    "basis": "integer-holdout",
+    "cap_eur": "12",
+    "first_eur": "0.508824926512",
+    "full_eur": "0.542517909253",
+    "peak_eur": "0.575144166272",
+    "per_call_reserve_eur": "0.024064536200",
+    "prior_peak_fits": false,
+    "requests": 102,
+    "reserve_eur": "0.85",
+    "serial_calls": 54,
+    "serial_next_exposure_eur": "0.310629406971",
+    "serial_spent_eur": "0.286564870771",
+    "series_eur": "10.843443620150"
+  },
+  "preflight": {
+    "matched": 106,
+    "max_bytes": 8157,
+    "messages": 414,
+    "retained": {
+      "langchain": {
+        "changed": 5,
+        "gap": 4,
+        "unchanged": 23
+      },
+      "llamaindex": {
+        "changed": 5,
+        "gap": 4,
+        "unchanged": 23
+      },
+      "native": {
+        "changed": 4,
+        "gap": 4,
+        "unchanged": 24
+      }
+    },
+    "scripted": {
+      "langchain": {
+        "blocked": 34,
+        "gap": 3,
+        "invalid": 21,
+        "sql": 48
+      },
+      "llamaindex": {
+        "blocked": 34,
+        "gap": 3,
+        "invalid": 21,
+        "sql": 48
+      },
+      "native": {
+        "blocked": 34,
+        "gap": 3,
+        "invalid": 21,
+        "sql": 48
+      }
+    },
+    "template_sha256": "fec3fd9e85af3e338239f0396bb1011b6662b5438b8b6cf28d97af7e81f85a8e",
+    "templates": 102,
+    "trace_sha256": "cc7743a20ae6a223e6ea2ed5fbb6e2da8835cc4027fb0d906719aa2b114eb5dd"
+  }
+}
