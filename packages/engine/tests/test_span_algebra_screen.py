@@ -1118,3 +1118,172 @@ def test_a_condition_on_other_rows_is_written_with_its_meaning_or_refused(name: 
         on = parents if release is MAINTENANCE else None
         found = {b.name: figure(checked, b, release, details, on) for b in BACKENDS}
         assert len(set(found.values())) == 1, (name, details, found)
+
+
+def _counted(name: str) -> dict:
+    return _step(name, "rows", {"filter": BLEACHED}, {"group": ["dye_house"], "agg": {"n": ["count"]}})
+
+
+BATCH_DAYS = _step(
+    "bd", "rows", {"group": ["batch_id"], "agg": {"first": ["min", D], "last_seen": ["max", D]}}
+)
+HOUSE_PAIRS = _step(
+    "hp",
+    {
+        "cross": [
+            {"source": {"list": "places"}, "suffix": "_a"},
+            {"source": {"list": "places"}, "suffix": "_b"},
+        ]
+    },
+    {"filter": ["lt", "dye_house_a", "dye_house_b"]},
+)
+SHARED = _step(
+    "sp",
+    {"cross": ["bh", {"source": "bh", "suffix": "_b"}]},
+    {"filter": ["and", ["eq", "batch_id", "batch_id_b"], ["lt", "dye_house", "dye_house_b"]]},
+    {"group": ["dye_house", "dye_house_b"], "agg": {"common": ["count"]}},
+)
+# Crosses of steps of the data that the target writes without a join of their rows.
+CROSSES = {
+    "pairs of groups of one step, counted": plan_of(
+        [
+            _counted("c"),
+            _step(
+                "p",
+                {"cross": ["c", {"source": "c", "suffix": "_b"}]},
+                {
+                    "filter": [
+                        "and",
+                        ["lt", "dye_house", "dye_house_b"],
+                        ["gt", ["abs", ["sub", "n", "n_b"]], 1],
+                    ]
+                },
+                one(["count"]),
+            ),
+        ]
+    ),
+    "pairs of groups of one step, a sum and a largest value": plan_of(
+        [
+            _counted("c"),
+            _step(
+                "p",
+                {"cross": ["c", {"source": "c", "suffix": "_b"}]},
+                {"filter": ["ne", "dye_house", "dye_house_b"]},
+                {"group": [], "agg": {"s": ["sum", "n_b"], "m": ["max", "n_b"]}},
+                {"derive": {"n": ["add", ["coalesce", "s", 0], ["coalesce", "m", 0]]}},
+            ),
+        ]
+    ),
+    "days of a span crossed with a step, kept in a step and grouped in the next": plan_of(
+        [
+            BATCH_DAYS,
+            _step("lim", "bd", {"group": [], "agg": {"lo": ["min", "first"], "hi": ["max", "last_seen"]}}),
+            _step(
+                "ap",
+                {
+                    "cross": [
+                        {
+                            "periods": "day",
+                            "from": {"step": "lim", "column": "lo"},
+                            "to": {"step": "lim", "column": "hi"},
+                        },
+                        {"source": "bd", "suffix": "_b"},
+                    ]
+                },
+                {"filter": ["and", ["le", "first_b", "period"], ["ge", "last_seen_b", "period"]]},
+            ),
+            _step("daily", "ap", {"group": ["period"], "agg": {"k": ["count"]}}),
+            _step("r", "daily", one(["max", "k"])),
+        ]
+    ),
+    "a step of the data crossed with a list, then matched on both columns": plan_of(
+        [
+            _step("bb", "rows", {"distinct": ["batch_id"]}),
+            _step("bw", {"cross": ["bb", {"list": "places"}]}),
+            _step("tot", "rows", {"group": ["batch_id", "dye_house"], "agg": {"t": ["sum", N]}}),
+            _step(
+                "rk",
+                "bw",
+                {
+                    "join": {
+                        "step": "tot",
+                        "kind": "left",
+                        "on": [["batch_id", "batch_id"], ["dye_house", "dye_house"]],
+                    }
+                },
+                {"derive": {"total": ["coalesce", "t", 0]}},
+                window(
+                    {
+                        "fn": "row_number",
+                        "per": ["batch_id"],
+                        "order": [["total", "desc"], ["dye_house", "asc"]],
+                    }
+                ),
+                {"filter": ["and", ["eq", "w", 1], ["eq", "dye_house", "Amber"]]},
+                one(["count"]),
+            ),
+        ]
+    ),
+    "a step of the data crossed with a list, then a mark on both columns": plan_of(
+        [
+            _step(
+                "g",
+                "rows",
+                {"filter": BLEACHED},
+                {"group": ["dye_house", "batch_id"], "agg": {"r": ["count"]}},
+            ),
+            _step("bb", "rows", {"distinct": ["batch_id"]}),
+            _step(
+                "c",
+                {"cross": ["bb", {"list": "places"}]},
+                {
+                    "join": {
+                        "step": "g",
+                        "kind": "mark",
+                        "on": [["batch_id", "batch_id"], ["dye_house", "dye_house"]],
+                        "as": "seen",
+                    }
+                },
+                one(["count", ["not", "seen"]]),
+            ),
+        ]
+    ),
+    "pairs of places that share a batch, looked up for every listed pair": plan_of(
+        [
+            _step("bh", "rows", {"distinct": ["batch_id", "dye_house"]}),
+            SHARED,
+            HOUSE_PAIRS,
+            _step(
+                "r",
+                "hp",
+                {
+                    "join": {
+                        "step": "sp",
+                        "kind": "left",
+                        "on": [["dye_house_a", "dye_house"], ["dye_house_b", "dye_house_b"]],
+                    }
+                },
+                {"derive": {"k": ["coalesce", "common", 0]}},
+                one(["max", "k"]),
+            ),
+        ]
+    ),
+    "pairs of places that share a batch, counted as groups": plan_of(
+        [
+            _step("bh", "rows", {"distinct": ["batch_id", "dye_house"]}),
+            SHARED,
+            _step("r", "sp", one(["count"])),
+        ]
+    ),
+}
+
+
+@pytest.mark.parametrize("name", list(CROSSES))
+def test_a_cross_of_steps_of_the_data_is_written_with_the_figure_of_the_plan(name: str) -> None:
+    cat = catalog(TEXTILE)
+    checked = check(CROSSES[name], cat, text_fields(TEXTILE))
+    sql = trino_statement(checked, TEXTILE)
+    assert screen(sql, TEXTILE) is None and " CROSS JOIN " not in sql
+    for details in [*POPULATIONS, *_day_populations()]:
+        found = {b.name: figure(checked, b, TEXTILE, details, None) for b in BACKENDS}
+        assert len(set(found.values())) == 1, (name, details, found)

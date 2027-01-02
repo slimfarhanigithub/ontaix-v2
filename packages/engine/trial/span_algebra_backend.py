@@ -24,7 +24,15 @@ from ontaix_engine.analytics.scoped_draft import Release
 from trial.span_algebra import CAPABILITIES, Checked
 from trial.span_algebra import refusal as _refusal
 from trial.span_algebra_eval import evaluate
-from trial.span_algebra_sql import SQLITE, TRINO, PolicyRefused, compile_sql
+from trial.span_algebra_sql import (
+    SQLITE,
+    TRINO,
+    PolicyRefused,
+    Rewritten,
+    compile_rewritten,
+    compile_sql,
+    compile_strict,
+)
 from trial.span_draft_admission import screen
 from trial.span_draft_catalog import catalog
 from trial.span_staged_eval import execute, run, tables
@@ -59,11 +67,31 @@ def figure(
 def trino_statement(plan: Checked, r: Release) -> str:
     """The Trino statement of a plan, admitted by the read policy; raises PolicyRefused where the
     target refuses the plan."""
-    sql = compile_sql(plan, catalog(r), TRINO)
-    key = (sql, id(r))
-    if key not in _SCREENED:
-        _SCREENED[key] = (r, screen(sql, r))
-    why = _SCREENED[key][1]
+    return trino_forms(plan, r).sql
+
+
+def trino_forms(plan: Checked, r: Release) -> Rewritten:
+    """The Trino statement of a plan and its strict companion, admitted by the read policy: the
+    plain forms, else the forms that rewrite a cross of steps of the data where the screen admits
+    those; raises PolicyRefused where the target refuses the plan."""
+    try:
+        plain = compile_sql(plan, catalog(r), TRINO)
+    except PolicyRefused as error:
+        plain, refused = None, error
+    else:
+        refused = None
+        if _screened(plain, r) is None:
+            return Rewritten(plain, compile_strict(plan, catalog(r), TRINO))
+    try:
+        other = compile_rewritten(plan, catalog(r), TRINO)
+    except PolicyRefused:
+        other = None
+    if other is not None and _screened(other.sql, r) is None:
+        return other
+    if refused is not None:
+        raise refused
+    assert plain is not None
+    why = _screened(plain, r)
     if why is not None:
         # The screen ties a comparison of two columns of the release's tables, wherever it stands,
         # to an approved relationship or to a step grouped on them; what it refuses is named by the
@@ -74,7 +102,15 @@ def trino_statement(plan: Checked, r: Release) -> str:
             f"the admission screen refuses the statement ({why}): it compares two columns of the "
             "release's tables that neither an approved relationship nor a grouping on them ties",
         )
-    return sql
+    raise AssertionError("a screened statement is either admitted or refused")
+
+
+def _screened(sql: str, r: Release) -> str | None:
+    """The verdict of the screen on a statement, kept by statement and release."""
+    key = (sql, id(r))
+    if key not in _SCREENED:
+        _SCREENED[key] = (r, screen(sql, r))
+    return _SCREENED[key][1]
 
 
 # The verdicts of the screen by statement and release, each kept with its release.

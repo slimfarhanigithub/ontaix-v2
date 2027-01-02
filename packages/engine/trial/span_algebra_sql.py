@@ -32,6 +32,7 @@ from trial.span_algebra import (
     Checked,
     Op,
     Source,
+    Step,
     Win,
     X,
     period_columns,
@@ -268,13 +269,41 @@ def compile_strict(plan: Checked, cat: Catalog, dialect: Dialect) -> str:
     return _Compiler(plan, cat, dialect, strict=True).statement()
 
 
+@dataclass(frozen=True)
+class Rewritten:
+    """The statement of a plan in the forms that rewrite a cross of steps of the data, and its
+    strict companion (`compile_strict`)."""
+
+    sql: str
+    strict: str
+
+
+def compile_rewritten(plan: Checked, cat: Catalog, dialect: Dialect) -> Rewritten:
+    """The statement of a plan with the forms that write a cross of steps of the data without a
+    join of their rows: a step that only keeps rows of a cross read as part of the one step that
+    reads it; a cross grouped on no column as the aggregates of each row of one member; a cross of
+    a step with itself on equal columns, grouped on the place column of each side, as counts per
+    value of those columns; and the operations on each row of a cross with a written list written
+    once for each written value. The same meaning as `compile_sql`."""
+    return Rewritten(
+        _Compiler(plan, cat, dialect, rewrite=True).statement(),
+        _Compiler(plan, cat, dialect, strict=True, rewrite=True).statement(),
+    )
+
+
 def _quote(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
 class _Compiler:
-    def __init__(self, plan: Checked, cat: Catalog, dialect: Dialect, strict: bool = False):
+    def __init__(
+        self, plan: Checked, cat: Catalog, dialect: Dialect, strict: bool = False, rewrite: bool = False
+    ):
         self.strict = strict
+        self.rewrite = rewrite and dialect.policy
+        # The relations written as a union of one branch per written value, by name: their branches.
+        self.branches: dict[str, list[str]] = {}
+        self.pending: list[str] | None = None
         self.plan = plan
         self.cat = cat
         self.d = dialect
@@ -289,7 +318,7 @@ class _Compiler:
             raise PolicyRefused(
                 "a plan without a table", "a statement that reads no table of the release is no read of it"
             )
-        for step in self.plan.steps:
+        for step in self.merged() if self.rewrite else self.plan.steps:
             self.origin = self.source_origins(step.source)
             first = 1
             crossed = None
@@ -299,9 +328,13 @@ class _Compiler:
                 current, cols, first = crossed
                 sql = None
             else:
+                self.pending = None
                 sql, cols = self.source(step.source, step.name)
                 current = f"s_{step.name}__0"
                 self.ctes.append((current, sql))
+                if self.pending is not None and sql == " UNION ALL ".join(self.pending):
+                    self.branches[current] = self.pending
+                self.pending = None
             self.here = (step, cols)
             for at, op in enumerate(step.ops, 1):
                 if at < first:
@@ -315,6 +348,8 @@ class _Compiler:
             self.origins[step.name] = self.origin
             self.ctes.append((f"s_{step.name}", f"SELECT {_list(cols)} FROM {current} AS t"))
         name, column = self.plan.answer
+        if self.branches:
+            self.distribute()
         body = ", ".join(f"{n} AS ({sql})" for n, sql in self.ctes)
         head = "WITH RECURSIVE" if self.recursive else "WITH"
         # The answer step holds at most one row (the plan does not check otherwise), so the sum of
@@ -322,6 +357,52 @@ class _Compiler:
         # answer is the plan's empty value. One aggregate is the whole final statement.
         last = f"SELECT COALESCE(SUM(t.c_{column}), {self.plan.empty}) AS answer FROM s_{name} AS t"
         return f"{head} {body} {last}"
+
+    def merged(self) -> list:
+        """The steps, with a step that only keeps rows of a cross read as part of the one step
+        that reads it as its source: the same rows under the same names."""
+        readers: dict[str, list[str]] = {}
+        for step in self.plan.steps:
+            src = step.source
+            names = [src.name] if src.kind == "step" else []
+            names += [b[0] for b in (src.low, src.high) if isinstance(b, tuple)]
+            names += [m.name for m, _ in src.members if m.kind == "step"]
+            names += [o.step for o in step.ops if o.step]
+            for n in names:
+                readers.setdefault(n, []).append(step.name)
+        merged: dict[str, Step] = {}
+        gone: set[str] = set()
+        for step in self.plan.steps:
+            if step.source.kind != "step":
+                continue
+            inner = self.steps[step.source.name]
+            if (
+                inner.source.kind == "cross"
+                and inner.ops
+                and all(o.kind == "filter" for o in inner.ops)
+                and readers.get(inner.name) == [step.name]
+                and inner.name != self.plan.answer[0]
+                and inner.name not in merged
+            ):
+                merged[step.name] = replace(step, source=inner.source, ops=(*inner.ops, *step.ops))
+                gone.add(inner.name)
+        return [merged.get(s.name, s) for s in self.plan.steps if s.name not in gone]
+
+    def distribute(self) -> None:
+        """Writes each statement over a relation written as a union of one branch per written
+        value once for each branch, where it takes each of its rows on its own: a selection from
+        that relation alone, with no grouping, window, order or aggregate of its rows."""
+        for at, (name, sql) in enumerate(self.ctes):
+            for relation, branches in list(self.branches.items()):
+                source = f"FROM {relation} AS t"
+                if sql.count(source) != 1 or sql.count(relation) != 1:
+                    continue
+                if any(word in sql for word in _NOT_ROWWISE):
+                    continue
+                parts = [sql.replace(source, f"FROM ({b}) AS t", 1) for b in branches]
+                self.ctes[at] = (name, " UNION ALL ".join(parts))
+                self.branches[name] = parts
+                break
 
     # --- sources ------------------------------------------------------------------------------
     def source(self, src: Source, step: str) -> tuple[str, tuple]:
@@ -396,6 +477,8 @@ class _Compiler:
                     keep = f" WHERE EXISTS (SELECT 1 {holder})"
                 both = [mine, *theirs] if other == 0 else [*theirs, mine]
                 branches.append(f"SELECT {', '.join(both)} FROM ({sql}) AS m{keep}")
+            if self.rewrite:
+                self.pending = branches
             return " UNION ALL ".join(branches)
         return None
 
@@ -477,7 +560,144 @@ class _Compiler:
             sql = f"SELECT {', '.join(select)} FROM {a_rel} AS t WHERE {exists}"
             self.ctes.append((name, sql))
             return name, group.out, at + 2
-        return None
+        if not self.rewrite:
+            return None
+        paired = self.paired(step, filters, group, members)
+        if paired is not None:
+            return paired, group.out, at + 2
+        return self.whole(step, filters, group, members, at)
+
+    def whole(self, step, filters: list, group: Op, members: list, at: int) -> tuple[str, tuple, int] | None:
+        """A cross grouped on no column whose aggregates each sum up over parts: a count, a sum, a
+        smallest or largest value. For each row of one member, each aggregate over the rows of
+        the other member that pass the test with it; the group's value is the count or sum of
+        those, or their smallest or largest."""
+        if group.columns or any(a.fn not in _PARTS or a.order for _, a in group.items):
+            return None
+        (_, sa, sql_a, cols_a, _), (_, sb, sql_b, cols_b, _) = members
+        b_names = {f"{n}{sb}" for n, _ in cols_b}
+        a_rel, b_rel = f"s_{step.name}__xa", f"s_{step.name}__xb"
+        self.ctes.append(
+            (
+                a_rel,
+                "SELECT " + ", ".join(f"m.c_{n} AS c_{n}{sa}" for n, _ in cols_a) + f" FROM ({sql_a}) AS m",
+            )
+        )
+        self.ctes.append(
+            (
+                b_rel,
+                "SELECT " + ", ".join(f"m.c_{n} AS c_{n}{sb}" for n, _ in cols_b) + f" FROM ({sql_b}) AS m",
+            )
+        )
+
+        def inner_of(text: str) -> str:
+            for n in sorted(b_names, key=len, reverse=True):
+                text = re.sub(rf"\bt\.c_{re.escape(n)}\b", f"j.c_{n}", text)
+            return text
+
+        test = inner_of(" AND ".join(f"({self.x(c)})" for c in filters))
+        parts = [
+            f"(SELECT {inner_of(self.agg(a, 0))} FROM {b_rel} AS j WHERE {test}) AS c_{n}"
+            for n, a in group.items
+        ]
+        each = f"s_{step.name}__xp"
+        self.ctes.append((each, f"SELECT {', '.join(parts)} FROM {a_rel} AS t"))
+        whole = [f"{_PARTS[a.fn].format(f't.c_{n}')} AS c_{n}" for n, a in group.items]
+        name = f"s_{step.name}__{at + 1}"
+        self.ctes.append((name, f"SELECT {', '.join(whole)} FROM {each} AS t"))
+        return name, group.out, at + 2
+
+    def paired(self, step, filters: list, group: Op, members: list) -> str | None:
+        """A cross of a step with itself kept by equal columns K on both sides, conditions on one
+        side, and comparisons of the place columns of the two sides, grouped on those place
+        columns with a count: each pair of rows with the same K is counted once, so the count for
+        each written pair of places is the sum over K of the rows of one side at the one place
+        times the rows of the other side at the other; a group exists where that count is above 0.
+        Every row of a table is at a permitted place, so the written places are every value."""
+        (ma, sa, _, cols_a, _), (mb, sb, _, cols_b, _) = members
+        if ma.kind != "step" or mb.kind != "step" or ma.name != mb.name or sa == sb:
+            return None
+        if len(group.items) != 1 or any(
+            a.fn != "count" or a.arg is not None or a.cond is not None for _, a in group.items
+        ):
+            return None
+        area = self.cat.role("area").name
+        names = {n for n, _ in cols_a}
+        root = self.ancestors(ma)[-1]
+        chain = self.ops_from(ma, root)
+        if root.kind != "table" or root.name != ROWS or area not in names or chain is None:
+            return None
+        if any(o.kind == "derive" and area in dict(o.items) for o in chain):
+            return None
+        sides = {f"{n}{sa}": ("a", n) for n in names} | {f"{n}{sb}": ("b", n) for n in names}
+        placed = {f"{area}{sa}": "a", f"{area}{sb}": "b"}
+        if not set(group.columns) <= set(placed):
+            return None
+        keys: list[str] = []
+        one: dict[str, list[X]] = {"a": [], "b": []}
+        written: list[X] = []
+        for part in (c for f in filters for c in _conjuncts(f)):
+            used = _names(part)
+            if any(u not in sides for u in used):
+                return None
+            which = {sides[u][0] for u in used}
+            if part.op == "eq" and all(isinstance(x, X) and x.op == "col" for x in part.args):
+                ends = {sides[x.args[0]] for x in part.args}
+                column = sides[part.args[0].args[0]][1]
+                if ends == {("a", column), ("b", column)} and column != area:
+                    keys.append(column)
+                    continue
+            if set(used) <= set(group.columns):
+                written.append(part)
+                continue
+            if len(which) == 1 and not set(used) & set(placed):
+                one[which.pop()].append(part)
+                continue
+            return None
+        if not keys:
+            return None
+        places = (
+            self.cat.release.detail.permitted_areas
+            if isinstance(self.cat.release, RelatedRelease)
+            else self.cat.release.permitted_areas
+        )
+        grouped = [c for c in group.columns]
+        combos: list[dict[str, str]] = [{}]
+        for c in grouped:
+            combos = [dict(v, **{c: p}) for v in combos for p in places]
+        if not combos or len(combos) > WRITTEN_VALUES:
+            return None
+        ((count_name, _),) = group.items
+        branches = []
+        for values in combos:
+
+            def own(part: X, side: str) -> str:
+                text = self.x(part)
+                for n in sorted(names, key=len, reverse=True):
+                    text = re.sub(rf"\bt\.c_{re.escape(n + (sa if side == 'a' else sb))}\b", f"t.c_{n}", text)
+                return text
+
+            tests = {side: [own(c, side) for c in one[side]] for side in ("a", "b")}
+            for c, v in values.items():
+                tests[placed[c]].append(f"t.c_{area} = {_quote(v)}")
+            counts = [
+                f"COUNT(CASE WHEN {' AND '.join(tests[side]) or '1 = 1'} THEN 1 END) AS c_{side}"
+                for side in ("a", "b")
+            ]
+            present = " AND ".join(f"t.c_{k} IS NOT NULL" for k in dict.fromkeys(keys))
+            per_key = (
+                f"SELECT {', '.join(counts)} FROM s_{ma.name} AS t WHERE {present} "
+                f"GROUP BY {', '.join(f't.c_{k}' for k in dict.fromkeys(keys))}"
+            )
+            said = " AND ".join(["g.c_n > 0"] + [self.x(w) for w in written])
+            for c, v in values.items():
+                said = re.sub(rf"\bt\.c_{re.escape(c)}\b", _quote(v), said)
+            cols = [f"{_quote(values[c])} AS c_{c}" for c in grouped] + [f"g.c_n AS c_{count_name}"]
+            total = f"SELECT SUM(k.c_a * k.c_b) AS c_n FROM ({per_key}) AS k"
+            branches.append(f"SELECT {', '.join(cols)} FROM ({total}) AS g WHERE {said}")
+        name = f"s_{step.name}__pairs"
+        self.ctes.append((name, " UNION ALL ".join(branches)))
+        return name
 
     def table(self, name: str) -> str:
         cat = self.cat
@@ -1457,6 +1677,23 @@ _CMP = {"eq": "=", "ne": "<>", "lt": "<", "le": "<=", "gt": ">", "ge": ">="}
 
 def _reads_table(src: Source) -> bool:
     return src.kind == "table" or any(_reads_table(member) for member, _ in src.members)
+
+
+# The aggregates of a grouping on no column that add up over parts, with how the parts combine.
+_PARTS = {"count": "COALESCE(SUM({}), 0)", "sum": "COALESCE(SUM({}), 0)", "min": "MIN({})", "max": "MAX({})"}
+# Words of a statement that reads its rows together rather than one at a time.
+_NOT_ROWWISE = (
+    " OVER (",
+    "GROUP BY",
+    "DISTINCT",
+    "ORDER BY",
+    "COUNT(",
+    "SUM(",
+    "MIN(",
+    "MAX(",
+    "AVG(",
+    "UNION",
+)
 
 
 def _list(cols: tuple | list) -> str:
