@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 75,
+    "index": 0,
+    "question": "How many narrowboats had at least one Cleared passage and carried at least 2 boaters on every one of their Cleared passages? Look at all four locks and all years, count each narrowboat once, and leave out a narrowboat with no Cleared passage. A boater count is taken as written, so a negative correction is below 2."
+  },
+  {
+    "domain": 75,
+    "index": 1,
+    "question": "Take the six pairs of two different locks among Anchor, Beacon, Capstan and Davit. For each pair, count the narrowboats that have at least one passage of any status at both locks of the pair. What is the largest of these six counts? A pair with no narrowboat in common counts 0 and still takes part."
+  },
+  {
+    "domain": 75,
+    "index": 2,
+    "question": "For each year from 2019 to 2026, find the earliest day with a Cleared passage at any lock, and its day number within its year, where 1 January is day 1 and leap years count 29 February. What is the sum of these eight day numbers? A year with no Cleared passage adds 0."
+  },
+  {
+    "domain": 75,
+    "index": 3,
+    "question": "For each narrowboat, find the year of its first passage of any status at any lock. How many narrowboats came back in the very next calendar year, that is, have at least one passage of any status at any lock in the year after their first year? Count each narrowboat once. A narrowboat first seen in 2026 cannot come back within the records and is not counted; if no narrowboat comes back the answer is 0."
+  },
+  {
+    "domain": 75,
+    "index": 4,
+    "question": "How many boaters passed through Anchor in 2023 on Cleared passages whose toll was paid by card rather than in cash?"
+  },
+  {
+    "domain": 76,
+    "index": 0,
+    "question": "Number the firings of each studio lease in order, at all kilns and with all statuses together: by firing day, and on the same day by firing_id, the earliest being the first. What is the total glaze cost, in cents and signed as written, of the firings that come sixth or later in their studio's order? A studio with five firings or fewer contributes nothing, and if no firing is sixth or later the answer is 0."
+  },
+  {
+    "domain": 76,
+    "index": 1,
+    "question": "For each year from 2019 to 2026, the leading kiln is the kiln with the largest total number of pieces in Fired firings that year, negative piece counts counted as written. A kiln with no Fired firing in a year takes part with a total of 0, and when two or more kilns tie for the largest total, the one that comes first in the order Ember, Flint, Slate leads. Comparing each year from 2020 to 2026 with the year before it, in how many of those years is the leading kiln different from the leading kiln of the year before? The answer is a whole number from 0 to 7."
+  },
+  {
+    "domain": 76,
+    "index": 2,
+    "question": "For every Glazed firing at the Flint kiln, count how many 1 April dates fall strictly after the day its studio lease began and on or before the day of the firing, and add these counts up over all those firings. A firing on or before the day its lease began contributes 0, and if there is no Glazed firing at Flint the answer is 0."
+  },
+  {
+    "domain": 76,
+    "index": 3,
+    "question": "First, for each kiln, find the largest number of pieces in any single Loaded firing at that kiln, over the whole release. Then, at the same kiln, count the Unloaded firings whose number of pieces is at least half of that largest number (exactly half counts; no rounding, so a firing qualifies when twice its piece count is at least the largest number). Add these counts over Ember, Flint and Slate. A kiln with no Loaded firing contributes 0, and piece counts, negative ones included, are taken as written."
+  },
+  {
+    "domain": 76,
+    "index": 4,
+    "question": "What is the total number of pieces in Fired firings at the Ember kiln in 2025 for studio leases whose studio postcode begins with AL3?"
+  },
+  {
+    "domain": 77,
+    "index": 0,
+    "question": "For the Patched (H) and Surveyed (S) surveys at Weirside and Holloway dated from 1 March 2021 to 30 June 2024, both days included, how far does each survey's total charge lie from 1,000.00 euros? Add up these distances in cents, counting every distance as a positive number whether the charge is above or below 1,000.00 euros, and taking negative corrections as written before measuring the distance (a charge of -50.00 euros lies 1,050.00 euros away). If no survey qualifies, the answer is 0."
+  },
+  {
+    "domain": 77,
+    "index": 1,
+    "question": "Set the five river reaches Millrace, Weirside, Fordham, Brookend and Holloway against each other head to head, year by year. For each calendar year from 2019 to 2026, a reach beats another reach when its total charge of all surveys dated in that year, of every status and in cents with negative corrections taken as written, is strictly greater than the other reach's; a reach with no survey in a year counts 0 for that year, and equal totals are a win for neither. Every reach takes part, whether or not it has rows. How many of the 20 ordered pairs of two different reaches have the first reach beating the second in at least 5 of the 8 years?"
+  },
+  {
+    "domain": 77,
+    "index": 2,
+    "question": "Of the 96 calendar months from January 2019 to December 2026, in how many months was at least one survey Closed (C) at any of the five river reaches, while no survey at any reach was Patched (H) in that same calendar month? A month with no Closed survey does not count, whatever else happened in it."
+  },
+  {
+    "domain": 77,
+    "index": 3,
+    "question": "First, find the footbridges whose Patched (H) surveys add up to a strictly larger total charge, in cents and signed as written, than their Surveyed (S) surveys, over all years and all river reaches; a footbridge with no Patched or no Surveyed survey takes 0 for that status, and a footbridge with equal totals is not selected. Then, over the footbridges found, what is the total bolt count of their Closed (C) and Waived (V) surveys, at any reach and in any year, negative counts added as written? If no footbridge is found, or the footbridges found have no Closed or Waived survey, the answer is 0."
+  },
+  {
+    "domain": 77,
+    "index": 4,
+    "question": "What is the total bolt count of the Surveyed (S) surveys made in 2024 at Millrace on footbridges whose paint colour is green?"
+  }
+]

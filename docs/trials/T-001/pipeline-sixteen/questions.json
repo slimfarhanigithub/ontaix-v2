@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 78,
+    "index": 0,
+    "question": "For each tramcar, find the largest rider count of any one of its departures. Which departures carried a rider count no more than 3 riders below their own tramcar's largest, the boundary included, so that a departure exactly 3 below counts and the departure with the largest count always counts? What are the total ticket takings in cents of those departures, signed, with negative rider counts and negative takings taken as written? Departures of every status at all four stops count, each departure once, and every departure that ties for its tramcar's largest count is included."
+  },
+  {
+    "domain": 78,
+    "index": 1,
+    "question": "At each stop, go through its departures in order of departure day, and on the same day in order of departure number, and call a departure a stop record when its rider count is strictly higher than that of every earlier departure at the same stop. The first departure at a stop is always a record, and a departure that only equals the best so far is not. How many stop records are there in all, added up over Tanner, Weaver, Cooper and Fletcher? Departures of every status count, negative rider counts are taken as written, and a stop with no departure adds zero."
+  },
+  {
+    "domain": 78,
+    "index": 2,
+    "question": "For each stop and each calendar month in which that stop had at least one departure, look only at the last day of that month on which the stop had a departure. What is the total rider count of all departures at that stop on that day, added up over every stop and month from January 2019 to December 2026? Count departures of every status, take negative rider counts as written, and let a month in which a stop had no departure add nothing."
+  },
+  {
+    "domain": 78,
+    "index": 3,
+    "question": "First, find the leading tramcar of each stop: at each of Tanner, Weaver, Cooper and Fletcher, the tramcar with the largest total rider count over its departures at that stop, all statuses included and negative counts taken as written; if two or more tramcars tie, the one with the smallest tramcar number leads. A stop with no departure has no leader. Then, for each tramcar that leads at least one stop, add up its ticket takings in cents at the stops it does not lead. What is the signed total in cents over all leading tramcars, each departure counted once?"
+  },
+  {
+    "domain": 78,
+    "index": 4,
+    "question": "What were the total ticket takings in cents of the Departed departures from Weaver in 2024 that were sold for fare zone 2?"
+  },
+  {
+    "domain": 79,
+    "index": 0,
+    "question": "What is the signed total wool value, in cents, of the shearings at any shed with status Penned, Shorn, Graded or Baled (Rejected shearings are left out) whose shearing day falls from 1 March 2021 to 31 October 2025, both days included, and whose fleece count is an exact multiple of 5? A fleece count of 0 and negative multiples of 5 such as -10 count as multiples of 5, negative wool values count as written, and if no shearing qualifies the answer is 0."
+  },
+  {
+    "domain": 79,
+    "index": 1,
+    "question": "For each of the four valleys, take the Shorn and Graded shearings of the flocks registered in that valley, over all years, and work out the signed total fleece count at Sheepwash and the signed total fleece count at Lowfold; a valley with no such shearing at a shed has a total of 0 there. Then take, for each valley, the absolute difference between its Sheepwash total and its Lowfold total. What is the sum of these four absolute differences, in fleeces? All four valleys take part, a valley with no such shearing at either shed adding 0."
+  },
+  {
+    "domain": 79,
+    "index": 2,
+    "question": "For each flock registration, its active period runs from the earliest to the latest of these days, both included: its registration day and the days of all its shearings, of any status and at any shed. A flock with no shearing is active on its registration day only. Across all four valleys, what is the largest number of flocks whose active periods all include one same calendar day? A flock counts once on a day, however many shearings it has."
+  },
+  {
+    "domain": 79,
+    "index": 3,
+    "question": "First, among the flocks that have at least one shearing with an unchecked fleece, find the largest grazing amount in cents, a signed value; call it G. Second, take every flock, of any valley, whose grazing amount is at least half of G, compared exactly without rounding (a flock with grazing amount g qualifies when 2 times g is at least G). Third, what is the signed total wool value, in cents, of all Shorn and Baled shearings, at any shed and in any year, of the flocks found in the second step? If no flock has a shearing with an unchecked fleece, or no shearing qualifies in the third step, the answer is 0."
+  },
+  {
+    "domain": 79,
+    "index": 4,
+    "question": "How many lambs were born in 2025 to the flocks of the Coquet valley that had at least one Shorn shearing at Hilltop in that year?"
+  },
+  {
+    "domain": 80,
+    "index": 0,
+    "question": "Across all five branches, take the Overdue and Lost loans made from 1 July 2020 to 30 June 2025, both days included. What do the twelve largest fines among these loans add up to, in cents? Take each fine as written, so a correction with a negative fine counts with its sign. If several loans share the fine at the edge of the twelve, take only as many of them as are needed to make twelve loans; the sum is the same whichever of them you take. If there are fewer than twelve such loans, add up all of them, and if there are none the answer is 0."
+  },
+  {
+    "domain": 80,
+    "index": 1,
+    "question": "Rank the five branches twice over the whole period 2019 to 2026: once by their total number of volumes on Issued loans, and once by their total number of volumes on Returned loans, with volume counts added up as written, negative corrections included. In each ranking the branch with the largest total gets rank 1 and the smallest gets rank 5. A branch with no loan of that status takes part with a total of 0. Branches with equal totals are ordered by branch name in alphabetical order, the earlier name taking the better rank. For each branch, take the absolute difference between its two ranks. What is the sum of these five differences?"
+  },
+  {
+    "domain": 80,
+    "index": 2,
+    "question": "We count a winter as December, January and February together, named by the year of its January: the winter of 2021 runs from 1 December 2020 to the last day of February 2021, 29 February included in a leap year. Take the winters from 2019 to 2027, where the winter of 2019 holds only January and February 2019 and the winter of 2027 holds only December 2026. Which winter had the largest total number of volumes on Issued and Renewed loans across all five branches, with volume counts added up as written, negative corrections included? A winter with no such loan takes part with a total of 0. Answer with the year that names the winter; if two or more winters share the largest total, give the earliest of them."
+  },
+  {
+    "domain": 80,
+    "index": 3,
+    "question": "First find the reader card that has the most Lost loans, counting loans at all branches over 2019 to 2026; if several cards share the largest number, take all of them. Next, list the branches at which any of these cards has at least one Lost loan. Finally, at those branches only, add up the fines of every Overdue loan made on any other reader card, in any year. What is that total, in cents, with corrections counted with their negative sign? If there is no Lost loan at all, or no such Overdue loan, the answer is 0."
+  },
+  {
+    "domain": 80,
+    "index": 4,
+    "question": "Which book genre had the most volumes lent on Issued loans at Eastgate in 2023, and how many volumes was that?"
+  }
+]

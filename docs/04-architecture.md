@@ -40,8 +40,8 @@ flowchart LR
   worker[apps/worker: durable jobs] --> pg
   subgraph zone ["Data plane zone: the only egress to clients"]
     dp[apps/dataplane: policy, compiler and execution] --> trino[Trino: federation]
-    engine[Engine per organization] --> trino
-    dp --> engine
+    dp -->|scoped metadata and catalog| engine[Native engine per organization]
+    engine -->|proposals and drafts| dp
   end
   api --> dp
   gateway --> dp
@@ -66,7 +66,7 @@ flowchart LR
 | `apps/dataplane` | The only component that reaches client data sources. Validates, scopes, plans, limits, executes and logs every query; reads metadata and profiles. Internal API only. | New. Embeds `packages/policy`, `packages/compiler` and `packages/connectors`. |
 | `packages/compiler` | Builds the SQL of rules, metrics, personal agents, breakdowns and of step two of Ask from a selection and the release catalog. A pure function: no language model, no network (section 7a). | New. Idea from Apollo and from the semantic layers of the market. |
 | Trino | Federation: the one connection path to the data sources; a data source type is one of its catalogs, set by configuration. Passes a single-source query through whole; joins across data sources within limits. | New. **Trial.** |
-| Engine | Discovery of bindings, the drafted path of Ask, the check that a question can be answered. One isolated instance and store per organization. | NVIDIA Auto Ontology behind `packages/engine`. **Trial.** |
+| Engine | Discovery of bindings, the drafted path of Ask, the check that a question can be answered. One isolated instance and store per organization. | Native behind `packages/engine` ([ADR 0008](adr/0008-engine-adapter-and-trial.md)). Verification of organization isolation remains W1 work (L-092). |
 | Retrieval index | Embeddings of concepts, metrics, rules, statements and recommendations in PostgreSQL (pgvector): matches a question to certified definitions, a statement to a concept that already has a home, a duplicate to its original. | New. No extra store. |
 | PostgreSQL 16 | System of record; job queue; outbox. | Carried. |
 | Object store | Knowledge material (transcripts, recordings, documents), evidence packs; in version 1.1 the output tables of dataflows, as Apache Iceberg tables in an area per organization. Encrypted, with retention. | Adapter. |
@@ -367,29 +367,26 @@ snapshot() / restore(snapshot)       -> the engine's model, for pinning in a rel
 health()
 ```
 
-Two implementations:
+**Selected implementation.** On 19 December 2026 the owner delegated the choice under
+D-186. [ADR 0008](adr/0008-engine-adapter-and-trial.md) selects the native engine.
+It receives scoped metadata and profiles from the data plane. A language model
+proposes bindings and drafts SQL against the release catalog. The parser checks
+the draft against visible bindings and permitted joins. Only the data plane can
+execute an approved read. The native engine is stateless. The release owns the
+catalog, the approved joins and the version that pins them.
 
-1. **NVIDIA Auto Ontology** (Apache-2.0), one instance and store per organization, on the private
-   network of the data plane, reading data sources only through Trino. We use its discovery and its
-   query drafting. We never expose its own execution path: SQL it drafts is validated and executed
-   by the data plane.
-2. **Native**: metadata and profiles from the data plane, mapping and SQL drafting by a language
-   model given the catalog, validated by the parser. It is also the "without the model" baseline
-   when given the raw schema only.
+**Trial criteria.** [T-001](trials/T-001-engine.md#summary) required NVIDIA to find
+at least 90% of planted bindings, beat native on drafting, work through Trino,
+respect source limits and either return SQL without executing it or confine its
+execution. Discovery also applied the complete P1 thresholds for concepts, properties,
+precision and exact defect counts. NVIDIA failed discovery and drafting. It passed
+federation, the measured load limits and confinement with additional Trino rules.
+Native also missed one defect. Dataset-only discovery remains to be demonstrated.
 
-**Trial (wave 0), on the reference data.** Keep the NVIDIA engine if all hold: it finds at least
-90% of the planted bindings; its drafted SQL beats the native implementation on the question set;
-it runs against Trino; its load on a data source stays within the query limits; it can return SQL
-without executing it or its execution can be confined. When a criterion fails, the team does not
-decide: the orchestrator sends the owner the trial report — each criterion, its measure, its run
-— with the options (keep and fix, use it for discovery only, replace it with the native
-implementation) and its advice. The engine is replaced or reduced only with the owner's approval
-(decision D-186); the ADR records his decision. The native implementation is built whatever the
-outcome, as the baseline, and the work that does not depend on the engine continues meanwhile.
-
-Known gaps we cover ourselves, whatever the outcome: release versions, row-level security,
-authentication of its internal services, and pinning of joins (its snapshot is stored in the
-release).
+Keep the NVIDIA Auto Ontology adapter (Apache-2.0) for explicit comparisons.
+It has no automatic fallback role. Engine changes still require the owner's approval.
+Ontaix owns release versions, row-level security, internal service authentication
+and per-organization isolation.
 
 Where the engine is used: discovery (6.2), the drafted path of Ask (6.5, step three) and
 `check_answerable`. Rules, metrics, breakdowns and personal agents never pass through it: their
@@ -669,7 +666,7 @@ writes the joins (`docs/09-how-it-works-and-components.md`, section 7).
 | SQL parsing, validation and dialects | sqlglot | New |
 | Compiler | Our own package on sqlglot trees | New |
 | Federation | Trino, with pass-through for single-source queries | New, **Trial** |
-| Engine | NVIDIA Auto Ontology behind our adapter | New, **Trial** |
+| Engine | Native behind our adapter. NVIDIA Auto Ontology remains a trial comparator. | New, ADR 0008 |
 | Retrieval index | pgvector in PostgreSQL | New |
 | Jobs | Leases in PostgreSQL with a step journal (`packages/jobs`) | Carried, extended |
 | Native agent runtime | Pydantic AI behind our model adapter | New |

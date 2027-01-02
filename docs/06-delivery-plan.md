@@ -12,10 +12,10 @@ orchestrator. The owner is the only human.
 - **Depth before breadth.** A layer is finished — proven on the reference data, visible in the
   product, documented — before the next one starts to depend on it.
 - **Three sources, each with its place.** Ontaix v1 is carried as code and stays the visual
-  contract. Apollo gives ideas, rebuilt as new code: no source file is copied. NVIDIA Auto Ontology
-  is the engine, behind our own interface: it drafts the model from the data and the query of a
-  question, it is tested in wave 0, and it is replaced or reduced only with the owner's approval
-  (decision D-186). Palantir gives the alignment of states, triggers and actions.
+  contract. Apollo gives ideas, rebuilt as new code. No source file is copied. The native
+  engine handles discovery and query drafting behind our interface. The NVIDIA adapter
+  remains available for comparisons ([ADR 0008](adr/0008-engine-adapter-and-trial.md)).
+  Palantir gives the alignment of states, triggers and actions.
 - **Nothing visible before it works.** A page ships with its server side or not at all.
 - **Decisions do not wait.** The team decides and logs. The owner is contacted only for a sign-in,
   a spend above budget, a change of scope, a name, a blocked gate, or a change of engine.
@@ -79,8 +79,9 @@ Version 1 is built in nine waves, W0 to W8. Wave 9 builds version 1.1 beside the
 - **Trials**: the engine; Trino and its two routes to a data source, with the SQL endpoint of
   Microsoft Fabric; the language model for the EU data zone — on the reference data and the v1
   gold sets, with a written decision for each; two agents built elsewhere against an early
-  gateway, over MCP and over A2A, one of them built in Microsoft Copilot Studio (T-004). If the
-  engine fails a criterion, its report goes to the owner, who decides (decision D-186).
+  gateway, over MCP and over A2A, one of them built in Microsoft Copilot Studio (T-004).
+  After T-001 failed two criteria, the owner delegated the engine choice. ADR 0008 records
+  the selection of native under D-186. The external trial is still open.
 - Pipelines: pull request, nightly, gate.
 - The trace of requirements and acceptance criteria to their tests, produced by the pipeline.
 - Stories: US-001, US-007, US-010, US-020 to US-022, US-025, US-140, US-141, US-147.
@@ -288,7 +289,7 @@ What can move the date:
 
 | Event | Effect |
 |---|---|
-| The engine fails a criterion of its trial | The owner decides, on the trial report (D-186). If he replaces it: plus 2 weeks, absorbed first by the native implementation, which is built in any case |
+| Remaining native discovery gaps after T-001 | The initial plan allowed two weeks for a change of engine. Native was built during W0. Measure the remaining work on P1 and dataset-only discovery before revising the forecast. |
 | Microsoft Copilot Studio, or its preview, does not accept our A2A door or our sign-in (trial T-004) | That platform connects over MCP only until it does; the other direction and the other platforms are not affected; stated in the product |
 | Federation fails its trial | Single-source queries only in v1; no delay, reduced scope stated in the product |
 | No Fabric, Databricks, Snowflake or BigQuery test account by week 5 | Those data source types move after v1 |
@@ -305,7 +306,7 @@ What can move the date:
 
 | Risk | Mitigation |
 |---|---|
-| The engine underperforms or cannot be contained | Adapter and native implementation from W0; trial with written criteria; the owner decides on its report (D-186) |
+| The engine underperforms or cannot be contained | Retain the adapter, repeat the measured criteria and take any further change to the owner (D-186). |
 | An agent gets more rights by asking another agent, or agents loop | The effective access of both contracts, checked at every tool call; the chain and the depth of a task; tasks per day; the tasks between agents suite |
 | The agent protocol moves again | One door, the gateway; two wire formats accepted; its contract pinned in `contracts/a2a.yaml` |
 | Load on a client's production database | Query limits enforced in the data plane and at the session; replica preferred; Pause; proof suite |
@@ -328,9 +329,9 @@ What can move the date:
 1. Send the launch prompt once.
 2. Sign in when a tool asks (cloud, source control), nothing else.
 3. Read the gate reports; try the product if he wishes.
-4. Decide five things when they come: the engine, if trial T-001 fails a criterion (W0, decision
-   D-186); the route for language models in the EU data zone, if trial T-006 asks for it (W0);
-   the production spend (W7); the pilot client (W7); any change of scope. He can also change a
+4. The owner delegated the T-001 choice under D-186. He retains decisions on future engine
+   changes, the route for language models in the EU data zone if T-006 requires it, production
+   spend (W7), the pilot client (W7) and changes of scope. He can also change a
    name that is in use: the areas, Home, Conformance, Summary, "records" (assumption A-054).
 5. Order two outside services: the penetration test (assumption A-023) and a legal review of how
    the EU AI Act classifies Ontaix (assumption A-027).

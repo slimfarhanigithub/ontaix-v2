@@ -1,0 +1,47 @@
+[
+  {
+    "domain": 38,
+    "index": 0,
+    "question": "What is the net variance in cents across all kiln steps with a blank log? Include steps with zero tiles. Return 0 if no steps qualify."
+  },
+  {
+    "domain": 38,
+    "index": 1,
+    "question": "For each lot with at least two steps across all kilns, find the largest tile count on a single step. What is the sum of those counts, taking a tied maximum only once per lot? Return 0 if no lot qualifies."
+  },
+  {
+    "domain": 38,
+    "index": 2,
+    "question": "What was the highest recorded kiln temperature in degrees Celsius during Fired steps? Return 0 if there were no Fired steps."
+  },
+  {
+    "domain": 39,
+    "index": 0,
+    "question": "How many crates in total were recorded on Admitted entries across all quays? Return 0 if there were no Admitted entries."
+  },
+  {
+    "domain": 39,
+    "index": 1,
+    "question": "What is the sum of the signed retainers in cents for consignments with at least one entry carrying a negative toll? Count each qualifying consignment once, even when several consignments have the same retainer. Return 0 if none qualify."
+  },
+  {
+    "domain": 39,
+    "index": 2,
+    "question": "What is the total cargo weight in kilograms across all consignments, counting each consignment once? Return 0 if there are no consignments."
+  },
+  {
+    "domain": 40,
+    "index": 0,
+    "question": "How many distinct bikes appear in the session records across all stations, regardless of session category or duration? Return 0 if there are no sessions."
+  },
+  {
+    "domain": 40,
+    "index": 1,
+    "question": "How many Hired minutes in total were logged by bikes that also had at least one Tested session? The test can be on any date and at any station. Count each qualifying hire once. Return 0 if no hires qualify."
+  },
+  {
+    "domain": 40,
+    "index": 2,
+    "question": "What was the total distance travelled in kilometres during all Hired sessions? Return 0 if there were no Hired sessions."
+  }
+]

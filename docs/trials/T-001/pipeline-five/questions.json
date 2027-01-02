@@ -1,0 +1,77 @@
+[
+  {
+    "domain": 51,
+    "index": 0,
+    "question": "How many complete 25-metre rolls could be cut from the positive fabric lengths recorded on Fixed treatments? Treat each treatment as a separate length and do not combine leftover fabric from different treatments."
+  },
+  {
+    "domain": 51,
+    "index": 1,
+    "question": "For how many fabric batches did Lichen record more distinct treatment days than each of the other three dye houses? Exclude batches where Lichen tied for first place."
+  },
+  {
+    "domain": 51,
+    "index": 2,
+    "question": "How many distinct fabric batches were rinsed at the same dye house where they had been tinted exactly one calendar day earlier? Count each batch only once, even if it qualified on several dates or at several houses."
+  },
+  {
+    "domain": 51,
+    "index": 3,
+    "question": "For each batch that received a hold instruction, find the first day it was Fixed strictly after its earliest hold day. What was the combined net length in metres of all Fixed treatments on those first subsequent fixing days? Follow each batch across dye houses and skip batches with no later fixing day."
+  },
+  {
+    "domain": 51,
+    "index": 4,
+    "question": "How many worker-minutes of direct labour did the four dye houses use across all recorded treatments? When several people worked together, count each person’s time separately."
+  },
+  {
+    "domain": 52,
+    "index": 0,
+    "question": "How many operations recorded a negative charge or negative labour minutes, but not both? Treat zero as nonnegative."
+  },
+  {
+    "domain": 52,
+    "index": 1,
+    "question": "How many more work orders with no visible operations does the region with the most such orders have than the region with the fewest? Include all four service regions, even those with a count of zero."
+  },
+  {
+    "domain": 52,
+    "index": 2,
+    "question": "How many work orders took at least seven calendar days to reach their first recorded completion? Treat the request day as day zero and disregard Completed operations dated before it. Exclude orders with no remaining completion."
+  },
+  {
+    "domain": 52,
+    "index": 3,
+    "question": "For each work order, identify the workshop with the most distinct days on which it recorded a Started operation. How many orders had a sole leading workshop and at least one Completed operation at a different workshop?"
+  },
+  {
+    "domain": 52,
+    "index": 4,
+    "question": "How many distinct customers submitted work orders in at least two service regions? Count each customer once, regardless of how many orders they submitted."
+  },
+  {
+    "domain": 53,
+    "index": 0,
+    "question": "If each adjustment on a check marked HOLD were capped at 500 cents, by how many cents would the total adjustment decrease? Apply the cap only when the entire observer note is exactly HOLD, with matching capitalization and no extra characters."
+  },
+  {
+    "domain": 53,
+    "index": 1,
+    "question": "How many pairs of distinct stations recorded exactly the same set of diagnoses across all their checks? Ignore how often each diagnosis occurred and count each pair only once, regardless of order."
+  },
+  {
+    "domain": 53,
+    "index": 2,
+    "question": "On how many distinct days did at least one station record a Leak both that day and the preceding calendar day?"
+  },
+  {
+    "domain": 53,
+    "index": 3,
+    "question": "Within each network, which stations to review depends on their net adjustments. Select every station tied for the highest net adjustment in that network, even if the highest total is zero or negative. How many Drift checks did the selected stations have in their qualifying networks altogether?"
+  },
+  {
+    "domain": 53,
+    "index": 4,
+    "question": "What was the total labor cost in cents charged to all Leak checks before adjustments?"
+  }
+]

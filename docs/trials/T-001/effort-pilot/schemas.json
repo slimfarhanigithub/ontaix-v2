@@ -1,0 +1,96 @@
+[
+  {
+    "table": "field_visits",
+    "item": "visit",
+    "entity": "plot",
+    "columns": [
+      "visit_id",
+      "plot_id",
+      "visit_day",
+      "action_code",
+      "crates",
+      "net_cents",
+      "log_entry",
+      "orchard",
+      "hold_entry"
+    ],
+    "states": [
+      [
+        "Harvest",
+        "H"
+      ],
+      [
+        "Inspection",
+        "I"
+      ],
+      [
+        "Discard",
+        "D"
+      ]
+    ],
+    "areas": [
+      "Apple",
+      "Pear",
+      "Plum"
+    ],
+    "flag": "hold entry",
+    "definition": "marker",
+    "excluded": [
+      "Fig",
+      "Datefield"
+    ]
+  },
+  {
+    "table": "sessions",
+    "item": "session",
+    "entity": "course",
+    "columns": [
+      "session_id",
+      "course_id",
+      "session_day",
+      "format_code",
+      "attendance",
+      "fee_cents",
+      "remarks",
+      "studio",
+      "no_remarks"
+    ],
+    "states": [
+      [
+        "Lab",
+        "L"
+      ],
+      [
+        "Tutorial",
+        "T"
+      ],
+      [
+        "Review",
+        "R"
+      ]
+    ],
+    "areas": [
+      "Pine",
+      "Birch",
+      "Ash"
+    ],
+    "flag": "no remarks",
+    "definition": "absent",
+    "excluded": [
+      "West",
+      "Oak"
+    ],
+    "parent_table": "courses",
+    "parent_fields": [
+      "course_id",
+      "launch_day",
+      "funding_cents",
+      "campus"
+    ],
+    "zones": [
+      "North",
+      "South",
+      "East"
+    ]
+  }
+]
