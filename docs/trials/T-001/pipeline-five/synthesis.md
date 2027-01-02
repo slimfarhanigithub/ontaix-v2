@@ -3127,3 +3127,10 @@ On 2 January 2027 the owner read the conclusion above and answered "keep going".
 | The request text does not change | A full redraw is not affordable: about EUR 2.8 is left under the cap of 60 |
 | The comparison call is never drawn twice for one plan | A second opinion on the same plan is a second chance to admit a wrong one |
 | The build happens only if a free measure on the thirteen spent banks shows about one question per bank to gain; cap EUR 1.0 | No spend on a lever the saved replies already show to be weak |
+
+The free measure came back before any build. On the present route and the saved draws of the thirteen blind banks, a fourth call reaches 6 questions and gains 4 at best, about 0.3 per bank. A second repair alone reaches one question (88/0). The blind runs recorded 12 drafts invalid after their repair, but the forms and messages added since already recover all but that one. The platform cannot tell a "cannot" from a missing fact without a model: both are reply forms of the model, so a fresh draft after "cannot" could break criterion 4. Raising the constant would also let the second look run after a repair, a second path of admission nobody asked for.
+
+| Decision | Reason |
+|---|---|
+| The fourth call is not built; `MAX_CALLS` stays 3; nothing was spent | About 0.3 question per bank at best, under the bar of one set before the measure |
+| Draft 56 becomes the target forms: a sound Trino and SQLite form for the right saved plans the target refuses (61/3, 75/1, 79/2 repeat, 63/3, G4-11, G9-3), or the exact reason none exists. 55/2 waits for the owner's answer on the read policy | Right plans refused by the target are the largest class left on the present route, 4 of 14 losses, and the compiler costs no model call |
