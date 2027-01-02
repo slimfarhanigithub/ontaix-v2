@@ -3116,3 +3116,14 @@ The orchestrator's review: ruff, the format check and pyright clean on the six c
 | The lost condition of a left join is fixed in this draft and not a later one | It can admit a wrong plan; no wrong figure outranks the plan of the draft |
 | Left open: "round" followed within 120 characters by "minus" counts as a stated direction, so "rounded down, ... the cutoff day minus 3 days" unlocks the rule | It predates this draft and no bank has shown it wrong; narrowing it changes how saved questions read and needs its own measure |
 | Development on this route stops here until the owner decides | Draft 55 closes the list of corrections that cost no redraw. What is left (square root, count of occurrences of a text, the cross with a two-column list, a second repair) changes the request text or the call budget, and six blind runs show such repairs do not move a fresh bank. About EUR 2.8 is left under the cap of 60 |
+
+### Draft 56, a fourth call
+
+On 2 January 2027 the owner read the conclusion above and answered "keep going". The orchestrator reads this as: continue towards the frameworks' score inside the owner's rules, and not as a choice between the two options put to him; the engine decision stays open.
+
+| Decision | Reason |
+|---|---|
+| Draft 56 measures, then builds, a fourth call: a second repair turn, and a fresh draft after a "cannot" only if the platform can tell it from a missing fact without a model | Of the three things a change of the route could touch, the call budget is the only one that is not a rule of the owner: S2 and the language-neutral plan stay. Losses by a draw of the model inside three calls recur in every blind run |
+| The request text does not change | A full redraw is not affordable: about EUR 2.8 is left under the cap of 60 |
+| The comparison call is never drawn twice for one plan | A second opinion on the same plan is a second chance to admit a wrong one |
+| The build happens only if a free measure on the thirteen spent banks shows about one question per bank to gain; cap EUR 1.0 | No spend on a lever the saved replies already show to be weak |
